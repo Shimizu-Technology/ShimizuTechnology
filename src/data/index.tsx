@@ -163,7 +163,7 @@ export const projects: Project[] = [
   {
     title: "Cornerstone Payroll",
     subtitle: "Guam Payroll, Client Portal & Employee App",
-    description: "Guam payroll software with a client portal for hours and approvals and an employee app for pay stubs and W-2s.",
+    description: "Guam payroll software, live for Cornerstone Accounting, with a client portal for hours and approvals and an employee app for pay stubs and W-2s, both now rolling out.",
     image: "/images/cornerstone-payroll-cp.svg",
     imageStyle: "object-contain bg-slate-50 p-8",
     caseImage: {
