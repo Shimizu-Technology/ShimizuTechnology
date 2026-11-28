@@ -107,7 +107,7 @@ test('contact deep link lands on the inquiry panel after the home page loads', a
   await page.goto('/#contact');
 
   await expect(page.getByRole('heading', { name: 'Tell us what you want to improve.' })).toBeVisible();
-  await expect(page.getByRole('link', { name: /Email us ShimizuTechnology/ })).toHaveAttribute('href', 'mailto:ShimizuTechnology@gmail.com?subject=Business%20conversation');
+  await expect(page.getByRole('link', { name: /Email us hello@shimizu-technology\.com/ })).toHaveAttribute('href', 'mailto:hello@shimizu-technology.com?subject=Business%20conversation');
   await expect.poll(async () => page.locator('#contact').evaluate((element) => element.getBoundingClientRect().top)).toBeLessThan(120);
   await expect.poll(async () => page.locator('#contact').evaluate((element) => element.getBoundingClientRect().top)).toBeGreaterThanOrEqual(0);
 });
@@ -183,7 +183,7 @@ test('phone navigation reaches the inquiry and restores scroll without overflow'
   await expect(page.getByRole('navigation', { name: 'Mobile navigation' })).toBeHidden();
   await expect.poll(() => page.locator('body').evaluate((element) => element.style.overflow)).not.toBe('hidden');
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
-  await expect(page.getByRole('link', { name: /Email us ShimizuTechnology/ })).toHaveAttribute('href', 'mailto:ShimizuTechnology@gmail.com?subject=Business%20conversation');
+  await expect(page.getByRole('link', { name: /Email us hello@shimizu-technology\.com/ })).toHaveAttribute('href', 'mailto:hello@shimizu-technology.com?subject=Business%20conversation');
 });
 
 test('primary action is visible in the desktop opening and has readable hover contrast', async ({ page }) => {
@@ -226,7 +226,7 @@ test('failed font and hero image requests preserve the inquiry path under reduce
   await page.goto('/');
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Technology built for how your business actually works.');
   await page.getByRole('link', { name: 'Start a conversation', exact: true }).click();
-  await expect(page.getByRole('link', { name: /Email us ShimizuTechnology/ })).toBeVisible();
+  await expect(page.getByRole('link', { name: /Email us hello@shimizu-technology\.com/ })).toBeVisible();
   expect(await page.evaluate(() => getComputedStyle(document.documentElement).scrollBehavior)).toBe('auto');
 });
 
@@ -335,7 +335,7 @@ test('small links and disclosures keep 44px touch targets', async ({ page }) => 
     page.getByRole('link', { name: 'Talk about payroll' }),
     page.getByRole('contentinfo').getByRole('link', { name: 'Services', exact: true }),
     page.getByRole('contentinfo').getByRole('link', { name: 'Portfolio', exact: true }),
-    page.getByRole('link', { name: /Email us ShimizuTechnology/ }),
+    page.getByRole('link', { name: /Email us hello@shimizu-technology\.com/ }),
   ];
   for (const target of targets) expect((await target.boundingBox())?.height).toBeGreaterThanOrEqual(44);
 
@@ -455,7 +455,7 @@ test('linked portfolio cards animate transform and border only, gated to fine po
 test('contact band focus ring is visible on dark navy and white form card', async ({ page }) => {
   await page.goto('/#contact');
   await page.keyboard.press('Tab');
-  const link = page.getByRole('link', { name: /Email us ShimizuTechnology/ });
+  const link = page.getByRole('link', { name: /Email us hello@shimizu-technology\.com/ });
   await link.focus();
   await expect(link).toHaveCSS('outline-color', 'rgb(184, 223, 229)');
   await expect(link).toHaveCSS('outline-width', '3px');
@@ -545,7 +545,7 @@ for (const [slug, name, homeTitle, homeDesc] of [
       else await expect(footer.getByRole('link', { name: 'Delete account', exact: true })).toHaveCount(0);
       if (suffix) {
         if (navLabel[suffix]) await expect(nav.getByRole('link', { name: navLabel[suffix], exact: true })).toHaveAttribute('aria-current', 'page');
-        await expect(page.getByRole('link', { name: 'shimizutechnology@gmail.com' }).first()).toHaveAttribute('href', /^mailto:shimizutechnology@gmail.com\?subject=/);
+        await expect(page.getByRole('link', { name: 'support@shimizu-technology.com' }).first()).toHaveAttribute('href', /^mailto:support@shimizu-technology\.com\?subject=/);
         if (suffix === '/terms') await expect(page.getByRole('heading', { name: 'What isn’t allowed' })).toBeVisible();
         else if (suffix === '/delete-account') await expect(page.getByRole('heading', { name: 'Delete in the app' })).toBeVisible();
         else await expect(page.getByRole('heading', { name: 'Account and data deletion' })).toBeVisible();
@@ -618,7 +618,7 @@ test('Workouts account deletion explains both in-app paths and the email fallbac
   }
   await expect(document).toContainText('Workouts already saved in Apple Health');
   await expect(document).toContainText('stay for up to 48 hours');
-  await expect(document.getByRole('link', { name: 'shimizutechnology@gmail.com' })).toHaveAttribute('href', 'mailto:shimizutechnology@gmail.com?subject=H%C3%A5fa%20Workouts%20account%20deletion');
+  await expect(document.getByRole('link', { name: 'support@shimizu-technology.com' })).toHaveAttribute('href', 'mailto:support@shimizu-technology.com?subject=H%C3%A5fa%20Workouts%20account%20deletion');
   await page.goto('/hafa-workouts/delete-account#email');
   await expect(page.getByRole('heading', { name: 'If you can’t use the app' })).toBeFocused();
 });

@@ -56,7 +56,7 @@ test('inline Netlify contact form validates, submits via mocked POST, and handle
 
   shouldFail = true;
   await form.getByRole('button', { name: 'Send note' }).click();
-  await expect(form.getByRole('alert')).toContainText('ShimizuTechnology@gmail.com');
+  await expect(form.getByRole('alert')).toContainText('hello@shimizu-technology.com');
   await expect(form.getByLabel('Your name')).toHaveValue('Avery Lindqvist');
   expect(requests).toHaveLength(1);
 
@@ -172,7 +172,7 @@ test('homepage shows client testimonials, ways we work together, case study link
   const ldJson = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent()) ?? '{}');
   expect(ldJson['@type']).toEqual(['ProfessionalService', 'LocalBusiness']);
   expect(ldJson.telephone).toBe('+1-671-483-0219');
-  expect(ldJson.email).toBe('ShimizuTechnology@gmail.com');
+  expect(ldJson.email).toBe('hello@shimizu-technology.com');
   expect(ldJson.areaServed?.name).toBe('Guam');
 
   // Security headers and refreshed sitemap include the new case-study URLs.

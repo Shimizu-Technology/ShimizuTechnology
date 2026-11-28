@@ -123,12 +123,12 @@ export default function Contact() {
 
             <div className="mt-6 grid gap-3">
               <a
-                href="mailto:ShimizuTechnology@gmail.com?subject=Business%20conversation"
+                href="mailto:hello@shimizu-technology.com?subject=Business%20conversation"
                 onClick={() => track("contact_email_clicked")}
                 className="contact-direct-link"
               >
                 <small>Email us</small>
-                <strong>ShimizuTechnology@gmail.com</strong>
+                <strong>hello@shimizu-technology.com</strong>
                 <ArrowRight className="h-5 w-5" aria-hidden="true" />
               </a>
               <a
@@ -304,10 +304,10 @@ export default function Contact() {
                     We could not send your note right now. Please try again, or
                     email{" "}
                     <a
-                      href="mailto:ShimizuTechnology@gmail.com?subject=Business%20conversation"
+                      href="mailto:hello@shimizu-technology.com?subject=Business%20conversation"
                       className="font-bold underline"
                     >
-                      ShimizuTechnology@gmail.com
+                      hello@shimizu-technology.com
                     </a>{" "}
                     or call{" "}
                     <a href="tel:+16714830219" className="font-bold underline">
