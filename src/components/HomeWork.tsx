@@ -16,6 +16,7 @@ interface SelectedCard {
   problem: string;
   outcome: string;
   dark?: boolean;
+  demoData?: boolean;
 }
 
 const selection: SelectedCard[] = [
@@ -23,7 +24,8 @@ const selection: SelectedCard[] = [
     title: "Cornerstone Payroll",
     image: "payroll-demo-v5-summary.webp",
     image800: "payroll-demo-v5-summary-800.webp",
-    alt: "Cornerstone Payroll pay-run summary and employee table showing demo data with fictional names",
+    alt: "Cornerstone Payroll staff pay-run summary and employee table. Demo data · all names fictional",
+    demoData: true,
     width: 1600,
     height: 1000,
     caseStudyPath: "/work/cornerstone-payroll/",
@@ -199,7 +201,7 @@ export default function HomeWork() {
                     </div>
                   </div>
                 </div>
-                <div className="motion-card-media">
+                <div className="motion-card-media relative">
                   <img
                     src={`/images/motion/${item.image}`}
                     srcSet={`/images/motion/${item.image800} 800w, /images/motion/${item.image} ${item.width}w`}
@@ -210,6 +212,9 @@ export default function HomeWork() {
                     loading="lazy"
                     decoding="async"
                   />
+                  {item.demoData && (
+                    <span className="demo-image-label">Demo data · all names fictional</span>
+                  )}
                 </div>
               </article>
             );

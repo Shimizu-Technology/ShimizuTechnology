@@ -67,6 +67,7 @@ export type ProjectStatus = "Live" | "Live pilot" | "Live demo" | "Seasonal" | "
 
 export interface CaseImage {
   alt: string;
+  demoData?: boolean;
   focus: { small: string; large: string; width: number; height: number };
   wide: { small: string; large: string; width: number; height: number };
 }
@@ -167,7 +168,8 @@ export const projects: Project[] = [
     image: "/images/cornerstone-payroll-cp.svg",
     imageStyle: "object-contain bg-slate-50 p-8",
     caseImage: {
-      alt: "Cornerstone Payroll home page with an illustrative pay period review showing employee, check, and filing status",
+      alt: "Cornerstone Payroll client portal showing a pay-period review with employee count, gross and net pay, and preview controls. Demo data · all names fictional",
+      demoData: true,
       focus: { small: payrollFocus560, large: payrollFocus1120, width: 1120, height: 840 },
       wide: { small: payrollWide800, large: payrollWide1600, width: 1600, height: 1000 },
     },

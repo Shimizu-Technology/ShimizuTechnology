@@ -342,6 +342,19 @@ html[data-case-study] :is(button, [role='tab'], .cs-btn, .cs-nav-link) {
   color: var(--text-muted);
 }
 
+.cs-payroll-product-figures {
+  display: grid;
+  align-items: start;
+  gap: 24px;
+  margin-top: 40px;
+}
+
+@media (min-width: 1024px) {
+  .cs-payroll-product-figures {
+    grid-template-columns: minmax(0, 1fr) 268px;
+  }
+}
+
 /* Editorial narrative bands */
 .cs-section {
   padding-block: clamp(48px, 6vw, 84px);

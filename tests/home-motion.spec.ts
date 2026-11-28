@@ -123,6 +123,6 @@ for (const width of [320, 375, 390, 430]) {
         `horizontal overflow at ${width}px near ${selector}`,
       ).toBe(true);
     }
-    await expect(page.getByText("Demo data · all names fictional")).toBeVisible();
+    await expect(page.locator(".motion-caption").getByText("Demo data · all names fictional")).toBeVisible();
   });
 }

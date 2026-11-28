@@ -166,6 +166,55 @@ function HafalohaHeroMedia() {
   );
 }
 
+function PayrollProductFigures() {
+  return (
+    <div className="cs-payroll-product-figures">
+      <figure>
+        <div className="cs-media-frame !mt-0">
+          <div className="cs-media-bar">
+            <span className="font-semibold text-[var(--text-primary)]">Client portal · Pay period files</span>
+            <span className="cs-demo-badge">Demo data · all names fictional</span>
+          </div>
+          <img
+            src="/images/case-studies/payroll-client-files-864.webp"
+            srcSet="/images/case-studies/payroll-client-files-864.webp 864w, /images/case-studies/payroll-client-files-1728.webp 1728w"
+            sizes="(min-width: 1240px) 864px, (min-width: 1024px) calc(100vw - 372px), calc(100vw - 6.4vw)"
+            alt="Cornerstone Payroll client portal with the pay-period status, payroll preview link, and workbook upload. Demo data · all names fictional"
+            width={1728}
+            height={1104}
+            loading="lazy"
+            decoding="async"
+            className="block h-auto w-full"
+          />
+        </div>
+        <figcaption className="cs-media-caption">
+          Managers can upload the pay-period workbook and open the payroll preview from the same page.
+        </figcaption>
+      </figure>
+      <figure className="mx-auto w-full max-w-[268px]">
+        <div className="cs-media-frame !mt-0">
+          <div className="cs-media-bar">
+            <span className="font-semibold text-[var(--text-primary)]">Employee app · Home</span>
+            <span className="cs-demo-badge">Demo data · all names fictional</span>
+          </div>
+          <img
+            src="/images/case-studies/payroll-employee-home.webp"
+            alt="Employee app home with pay amounts hidden, the next payday, a pay stub link, and a Tax forms tab. Demo data · all names fictional"
+            width={618}
+            height={1290}
+            loading="lazy"
+            decoding="async"
+            className="block h-auto w-full"
+          />
+        </div>
+        <figcaption className="cs-media-caption">
+          Employees can check their next payday and open pay stubs. Pay amounts are hidden by default.
+        </figcaption>
+      </figure>
+    </div>
+  );
+}
+
 function MarianasHeroMedia() {
   return (
     <figure className="mt-9">
@@ -355,6 +404,8 @@ export default function CaseStudyPage({ slug }: { slug: CaseStudySlug }) {
                 </figcaption>
               </figure>
             )}
+
+            {slug === 'cornerstone-payroll' && <PayrollProductFigures />}
 
             {slug === 'marianas-open' && (
               <figure className="mt-10">

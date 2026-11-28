@@ -98,6 +98,9 @@ function SelectedProject({ project }: { project: Project }) {
     <article className={`case-study ${isPaused ? 'opacity-80' : ''}`}>
       <div className="case-image relative overflow-hidden">
         <CaseImage project={project} />
+        {project.caseImage?.demoData && (
+          <span className="demo-image-label">Demo data · all names fictional</span>
+        )}
       </div>
 
       <div className="case-copy flex flex-col justify-center">
