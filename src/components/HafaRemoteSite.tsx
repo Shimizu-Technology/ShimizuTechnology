@@ -6,7 +6,7 @@ import {
 
 type HafaRemoteSiteProps = { pathname: string };
 const baseUrl = 'https://shimizu-technology.com/hafa-remote';
-const supportEmail = 'ShimizuTechnology@gmail.com';
+const supportEmail = 'support@shimizu-technology.com';
 const iconUrl = '/hafa-remote-icon.png';
 const supportLink = 'mailto:' + supportEmail + '?subject=Hafa%20Remote%20support';
 

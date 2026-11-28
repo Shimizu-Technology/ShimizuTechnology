@@ -2,7 +2,7 @@ import { useEffect, type ReactNode } from 'react';
 import { ArrowLeft } from 'lucide-react';
 
 type Product = 'workouts' | 'baby';
-const email = 'shimizutechnology@gmail.com';
+const email = 'support@shimizu-technology.com';
 const products = {
   workouts: {
     name: 'Håfa Workouts',

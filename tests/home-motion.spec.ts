@@ -45,8 +45,8 @@ for (const width of [390, 1280]) {
       ).toBe(true);
     }
     await expect(
-      page.getByRole("link", { name: /Email us ShimizuTechnology/ }),
-    ).toHaveAttribute("href", /^mailto:ShimizuTechnology@gmail.com/);
+      page.getByRole("link", { name: /Email us hello@shimizu-technology\.com/ }),
+    ).toHaveAttribute("href", /^mailto:hello@shimizu-technology\.com/);
     await expect(page.getByRole("link", { name: /Call us/ })).toHaveAttribute(
       "href",
       "tel:+16714830219",
