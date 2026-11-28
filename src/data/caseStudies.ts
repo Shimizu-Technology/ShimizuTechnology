@@ -75,56 +75,69 @@ export interface WorkflowStepItem {
 
 export const payrollWorkflowSteps: readonly WorkflowStepItem[] = [
   {
-    id: 'clock-in',
+    id: 'submit',
     number: '01',
-    shortTitle: 'Staff clock in',
-    title: 'Field and office staff record shifts',
-    stageLabel: 'Time & attendance capture',
+    shortTitle: 'Send hours',
+    title: 'Clients submit hours and files',
+    stageLabel: 'Intake and imports',
     summary:
-      'Employees clock in and out from a workplace kiosk or location-aware mobile clock-in. Breaks, work categories, and schedule context are captured directly against each shift instead of paper sheets.',
-    actor: 'Field & office staff',
-    systemRole: 'Workforce time app (e.g. AIRE Services)',
-    handoff: 'Timestamped shifts, breaks & work categories',
-    diagramNote: 'Punches captured',
-  },
-  {
-    id: 'approve',
-    number: '02',
-    shortTitle: 'Manager approves exceptions',
-    title: 'Supervisors resolve exceptions and lock the cutoff',
-    stageLabel: 'Review & immutable cutoff',
-    summary:
-      'Managers review missed punches, overtime, leave, and adjustments in one queue. Once verified, they finalize an immutable cutoff batch so payroll works from approved hours.',
-    actor: 'Operations manager',
-    systemRole: 'Exception review & cutoff batch',
-    handoff: 'Approved, immutable pay-period batch',
-    diagramNote: 'Batch approved',
+      'An owner or manager sends hours and files for the pay period. Inputs can include a Revel POS report, a business’s own workbook, Cornerstone’s Excel or CSV template, or clock-in data from AIRE Services.',
+    actor: 'Business owner or manager',
+    systemRole: 'Client portal and imports',
+    handoff: 'Hours and files for the pay period',
+    diagramNote: 'Hours received',
   },
   {
     id: 'calculate',
-    number: '03',
-    shortTitle: 'Payroll calculates & commits',
-    title: 'Accounting staff run calculations and review totals',
-    stageLabel: 'Structured pay run',
+    number: '02',
+    shortTitle: 'Calculate payroll',
+    title: 'Cornerstone reviews hours and calculates payroll',
+    stageLabel: 'Staff review',
     summary:
-      'Approved hours flow into hourly, salary, deduction, and Guam tax calculations. Payroll operators review every employee line and summary total before approving and committing the run.',
-    actor: 'Accounting & payroll staff',
-    systemRole: 'Payroll workspace (e.g. Cornerstone Payroll)',
-    handoff: 'Committed pay run & tax summaries',
+      'Cornerstone Accounting reviews hours and adjustments, calculates pay with Guam and federal taxes, and checks the totals before sending the run for approval.',
+    actor: 'Cornerstone Accounting staff',
+    systemRole: 'Payroll workspace',
+    handoff: 'Calculated pay run for client review',
+    diagramNote: 'Totals reviewed',
+  },
+  {
+    id: 'approve',
+    number: '03',
+    shortTitle: 'Approve the run',
+    title: 'Clients review and approve the run',
+    stageLabel: 'Client approval',
+    summary:
+      'An owner or manager reviews the calculated run in the client portal and approves it for Cornerstone to finalize.',
+    actor: 'Business owner or manager',
+    systemRole: 'Client portal',
+    handoff: 'Approved pay run',
+    diagramNote: 'Run approved',
+  },
+  {
+    id: 'commit',
+    number: '04',
+    shortTitle: 'Finalize payroll',
+    title: 'Cornerstone commits payroll and prepares checks and stubs',
+    stageLabel: 'Checks and stubs',
+    summary:
+      'Cornerstone Accounting finalizes the approved run, prepares checks and pay stubs, and retains the audit history.',
+    actor: 'Cornerstone Accounting staff',
+    systemRole: 'Payroll workspace',
+    handoff: 'Checks, pay stubs, and payroll records',
     diagramNote: 'Run committed',
   },
   {
-    id: 'archive',
-    number: '04',
-    shortTitle: 'Checks & records archived',
-    title: 'Payment documents prepared with traceable history',
-    stageLabel: 'Checks, stubs & audit trail',
+    id: 'view-stubs',
+    number: '05',
+    shortTitle: 'View pay stubs',
+    title: 'Employees view pay stubs in the app',
+    stageLabel: 'Employee access',
     summary:
-      'Paper checks and earnings statements are prepared separately from issued and paid status. Filing reports, payment evidence, and audit history stay linked back to the source entries.',
-    actor: 'Accounting & employer office',
-    systemRole: 'Checks, reporting & audit archive',
-    handoff: 'Check packages, pay stubs & retained records',
-    diagramNote: 'Records archived',
+      'Invited employees can sign in at their employer’s web address to view pay stubs. The app also provides access to W-2s and offers a paperless option.',
+    actor: 'Employee',
+    systemRole: 'Employer-branded employee app',
+    handoff: 'Pay stubs available to employees',
+    diagramNote: 'Stubs available',
   },
 ] as const;
 
@@ -133,84 +146,92 @@ export const caseStudies: Record<CaseStudySlug, CaseStudyData> = {
     slug: 'cornerstone-payroll',
     path: '/work/cornerstone-payroll/',
     title: 'Cornerstone Payroll',
-    subtitle: 'Guam Payroll & Firm Operations',
+    subtitle: 'Guam Payroll, Client Portal & Employee App',
     category: 'Business software',
     status: 'Live',
-    headline: 'Making Guam payroll repeatable for the staff who run it.',
+    headline: 'Guam payroll, from submitted hours to employee pay stubs.',
     summary:
-      'A production payroll and firm-operations platform built with Cornerstone Accounting, bringing employee setup, Guam tax calculations, approvals, check preparation, and audit history into one clear sequence.',
+      'Cornerstone Accounting runs Guam payroll in production. We built a client portal for submitting hours and approving payroll, and an employee app for pay stubs and W-2s. Both are in rollout.',
     liveUrl: 'https://payroll.shimizu-technology.com',
     liveUrlLabel: 'Visit Cornerstone Payroll',
-    tags: ['Guam Payroll', 'Firm Operations', 'React', 'Ruby on Rails'],
+    tags: ['Guam Payroll', 'React', 'Ruby on Rails'],
     proofItems: [
-      { value: 'In production', label: 'Main payroll system at Cornerstone Accounting' },
-      { value: 'Multi-employer', label: 'Company switching, roles & audit trail' },
-      { value: 'Guam rules', label: 'Tax summaries, checks & filing preparation' },
+      { value: 'In production', label: 'Payroll at Cornerstone Accounting' },
+      { value: 'Client portal', label: 'Hours, files, and approvals' },
+      { value: 'Employee app', label: 'Pay stubs and W-2s' },
     ],
     challenge: {
-      heading: 'Generic payroll tools leave Guam accounting staff patching around the rules.',
-      lead: 'Running payroll for multiple local employers means handling hourly and salary schedules, tips, deductions, contractor strategies, check runs, and Guam filing preparation—without losing track of what was reviewed or issued.',
+      heading: 'Hours arrive in different formats. Payroll still has to add up.',
+      lead: 'Cornerstone Accounting runs payroll for multiple Guam employers. Each pay period, the firm needs to collect hours, calculate Guam and federal taxes, confirm who approved the run, and get pay documents to the right people.',
       points: [
-        'Accounting staff need a clear, repeatable sequence from intake through calculation, review, approval, and commitment rather than scattered spreadsheets.',
-        'Preparing a check or a filing document is operationally different from issuing a payment or completing a filing—mixing those states creates costly reconciliation mistakes.',
-        'Multi-employer firms need role controls, effective-dated pay rules, year-to-date tracking, and a dependable audit history across every client company.',
+        'Employers track hours in POS reports, spreadsheets, and time clocks.',
+        'Staff need to review calculations and track approvals before preparing checks and pay stubs.',
+        'Managers need a way to update employee records, and employees need access to their pay documents.',
       ],
     },
     whatWeBuilt: {
-      heading: 'One connected payroll workspace built around how operators work.',
-      lead: 'Instead of trying to replace a full accounting suite, we focused the software on making complex Guam payroll clear, reviewable, and auditable from start to finish.',
+      heading: 'A payroll workspace, a client portal, and an employee app.',
+      lead: 'Cornerstone Accounting runs payroll and prepares tax documents. The portal gives businesses a way to send hours and approve runs, and the app gives employees access to their own pay documents.',
       capabilities: [
         {
-          title: 'Multi-employer setup & pay rules',
+          title: 'Payroll and filing preparation',
           detail:
-            'Company switching, employee and pay setup, hourly and salary calculations, contractor strategies, tips, adjustments, deductions, retirement/loans, and effective-dated rules with YTD tracking.',
+            'Calculate Guam and federal taxes, review and commit pay runs, and prepare checks and pay stubs. Prepare W-2GU, Form 941, Form 500, and 1099s for quarterly and year-end filings.',
         },
         {
-          title: 'Step-by-step pay run controls',
+          title: 'Hours and file imports',
           detail:
-            'Intake and imports move cleanly through calculate, review, approve, and commit checkpoints so staff can inspect totals and individual lines before locking a period.',
+            'Send a Revel POS report or your own workbook each pay period. Businesses without a POS can use Cornerstone’s ready-made Excel or CSV template. Managers can enter extra hours and split regular time from overtime.',
         },
         {
-          title: 'Checks, pay stubs & replacements',
+          title: 'Client portal',
           detail:
-            'Check printing with replacements and voids, earnings statements, and explicit separation between prepared documents and confirmed issued or paid status.',
+            'Business owners and managers can review and approve payroll, find reports, pay stubs, and documents, and manage roles and departments.',
         },
         {
-          title: 'Tax summaries, roles & audit history',
+          title: 'Employee management',
           detail:
-            'Guam tax summaries, filing preparation reports, role-based access controls, and durable activity logs that preserve who changed or approved each step.',
+            'Businesses can give managers permission to add, edit, terminate, and rehire employees. Cornerstone verifies changes. The Pay setup checklist blocks pay until setup is complete.',
+        },
+        {
+          title: 'Employer-branded employee app',
+          detail:
+            'Employees sign up by invitation at their employer’s own web address, with its logo. They can view pay stubs and W-2s, choose paperless delivery, find job details in My job, reach employer-set help contacts, and add the app to their Home Screen.',
+        },
+        {
+          title: 'Access and audit history',
+          detail:
+            'Role-based access includes view-only client logins. Audit history records changes and approvals. The system supports two-step sign-in for staff and managers.',
         },
       ],
     },
     result: {
-      heading: 'A live production system used for regular Guam payroll.',
-      lead: 'Cornerstone Accounting runs its payroll on Cornerstone Payroll in production.',
+      heading: 'Cornerstone Accounting runs payroll in production.',
+      lead: 'The firm uses the payroll workspace for pay runs, check printing, pay stubs, tax summaries, and filing preparation.',
       outcomes: [
-        'Complex multi-employer payroll follows a consistent operator flow from hours intake through committed runs and archived reports.',
-        'Staff review calculations and exception flags before committing pay runs or preparing check packages.',
-        'Paired alongside operational workforce tools like AIRE Services—which handles live employee clock-in/clock-out and attendance approvals in Guam—the architecture demonstrates how separate daily tools can connect cleanly to payroll.',
+        'The client portal and employee app are in rollout.',
       ],
       boundaryNote:
-        'Scope note: Cornerstone Payroll is focused on payroll and firm payroll operations. It is intentionally separate from a full general ledger, AP/AR, bank reconciliation, or financial-statements platform.',
+        'Scope covers payroll and payroll filing preparation for Guam employers.',
     },
     whoThisIsFor: {
-      heading: 'Built for Guam accounting firms and operational teams.',
-      lead: 'If your office runs multi-client payroll or loses hours re-keying time sheets between disconnected systems, we can map a practical next step.',
+      heading: 'Who handles each part of payroll?',
+      lead: 'Cornerstone staff manage the pay run, business owners and managers approve it, and employees can access their own pay documents.',
       audiences: [
         {
-          title: 'Accounting & bookkeeping firms',
+          title: 'Cornerstone Accounting staff',
           detail:
-            'Firms running regular payroll across multiple Guam employers that want clearer review checkpoints, check preparation, and audit history.',
+            'Review submissions, verify employee changes, calculate and commit payroll, and prepare checks and filing documents.',
         },
         {
-          title: 'Field & shift-based employers',
+          title: 'Business owners and managers',
           detail:
-            'Service, hospitality, and operations teams that want employee time tracking and manager approvals to feed cleanly into payroll without manual re-entry.',
+            'Send hours and files, review and approve payroll, and update employee records when permitted.',
         },
         {
-          title: 'Owners outgrowing spreadsheets',
+          title: 'Employees',
           detail:
-            'Teams whose existing off-the-shelf software forces awkward workarounds around local tax, approval, or reporting routines.',
+            'Accept an invitation to view pay stubs and W-2s, choose paperless delivery, or find the right person to contact for help.',
         },
       ],
     },

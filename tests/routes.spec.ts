@@ -216,7 +216,8 @@ test('case-study details remain keyboard accessible with the held facts', async 
   await story.getByRole('link', { name: 'Talk about payroll' }).focus();
   await page.keyboard.press('Enter');
   await expect(page.getByRole('heading', { name: 'Tell us what you want to improve.' })).toBeInViewport();
-  await expect(story).toContainText('A production payroll and firm-operations system used by Cornerstone Accounting');
+  await expect(story).toContainText('a client portal for hours and approvals and an employee app for pay stubs and W-2s');
+  await expect(story).toContainText('Cornerstone Accounting runs payroll in production');
 });
 
 test('failed font and hero image requests preserve the inquiry path under reduced motion', async ({ page }) => {

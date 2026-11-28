@@ -350,7 +350,7 @@ export default function CaseStudyPage({ slug }: { slug: CaseStudySlug }) {
                   />
                 </div>
                 <figcaption className="cs-media-caption">
-                  <span>Operators review hours, gross pay, deductions, net totals, and exception flags before approving the pay period.</span>
+                  <span>Cornerstone staff review hours, gross pay, deductions, and net totals before sending a run for approval.</span>
                   <span className="font-semibold text-[var(--text-primary)]">Demo data · all names fictional</span>
                 </figcaption>
               </figure>
@@ -395,9 +395,6 @@ export default function CaseStudyPage({ slug }: { slug: CaseStudySlug }) {
             </div>
           </div>
         </section>
-
-        {/* Mid-page Navy Signature Band */}
-        {slug === 'cornerstone-payroll' && <PayrollWorkflowExplorer />}
 
         {slug === 'hafaloha-orders' && study.quote && (
           <section className="cs-section cs-dark-band" aria-labelledby="client-quote-heading">
@@ -525,6 +522,8 @@ export default function CaseStudyPage({ slug }: { slug: CaseStudySlug }) {
             </div>
           </div>
         </section>
+
+        {slug === 'cornerstone-payroll' && <PayrollWorkflowExplorer />}
 
         {/* More Case Studies */}
         <section className="cs-section cs-section-white" aria-labelledby="more-work-heading">

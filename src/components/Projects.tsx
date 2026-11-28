@@ -35,9 +35,9 @@ const caseStudies: Record<string, { challenge: string; built: string; result: st
     result: '850+ VIP orders processed, complete fulfillment, and zero event-day downtime.',
   },
   'Cornerstone Payroll': {
-    challenge: 'Make Guam payroll and filing workflows dependable for a local accounting firm.',
-    built: 'Payroll calculations, approvals, check printing, tax summaries, and audit history.',
-    result: 'A production system used by Cornerstone Accounting.',
+    challenge: 'Collect hours from several sources and apply Guam and federal tax rules across employers.',
+    built: 'Payroll with Guam and federal tax calculations, a client portal for hours and approvals, and an employee app for pay stubs and W-2s.',
+    result: 'Cornerstone Accounting runs payroll in production.',
   },
   'CSG Learning Hub': {
     challenge: 'Keep course content, student progress, reviews, and cohort work in one place.',

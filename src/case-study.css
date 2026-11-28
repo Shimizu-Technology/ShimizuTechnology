@@ -483,7 +483,7 @@ html[data-case-study] :is(button, [role='tab'], .cs-btn, .cs-nav-link) {
   position: relative;
   z-index: 1;
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 12px;
 }
 
@@ -605,7 +605,7 @@ html[data-case-study] :is(button, [role='tab'], .cs-btn, .cs-nav-link) {
 .cs-workflow-nodes {
   margin-top: 12px;
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 10px;
 }
 
@@ -716,12 +716,16 @@ html[data-case-study] :is(button, [role='tab'], .cs-btn, .cs-nav-link) {
 }
 
 @media (max-width: 520px) {
+  .cs-step-btn {
+    min-height: 72px;
+    padding: 12px;
+  }
+}
+
+@media (max-width: 374px) {
   .cs-workflow-tabs,
   .cs-workflow-nodes {
     grid-template-columns: 1fr;
-  }
-  .cs-step-btn {
-    min-height: 72px;
   }
 }
 

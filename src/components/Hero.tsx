@@ -124,8 +124,8 @@ function PayrollDemo() {
         </div>
         <div className="motion-caption">
           <p>
-            <strong>Cornerstone Payroll</strong> · Guam payroll and firm
-            operations, live for Cornerstone Accounting
+            <strong>Cornerstone Payroll</strong> · From hours to checks in the
+            payroll workspace used by Cornerstone Accounting
           </p>
           <p>Demo data · all names fictional</p>
         </div>

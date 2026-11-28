@@ -162,8 +162,8 @@ export const projects: Project[] = [
   },
   {
     title: "Cornerstone Payroll",
-    subtitle: "Live Guam Payroll & Firm Operations",
-    description: "A production payroll and firm-operations system used by Cornerstone Accounting, translating Guam tax and filing rules into dependable calculations and audited workflows.",
+    subtitle: "Guam Payroll, Client Portal & Employee App",
+    description: "Guam payroll software with a client portal for hours and approvals and an employee app for pay stubs and W-2s.",
     image: "/images/cornerstone-payroll-cp.svg",
     imageStyle: "object-contain bg-slate-50 p-8",
     caseImage: {
@@ -176,9 +176,9 @@ export const projects: Project[] = [
     icon: <BookOpen className="w-5 h-5" />,
     accentColor: "bg-amber-700",
     features: [
-      "Guam payroll calculations, adjustments, approvals, and commits",
-      "Check printing, pay stubs, tax summaries, and filing support",
-      "Company switching, role controls, and audit history"
+      "Guam and federal taxes, checks, pay stubs, and year-end filing preparation",
+      "Client portal for hours and file imports, payroll approvals, and employee management",
+      "Employer-branded app for pay stubs, W-2s, and paperless delivery"
     ],
     tags: ["Payroll", "React", "Rails"],
     isFeatured: true,

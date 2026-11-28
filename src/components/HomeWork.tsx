@@ -27,8 +27,8 @@ const selection: SelectedCard[] = [
     width: 1600,
     height: 1000,
     caseStudyPath: "/work/cornerstone-payroll/",
-    problem: "Guam payroll and filing rules needed dependable calculations and audited approvals.",
-    outcome: "Production payroll, check printing, and tax summaries live for Cornerstone Accounting.",
+    problem: "Cornerstone needed one place to review hours from POS reports, time clocks, and spreadsheets.",
+    outcome: "Cornerstone Accounting runs payroll in production, from tax calculations to check printing and filing preparation.",
   },
   {
     title: "Marianas Open",

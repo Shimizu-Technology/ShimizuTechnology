@@ -65,10 +65,10 @@ export default function PayrollWorkflowExplorer() {
         </div>
 
         <h2 id="workflow-explorer-heading" className="cs-section-heading max-w-[22ch] text-white">
-          From daily shift punches to archived payroll records.
+          Follow a pay period from hours to pay stubs.
         </h2>
         <p className="cs-lead mt-4">
-          This illustrative 4-step workflow shows how a Guam workforce time clock (such as AIRE Services) connects into a structured payroll run (such as Cornerstone Payroll). Select any step or use the arrow keys to trace each handoff.
+          Select a step or use the arrow keys to see what Cornerstone staff, business owners and managers, and employees do at each handoff.
         </p>
 
         <div className="cs-workflow-shell">
@@ -82,7 +82,7 @@ export default function PayrollWorkflowExplorer() {
 
             <div
               role="tablist"
-              aria-label="Illustrative operations workflow steps"
+              aria-label="Payroll workflow steps"
               className="cs-workflow-tabs"
             >
               {payrollWorkflowSteps.map((step, index) => {
@@ -124,9 +124,6 @@ export default function PayrollWorkflowExplorer() {
               <span className="font-mono-label text-xs text-[#b8dfe5]">
                 Step {activeStep.number} of 0{payrollWorkflowSteps.length} · {activeStep.stageLabel}
               </span>
-              <span className="text-xs text-[#b8c4d4]">
-                Illustrative example · not a live client record
-              </span>
             </div>
 
             <h3 className="mt-3 text-xl font-extrabold tracking-tight text-white sm:text-2xl">
@@ -151,11 +148,8 @@ export default function PayrollWorkflowExplorer() {
               </div>
             </dl>
 
-            <div className="cs-workflow-schematic" aria-label="Illustrative 4-step handoff overview">
-              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#b8c4d4]">
-                <span className="font-mono-label text-[#b8dfe5]">Connected handoff path</span>
-                <span>Illustrative workflow</span>
-              </div>
+            <div className="cs-workflow-schematic">
+              <p className="font-mono-label text-xs text-[#b8dfe5]">Handoff overview</p>
               <ol className="cs-workflow-nodes">
                 {payrollWorkflowSteps.map((step, index) => {
                   const isActive = index === activeIndex;
