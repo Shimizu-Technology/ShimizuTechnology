@@ -31,6 +31,14 @@
 /hafa-baby/privacy/  /hafa-baby-app.html 200
 /hafa-baby/*             /hafa-baby-app.html 404
 
+/little-island           /little-island-app.html 200
+/little-island/          /little-island-app.html 200
+/little-island/support   /little-island-app.html 200
+/little-island/support/  /little-island-app.html 200
+/little-island/privacy   /little-island-app.html 200
+/little-island/privacy/  /little-island-app.html 200
+/little-island/*         /little-island-app.html 404
+
 # Family invitation links. Only the explicit app handoff uses the code on this page.
 /join                /join.html 200
 /join/               /join.html 200
