@@ -60,87 +60,6 @@ export interface CaseStudyData {
   };
 }
 
-export interface WorkflowStepItem {
-  id: string;
-  number: string;
-  shortTitle: string;
-  title: string;
-  stageLabel: string;
-  summary: string;
-  actor: string;
-  systemRole: string;
-  handoff: string;
-  diagramNote: string;
-}
-
-export const payrollWorkflowSteps: readonly WorkflowStepItem[] = [
-  {
-    id: 'submit',
-    number: '01',
-    shortTitle: 'Send hours',
-    title: 'Clients submit hours and files',
-    stageLabel: 'Intake and imports',
-    summary:
-      'An owner or manager sends hours and files for the pay period. Inputs can include a Revel POS report, a business’s own workbook, Cornerstone’s Excel or CSV template, or clock-in data from AIRE Services.',
-    actor: 'Business owner or manager',
-    systemRole: 'Client portal and imports',
-    handoff: 'Hours and files for the pay period',
-    diagramNote: 'Hours received',
-  },
-  {
-    id: 'calculate',
-    number: '02',
-    shortTitle: 'Calculate payroll',
-    title: 'Cornerstone reviews hours and calculates payroll',
-    stageLabel: 'Staff review',
-    summary:
-      'Cornerstone Accounting reviews hours and adjustments, calculates pay with Guam and federal taxes, and checks the totals before sending the run for approval.',
-    actor: 'Cornerstone Accounting staff',
-    systemRole: 'Payroll workspace',
-    handoff: 'Calculated pay run for client review',
-    diagramNote: 'Totals reviewed',
-  },
-  {
-    id: 'approve',
-    number: '03',
-    shortTitle: 'Approve the run',
-    title: 'Clients review and approve the run',
-    stageLabel: 'Client approval',
-    summary:
-      'An owner or manager reviews the calculated run in the client portal and approves it for Cornerstone to finalize.',
-    actor: 'Business owner or manager',
-    systemRole: 'Client portal',
-    handoff: 'Approved pay run',
-    diagramNote: 'Run approved',
-  },
-  {
-    id: 'commit',
-    number: '04',
-    shortTitle: 'Finalize payroll',
-    title: 'Cornerstone commits payroll and prepares checks and stubs',
-    stageLabel: 'Checks and stubs',
-    summary:
-      'Cornerstone Accounting finalizes the approved run, prepares checks and pay stubs, and retains the audit history.',
-    actor: 'Cornerstone Accounting staff',
-    systemRole: 'Payroll workspace',
-    handoff: 'Checks, pay stubs, and payroll records',
-    diagramNote: 'Run committed',
-  },
-  {
-    id: 'view-stubs',
-    number: '05',
-    shortTitle: 'View pay stubs',
-    title: 'Employees view pay stubs in the app',
-    stageLabel: 'Employee access',
-    summary:
-      'Invited employees can sign in at their employer’s web address to view pay stubs. The app also provides access to W-2s and offers a paperless option.',
-    actor: 'Employee',
-    systemRole: 'Employer-branded employee app',
-    handoff: 'Pay stubs available to employees',
-    diagramNote: 'Stubs available',
-  },
-] as const;
-
 export const caseStudies: Record<CaseStudySlug, CaseStudyData> = {
   'cornerstone-payroll': {
     slug: 'cornerstone-payroll',
@@ -149,11 +68,11 @@ export const caseStudies: Record<CaseStudySlug, CaseStudyData> = {
     subtitle: 'Guam Payroll, Client Portal & Employee App',
     category: 'Business software',
     status: 'Live',
-    headline: 'Guam payroll, from submitted hours to employee pay stubs.',
+    headline: 'Guam payroll software for Cornerstone Accounting.',
     summary:
-      'Cornerstone Accounting runs Guam payroll in production. We built a client portal for submitting hours and approving payroll, and an employee app for pay stubs and W-2s. Both are in rollout.',
+      'Cornerstone Accounting runs payroll for Guam employers. Its client portal for hours and approvals and its employee app for pay stubs and W-2s are rolling out.',
     liveUrl: 'https://payroll.shimizu-technology.com',
-    liveUrlLabel: 'Visit Cornerstone Payroll',
+    liveUrlLabel: 'Payroll sign-in',
     tags: ['Guam Payroll', 'React', 'Ruby on Rails'],
     proofItems: [
       { value: 'In production', label: 'Payroll at Cornerstone Accounting' },
@@ -161,85 +80,83 @@ export const caseStudies: Record<CaseStudySlug, CaseStudyData> = {
       { value: 'Employee app', label: 'Pay stubs and W-2s' },
     ],
     challenge: {
-      heading: 'Hours arrive in different formats. Payroll still has to add up.',
-      lead: 'Cornerstone Accounting runs payroll for multiple Guam employers. Each pay period, the firm needs to collect hours, calculate Guam and federal taxes, confirm who approved the run, and get pay documents to the right people.',
+      heading: 'One accounting team serves employers with different payroll needs.',
+      lead: 'Cornerstone Accounting needed to bring time records from several sources together, apply Guam and federal tax rules, and keep a record of who approved each payroll.',
       points: [
         'Employers track hours in POS reports, spreadsheets, and time clocks.',
-        'Staff need to review calculations and track approvals before preparing checks and pay stubs.',
-        'Managers need a way to update employee records, and employees need access to their pay documents.',
+        'Staff need dependable tax calculations and a record of changes and approvals.',
+        'Managers need access to employee records, and employees need their own pay documents.',
       ],
     },
     whatWeBuilt: {
-      heading: 'A payroll workspace, a client portal, and an employee app.',
-      lead: 'Cornerstone Accounting runs payroll and prepares tax documents. The portal gives businesses a way to send hours and approve runs, and the app gives employees access to their own pay documents.',
+      heading: 'Payroll tools for the firm, its clients, and their employees.',
+      lead: 'The software supports Guam payroll and filing preparation, with access tailored to each role.',
       capabilities: [
         {
           title: 'Payroll and filing preparation',
           detail:
-            'Calculate Guam and federal taxes, review and commit pay runs, and prepare checks and pay stubs. Prepare W-2GU, Form 941, Form 500, and 1099s for quarterly and year-end filings.',
+            'Guam and federal tax calculations, checks, pay stubs, and preparation for quarterly and year-end payroll filings.',
         },
         {
           title: 'Hours and file imports',
           detail:
-            'Send a Revel POS report or your own workbook each pay period. Businesses without a POS can use Cornerstone’s ready-made Excel or CSV template. Managers can enter extra hours and split regular time from overtime.',
+            'Support for time records from POS reports, time clocks, and spreadsheets.',
         },
         {
           title: 'Client portal',
           detail:
-            'Business owners and managers can review and approve payroll, find reports, pay stubs, and documents, and manage roles and departments.',
+            'A place for authorized business owners and managers to submit hours, approve payroll, and access reports.',
         },
         {
           title: 'Employee management',
           detail:
-            'Businesses can give managers permission to add, edit, terminate, and rehire employees. Cornerstone verifies changes. The Pay setup checklist blocks pay until setup is complete.',
+            'Employers can give managers permission to maintain employee records.',
         },
         {
           title: 'Employer-branded employee app',
           detail:
-            'Employees sign up by invitation at their employer’s own web address, with its logo. They can view pay stubs and W-2s, choose paperless delivery, find job details in My job, reach employer-set help contacts, and add the app to their Home Screen.',
+            'Employees can access their own pay stubs and W-2s and choose paperless delivery.',
         },
         {
           title: 'Access and audit history',
           detail:
-            'Role-based access includes view-only client logins. Audit history records changes and approvals. The system supports two-step sign-in for staff and managers.',
+            'Role-based permissions govern access. Audit history records changes and approvals.',
         },
       ],
     },
     result: {
       heading: 'Cornerstone Accounting runs payroll in production.',
-      lead: 'The firm uses the payroll workspace for pay runs, check printing, pay stubs, tax summaries, and filing preparation.',
+      lead: 'The firm uses the software for pay runs, checks, pay stubs, tax summaries, and filing preparation.',
       outcomes: [
         'The client portal and employee app are in rollout.',
       ],
-      boundaryNote:
-        'Scope covers payroll and payroll filing preparation for Guam employers.',
     },
     whoThisIsFor: {
-      heading: 'Who handles each part of payroll?',
-      lead: 'Cornerstone staff manage the pay run, business owners and managers approve it, and employees can access their own pay documents.',
+      heading: 'Built for accounting staff, employers, and employees.',
+      lead: 'Each group has access to the information and tools it needs.',
       audiences: [
         {
           title: 'Cornerstone Accounting staff',
           detail:
-            'Review submissions, verify employee changes, calculate and commit payroll, and prepare checks and filing documents.',
+            'Manage payroll and prepare payroll tax documents for Guam employers.',
         },
         {
           title: 'Business owners and managers',
           detail:
-            'Send hours and files, review and approve payroll, and update employee records when permitted.',
+            'Submit hours, approve payroll, and manage employee records as permitted.',
         },
         {
           title: 'Employees',
           detail:
-            'Accept an invitation to view pay stubs and W-2s, choose paperless delivery, or find the right person to contact for help.',
+            'Access their own pay stubs and W-2s.',
         },
       ],
     },
     cta: {
-      kicker: 'Talk about operations & payroll',
-      heading: 'Want to connect your workflow or simplify payroll?',
-      body: 'Start with a 20–30-minute conversation about how your team tracks time, approves work, or runs payroll today. If there is a useful next step, you receive a clear proposal before any work begins.',
-      primaryLabel: 'Start a conversation',
+      kicker: 'Get in touch',
+      heading: 'Have a payroll project in mind?',
+      body: 'Tell us about your payroll needs. A live demo is available on request.',
+      primaryLabel: 'Talk about payroll',
     },
   },
 

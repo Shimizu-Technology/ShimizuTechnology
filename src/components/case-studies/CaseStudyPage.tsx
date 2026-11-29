@@ -1,128 +1,12 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect } from 'react';
 import { ArrowLeft, ArrowRight, ArrowUpRight, CheckCircle2, Phone, Quote } from 'lucide-react';
 import CaseStudyHeader from './CaseStudyHeader';
 import CaseStudyFooter from './CaseStudyFooter';
-import PayrollWorkflowExplorer from './PayrollWorkflowExplorer';
 import SectionMark from '../SectionMark';
 import { caseStudies, caseStudyOrder, type CaseStudySlug } from '../../data/caseStudies';
 import { track } from '../../lib/analytics';
 import hafalohaMobile240 from '../../assets/hafaloha-orders-mobile-240.webp';
 import hafalohaMobile480 from '../../assets/hafaloha-orders-mobile-480.webp';
-
-function PayrollHeroMedia() {
-  const videoRef = useRef<HTMLVideoElement>(null);
-  const frameRef = useRef<HTMLDivElement>(null);
-  const userPausedRef = useRef(false);
-  const [reduced, setReduced] = useState(
-    () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches,
-  );
-  const [playing, setPlaying] = useState(false);
-
-  useEffect(() => {
-    const media = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const onChange = () => setReduced(media.matches);
-    media.addEventListener('change', onChange);
-    return () => media.removeEventListener('change', onChange);
-  }, []);
-
-  useEffect(() => {
-    const el = videoRef.current;
-    if (!el || reduced) return;
-    let visible = false;
-    const sync = () => {
-      if (visible && !document.hidden && !userPausedRef.current) {
-        void el.play().catch((error: DOMException) => {
-          if (error.name !== 'AbortError') setPlaying(false);
-        });
-      } else {
-        el.pause();
-      }
-    };
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        visible = entry.isIntersecting;
-        sync();
-      },
-      { threshold: 0 },
-    );
-    observer.observe(frameRef.current ?? el);
-    document.addEventListener('visibilitychange', sync);
-    return () => {
-      observer.disconnect();
-      document.removeEventListener('visibilitychange', sync);
-      el.pause();
-    };
-  }, [reduced]);
-
-  return (
-    <figure className="mt-9" ref={frameRef}>
-      <div className="cs-media-frame">
-        <div className="cs-media-bar">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="font-semibold text-[var(--text-primary)]">Cornerstone Payroll · Workspace walkthrough</span>
-            <span className="cs-demo-badge">Demo data · all names fictional</span>
-          </div>
-          {!reduced && (
-            <button
-              type="button"
-              aria-controls="case-payroll-demo"
-              aria-label={`${playing ? 'Pause' : 'Play'} Payroll demo video`}
-              onClick={() => {
-                const el = videoRef.current;
-                if (!el) return;
-                userPausedRef.current = playing;
-                if (playing) {
-                  el.pause();
-                  setPlaying(false);
-                } else {
-                  void el.play().catch(() => setPlaying(false));
-                }
-              }}
-              className="cs-btn cs-btn-secondary cs-btn-compact"
-            >
-              {playing ? 'Pause' : 'Play'}
-            </button>
-          )}
-        </div>
-        {reduced ? (
-          <img
-            src="/images/motion/payroll-demo-v5-poster.webp"
-            alt="Cornerstone Payroll committed pay-period view showing aggregate totals and check preparation controls using demo data with fictional company and employee names"
-            width={1600}
-            height={1000}
-            fetchPriority="high"
-            className="block h-auto w-full"
-          />
-        ) : (
-          <video
-            ref={videoRef}
-            id="case-payroll-demo"
-            className="block aspect-8/5 h-auto w-full object-contain"
-            width={1600}
-            height={1000}
-            muted
-            loop
-            playsInline
-            preload="none"
-            poster="/images/motion/payroll-demo-v5-poster.webp"
-            aria-label="Cornerstone Payroll demo with fictional data (all names fictional): pay-run review, approval, commit, and check preparation"
-            onPlay={() => {
-              if (userPausedRef.current) videoRef.current?.pause();
-              else setPlaying(true);
-            }}
-          >
-            <source src="/images/motion/payroll-demo-v5.mp4" type="video/mp4" />
-            <source src="/images/motion/payroll-demo-v5.webm" type="video/webm" />
-          </video>
-        )}
-      </div>
-      <figcaption className="cs-media-caption">
-        <span>Aggregate pay-period totals, approval checkpoints, and check preparation workflow.</span>
-        <span className="font-semibold text-[var(--text-primary)]">Demo data · all names fictional</span>
-      </figcaption>
-    </figure>
-  );
-}
 
 function HafalohaHeroMedia() {
   return (
@@ -166,55 +50,6 @@ function HafalohaHeroMedia() {
   );
 }
 
-function PayrollProductFigures() {
-  return (
-    <div className="cs-payroll-product-figures">
-      <figure>
-        <div className="cs-media-frame !mt-0">
-          <div className="cs-media-bar">
-            <span className="font-semibold text-[var(--text-primary)]">Client portal · Pay period files</span>
-            <span className="cs-demo-badge">Demo data · all names fictional</span>
-          </div>
-          <img
-            src="/images/case-studies/payroll-client-files-864.webp"
-            srcSet="/images/case-studies/payroll-client-files-864.webp 864w, /images/case-studies/payroll-client-files-1728.webp 1728w"
-            sizes="(min-width: 1240px) 864px, (min-width: 1024px) calc(100vw - 372px), calc(100vw - 6.4vw)"
-            alt="Cornerstone Payroll client portal with the pay-period status, payroll preview link, and workbook upload. Demo data · all names fictional"
-            width={1728}
-            height={1104}
-            loading="lazy"
-            decoding="async"
-            className="block h-auto w-full"
-          />
-        </div>
-        <figcaption className="cs-media-caption">
-          Managers can upload the pay-period workbook and open the payroll preview from the same page.
-        </figcaption>
-      </figure>
-      <figure className="mx-auto w-full max-w-[268px]">
-        <div className="cs-media-frame !mt-0">
-          <div className="cs-media-bar">
-            <span className="font-semibold text-[var(--text-primary)]">Employee app · Home</span>
-            <span className="cs-demo-badge">Demo data · all names fictional</span>
-          </div>
-          <img
-            src="/images/case-studies/payroll-employee-home.webp"
-            alt="Employee app home with pay amounts hidden, the next payday, a pay stub link, and a Tax forms tab. Demo data · all names fictional"
-            width={618}
-            height={1290}
-            loading="lazy"
-            decoding="async"
-            className="block h-auto w-full"
-          />
-        </div>
-        <figcaption className="cs-media-caption">
-          Employees can check their next payday and open pay stubs. Pay amounts are hidden by default.
-        </figcaption>
-      </figure>
-    </div>
-  );
-}
-
 function MarianasHeroMedia() {
   return (
     <figure className="mt-9">
@@ -243,6 +78,7 @@ function MarianasHeroMedia() {
 
 export default function CaseStudyPage({ slug }: { slug: CaseStudySlug }) {
   const study = caseStudies[slug];
+  const isPayroll = slug === 'cornerstone-payroll';
   const otherStudies = caseStudyOrder
     .filter((otherSlug) => otherSlug !== slug)
     .map((otherSlug) => caseStudies[otherSlug]);
@@ -275,6 +111,9 @@ export default function CaseStudyPage({ slug }: { slug: CaseStudySlug }) {
             </nav>
 
             <div className="mt-4 flex flex-wrap items-center gap-3">
+              {isPayroll && (
+                <img src="/images/cornerstone-payroll-cp.svg" alt="Cornerstone Payroll CP logo" width={48} height={48} />
+              )}
               <span
                 className={`font-mono-label cs-status-pill ${
                   study.status === 'Live' ? 'cs-status-live' : 'cs-status-seasonal'
@@ -317,7 +156,6 @@ export default function CaseStudyPage({ slug }: { slug: CaseStudySlug }) {
               ))}
             </div>
 
-            {slug === 'cornerstone-payroll' && <PayrollHeroMedia />}
             {slug === 'hafaloha-orders' && <HafalohaHeroMedia />}
             {slug === 'marianas-open' && <MarianasHeroMedia />}
           </div>
@@ -376,36 +214,6 @@ export default function CaseStudyPage({ slug }: { slug: CaseStudySlug }) {
                 </article>
               ))}
             </div>
-
-            {slug === 'cornerstone-payroll' && (
-              <figure className="mt-10">
-                <div className="cs-media-frame !mt-0">
-                  <div className="cs-media-bar">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-semibold text-[var(--text-primary)]">
-                        Cornerstone Payroll · Pay-run calculation review
-                      </span>
-                      <span className="cs-demo-badge">Demo data · all names fictional</span>
-                    </div>
-                  </div>
-                  <img
-                    src="/images/motion/payroll-demo-v5-summary.webp"
-                    alt="Cornerstone Payroll calculated pay-run review table showing aggregate totals and employee list with fictional demo names before approval"
-                    width={1600}
-                    height={1000}
-                    loading="lazy"
-                    decoding="async"
-                    className="block h-auto w-full"
-                  />
-                </div>
-                <figcaption className="cs-media-caption">
-                  <span>Cornerstone staff review hours, gross pay, deductions, and net totals before sending a run for approval.</span>
-                  <span className="font-semibold text-[var(--text-primary)]">Demo data · all names fictional</span>
-                </figcaption>
-              </figure>
-            )}
-
-            {slug === 'cornerstone-payroll' && <PayrollProductFigures />}
 
             {slug === 'marianas-open' && (
               <figure className="mt-10">
@@ -574,8 +382,6 @@ export default function CaseStudyPage({ slug }: { slug: CaseStudySlug }) {
           </div>
         </section>
 
-        {slug === 'cornerstone-payroll' && <PayrollWorkflowExplorer />}
-
         {/* More Case Studies */}
         <section className="cs-section cs-section-white" aria-labelledby="more-work-heading">
           <div className="site-container">
@@ -646,14 +452,24 @@ export default function CaseStudyPage({ slug }: { slug: CaseStudySlug }) {
                   <a href="/#contact" className="cs-btn cs-btn-on-dark w-full">
                     {study.cta.primaryLabel} <ArrowRight className="h-4 w-4" aria-hidden="true" />
                   </a>
-                  <a
-                    href="tel:+16714830219"
-                    onClick={() => track('contact_phone_clicked')}
-                    className="cs-btn cs-btn-outline-dark w-full"
-                  >
-                    <Phone className="h-4 w-4" aria-hidden="true" />
-                    Call (671) 483-0219
-                  </a>
+                  {isPayroll ? (
+                    <a
+                      href="mailto:hello@shimizu-technology.com"
+                      onClick={() => track('contact_email_clicked')}
+                      className="cs-btn cs-btn-outline-dark w-full"
+                    >
+                      <span className="break-all">hello@shimizu-technology.com</span>
+                    </a>
+                  ) : (
+                    <a
+                      href="tel:+16714830219"
+                      onClick={() => track('contact_phone_clicked')}
+                      className="cs-btn cs-btn-outline-dark w-full"
+                    >
+                      <Phone className="h-4 w-4" aria-hidden="true" />
+                      Call (671) 483-0219
+                    </a>
+                  )}
                 </div>
                 <p className="mt-4 text-sm leading-relaxed text-[#b8c4d4]">
                   No charge for the first 20–30-minute conversation or a concise proposal based on it.

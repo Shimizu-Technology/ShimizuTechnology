@@ -1,138 +1,7 @@
-import { ArrowRight, Check } from "lucide-react";
-import { Fragment, useEffect, useRef, useState } from "react";
+import { ArrowRight } from "lucide-react";
+import { Fragment } from "react";
 import { portfolioCounts } from "../data";
 
-function PayrollDemo() {
-  const video = useRef<HTMLVideoElement>(null);
-  const frame = useRef<HTMLDivElement>(null);
-  const userPaused = useRef(false);
-  const [reduced, setReduced] = useState(
-    () => matchMedia("(prefers-reduced-motion: reduce)").matches,
-  );
-  const [playing, setPlaying] = useState(false);
-  useEffect(() => {
-    const media = matchMedia("(prefers-reduced-motion: reduce)");
-    const change = () => setReduced(media.matches);
-    media.addEventListener("change", change);
-    return () => media.removeEventListener("change", change);
-  }, []);
-  useEffect(() => {
-    const el = video.current;
-    if (!el || reduced) return;
-    let visible = false;
-    const update = () => {
-      if (visible && !document.hidden && !userPaused.current)
-        void el.play().catch((error: DOMException) => {
-          // Visibility changes can cancel a pending play without changing intent.
-          if (error.name !== "AbortError") setPlaying(false);
-        });
-      else el.pause();
-    };
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        visible = entry.isIntersecting;
-        update();
-      },
-      { threshold: 0 },
-    );
-    // Include the control bar and avoid transformed video intersection differences.
-    observer.observe(frame.current ?? el);
-    document.addEventListener("visibilitychange", update);
-    return () => {
-      observer.disconnect();
-      document.removeEventListener("visibilitychange", update);
-      el.pause();
-    };
-  }, [reduced]);
-  return (
-    <section
-      className="motion-product"
-      aria-label="Cornerstone Payroll product view"
-    >
-      <div className="site-container">
-        <div className="motion-frame-wrap" ref={frame}>
-          <div className="motion-frame" data-tilt>
-            <div className="motion-frame-bar">
-              <span>Cornerstone Payroll · Demo</span>
-              {!reduced && (
-                <button
-                  type="button"
-                  aria-controls="payroll-demo"
-                  aria-label={`${playing ? "Pause" : "Play"} Payroll demo video`}
-                  onClick={() => {
-                    const el = video.current;
-                    if (!el) return;
-                    // Offscreen pauses must not turn an intended Pause click into Play.
-                    userPaused.current = playing;
-                    if (playing) {
-                      el.pause();
-                      setPlaying(false);
-                    } else {
-                      void el.play().catch(() => setPlaying(false));
-                    }
-                  }}
-                >
-                  {playing ? "Pause" : "Play"}
-                </button>
-              )}
-            </div>
-            {reduced ? (
-              <img
-                className="motion-video"
-                src="/images/motion/payroll-demo-v5-poster.webp"
-                alt="Cornerstone Payroll pay-run summary showing demo data with fictional company and employee names"
-                width="1600"
-                height="1000"
-              />
-            ) : (
-              <video
-                ref={video}
-                id="payroll-demo"
-                className="motion-video"
-                width="1600"
-                height="1000"
-                muted
-                loop
-                playsInline
-                preload="none"
-                poster="/images/motion/payroll-demo-v5-poster.webp"
-                aria-label="Cornerstone Payroll demo with fictional data (all names fictional): enter hours, calculate, review, approve, commit payroll, and prepare checks"
-                onPlay={() => {
-                  // A late play event must never undo an explicit user pause.
-                  if (userPaused.current) video.current?.pause();
-                  else setPlaying(true);
-                }}
-              >
-                <source
-                  src="/images/motion/payroll-demo-v5.mp4"
-                  type="video/mp4"
-                />
-                <source
-                  src="/images/motion/payroll-demo-v5.webm"
-                  type="video/webm"
-                />
-              </video>
-            )}
-          </div>
-          <div className="motion-chip">
-            <Check size={24} aria-hidden="true" />
-            <div>
-              Pay period reviewed
-              <small>Calculations checked before commit</small>
-            </div>
-          </div>
-        </div>
-        <div className="motion-caption">
-          <p>
-            <strong>Cornerstone Payroll</strong> · From hours to checks in the
-            payroll workspace used by Cornerstone Accounting
-          </p>
-          <p>Demo data · all names fictional</p>
-        </div>
-      </div>
-    </section>
-  );
-}
 export default function Hero() {
   return (
     <>
@@ -182,7 +51,6 @@ export default function Hero() {
           </div>
         </div>
       </section>
-      <PayrollDemo />
       <section className="motion-stats" aria-label="Portfolio at a glance">
         <div className="site-container">
           {[

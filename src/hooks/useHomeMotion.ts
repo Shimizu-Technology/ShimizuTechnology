@@ -8,7 +8,6 @@ export default function useHomeMotion() {
     const setup = () => {
       cleanup();
       if (media.matches) return;
-      const frame = document.querySelector<HTMLElement>("[data-tilt]");
       const statement =
         document.querySelector<HTMLElement>(".motion-statement");
       const words = Array.from(
@@ -81,10 +80,6 @@ export default function useHomeMotion() {
       };
       const update = () => {
         raf = 0;
-        if (frame) {
-          const p = progress(frame);
-          frame.style.transform = `perspective(1600px) rotateX(${(1 - p) * 18}deg) scale(${0.94 + p * 0.06})`;
-        }
         if (statement) {
           const p = progress(statement);
           words.forEach((word, i) => {
@@ -123,7 +118,7 @@ export default function useHomeMotion() {
         removeEventListener("scroll", schedule);
         removeEventListener("resize", schedule);
         cancelAnimationFrame(raf);
-        [frame, line, portrait].forEach((el) =>
+        [line, portrait].forEach((el) =>
           el?.style.removeProperty("transform"),
         );
         words.forEach((word) => word.style.removeProperty("color"));

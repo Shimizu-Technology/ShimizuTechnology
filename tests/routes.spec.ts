@@ -151,12 +151,7 @@ test('the company site renders from the first bundle without waiting for analyti
   const html = await response!.text();
   expect(scriptsBeforeLoad.length).toBeGreaterThan(0);
   for (const path of scriptsBeforeLoad) expect(html).toContain(path);
-  await expect(page.locator('link[rel="preload"][as="image"]')).toHaveAttribute('fetchpriority', 'high');
-  await expect(page.locator('video')).toHaveAttribute('preload', 'none');
-  // The preload must stay pointed at the image the hero actually renders.
-  const preloadUrl = await page.locator('link[rel="preload"][as="image"]').evaluate((link: HTMLLinkElement) => link.href);
-  const heroUrl = await page.locator('video').evaluate((video: HTMLVideoElement) => video.poster);
-  expect(preloadUrl).toBe(heroUrl);
+  expect(html).not.toContain('/images/motion/payroll-demo-');
 });
 
 test('resizing an open phone menu restores scrolling and visible keyboard focus', async ({ page }) => {
@@ -220,10 +215,10 @@ test('case-study details remain keyboard accessible with the held facts', async 
   await expect(story).toContainText('Cornerstone Accounting runs payroll in production');
 });
 
-test('failed font and hero image requests preserve the inquiry path under reduced motion', async ({ page }) => {
+test('failed font and project logo requests preserve the inquiry path under reduced motion', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.route('**/fonts/*.woff2', (route) => route.abort());
-  await page.route('**/images/motion/payroll-demo-v5-poster.webp', (route) => route.abort());
+  await page.route('**/images/cornerstone-payroll-cp.svg', (route) => route.abort());
   await page.goto('/');
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Technology built for how your business actually works.');
   await page.getByRole('link', { name: 'Start a conversation', exact: true }).click();
@@ -381,7 +376,7 @@ test('outcome values wrap instead of overlapping at 320px', async ({ page }) => 
 });
 
 for (const width of [390, 800, 1280]) {
-  test('case-study screenshots load with dimensions at ' + width + 'px', async ({ page }) => {
+  test('selected work images load with dimensions at ' + width + 'px', async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.goto('/');
     const images = page.locator('#projects .motion-card-media img');
@@ -421,11 +416,16 @@ test('portfolio statuses, links, and counts reflect the current inventory', asyn
   await expect(card('Flex and Care')).toContainText('Prototype');
   await expect(card('Flex and Care').getByRole('link').first()).toHaveAttribute('href', 'https://care.shimizu-technology.com');
   await expect(card('HafaPass').getByRole('link')).toHaveCount(0);
-  await expect(card('Cornerstone Payroll').getByRole('link').first()).toHaveAttribute('href', 'https://payroll.shimizu-technology.com');
-  await expect(card('Cornerstone Payroll').getByRole('link', { name: /Case study/ })).toHaveAttribute('href', '/work/cornerstone-payroll/');
+  const payroll = card('Cornerstone Payroll sign-in');
+  await expect(payroll.getByRole('link', { name: /Cornerstone Payroll sign-in/ })).toHaveAttribute('href', 'https://payroll.shimizu-technology.com');
+  await expect(payroll.getByRole('link', { name: /Case study/ })).toHaveAttribute('href', '/work/cornerstone-payroll/');
+  await expect(payroll.getByRole('link', { name: 'Talk about payroll' })).toHaveAttribute('href', '#contact');
   await expect(card('Hafa Recipes').getByRole('link', { name: /App Store/ })).toHaveAttribute('href', 'https://apps.apple.com/us/app/h%C3%A5fa-recipes/id6755892896');
   await expect(page.locator('main')).not.toContainText(/Invoice Maker|Typr|Coming Soon/);
   await expect(page.locator('.tool-cell').filter({ hasText: 'Hafa Remote' })).toContainText('compatible smart TVs, now in private testing');
+
+  await payroll.getByRole('link', { name: 'Talk about payroll' }).click();
+  await expect(page.getByRole('heading', { name: 'Tell us what you want to improve.' })).toBeInViewport();
 
   await page.goto('/');
   await expect(page.locator('.motion-stats')).toContainText(`${total}Products & platforms built`);

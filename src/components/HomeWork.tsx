@@ -7,38 +7,35 @@ import { track } from "../lib/analytics";
 
 interface SelectedCard {
   title: string;
-  image: string;
-  image800: string;
-  alt: string;
-  width: number;
-  height: number;
+  media?: {
+    image: string;
+    image800: string;
+    alt: string;
+    width: number;
+    height: number;
+  };
   caseStudyPath: string;
   problem: string;
   outcome: string;
   dark?: boolean;
-  demoData?: boolean;
 }
 
 const selection: SelectedCard[] = [
   {
     title: "Cornerstone Payroll",
-    image: "payroll-demo-v5-summary.webp",
-    image800: "payroll-demo-v5-summary-800.webp",
-    alt: "Cornerstone Payroll staff pay-run summary and employee table. Demo data · all names fictional",
-    demoData: true,
-    width: 1600,
-    height: 1000,
     caseStudyPath: "/work/cornerstone-payroll/",
     problem: "Cornerstone needed one place to review hours from POS reports, time clocks, and spreadsheets.",
     outcome: "Cornerstone Accounting runs payroll in production, from tax calculations to check printing and filing preparation.",
   },
   {
     title: "Marianas Open",
-    image: "marianasopen-rankings-1600.webp",
-    image800: "marianasopen-rankings-800.webp",
-    alt: "Marianas Open rankings interface showing division filters, Gi and No-Gi toggles, and live ASJJF standings",
-    width: 1600,
-    height: 1000,
+    media: {
+      image: "marianasopen-rankings-1600.webp",
+      image800: "marianasopen-rankings-800.webp",
+      alt: "Marianas Open rankings interface showing division filters, Gi and No-Gi toggles, and live ASJJF standings",
+      width: 1600,
+      height: 1000,
+    },
     caseStudyPath: "/work/marianas-open/",
     problem: "Competitors and fans across Guam, Korea, and Japan needed one place for live tournament data.",
     outcome: "Live multilingual platform for event schedules, competitor profiles, rankings, and results.",
@@ -46,11 +43,13 @@ const selection: SelectedCard[] = [
   },
   {
     title: "Hafaloha Orders",
-    image: "hafaloha-orders-hero.webp",
-    image800: "hafaloha-orders-hero-800.webp",
-    alt: "Hafaloha Orders desktop interface for online ordering and VIP event fulfillment",
-    width: 1600,
-    height: 903,
+    media: {
+      image: "hafaloha-orders-hero.webp",
+      image800: "hafaloha-orders-hero-800.webp",
+      alt: "Hafaloha Orders desktop interface for online ordering and VIP event fulfillment",
+      width: 1600,
+      height: 903,
+    },
     caseStudyPath: "/work/hafaloha-orders/",
     problem: "High-volume concert VIP ordering and shipping had to run without bottlenecks or missed orders.",
     outcome: "850+ VIP orders processed, 100% fulfilled, and zero event-day downtime.",
@@ -119,6 +118,7 @@ export default function HomeWork() {
         <div className="motion-stack">
           {selection.map((item, index) => {
             const project = projects.find((p) => p.title === item.title)!;
+            const media = item.media;
             const linkColor = item.dark
               ? "text-[var(--accent-on-dark)] hover:text-white"
               : "text-[var(--accent-detail)] hover:text-[var(--action-hover)]";
@@ -201,19 +201,28 @@ export default function HomeWork() {
                     </div>
                   </div>
                 </div>
-                <div className="motion-card-media relative">
-                  <img
-                    src={`/images/motion/${item.image}`}
-                    srcSet={`/images/motion/${item.image800} 800w, /images/motion/${item.image} ${item.width}w`}
-                    sizes="(min-width: 821px) 52vw, 92vw"
-                    alt={item.alt}
-                    width={item.width}
-                    height={item.height}
-                    loading="lazy"
-                    decoding="async"
-                  />
-                  {item.demoData && (
-                    <span className="demo-image-label">Demo data · all names fictional</span>
+                <div className="motion-card-media">
+                  {media ? (
+                    <img
+                      src={`/images/motion/${media.image}`}
+                      srcSet={`/images/motion/${media.image800} 800w, /images/motion/${media.image} ${media.width}w`}
+                      sizes="(min-width: 821px) 52vw, 92vw"
+                      alt={media.alt}
+                      width={media.width}
+                      height={media.height}
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  ) : project.image && (
+                    <img
+                      src={project.image}
+                      alt={`${project.title} logo`}
+                      width={512}
+                      height={512}
+                      loading="lazy"
+                      decoding="async"
+                      className="motion-card-logo"
+                    />
                   )}
                 </div>
               </article>

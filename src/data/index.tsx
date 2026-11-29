@@ -24,10 +24,6 @@ import {
   HandHeart,
 } from 'lucide-react';
 import hafalohaProduct from '../assets/hafaloha-orders-hero.webp';
-import payrollWide800 from '../assets/case-studies/payroll-wide-800.webp';
-import payrollWide1600 from '../assets/case-studies/payroll-wide-1600.webp';
-import payrollFocus560 from '../assets/case-studies/payroll-focus-560.webp';
-import payrollFocus1120 from '../assets/case-studies/payroll-focus-1120.webp';
 import csgWide800 from '../assets/case-studies/csglearn-wide-800.webp';
 import csgWide1600 from '../assets/case-studies/csglearn-wide-1600.webp';
 import csgFocus560 from '../assets/case-studies/csglearn-focus-560.webp';
@@ -67,7 +63,6 @@ export type ProjectStatus = "Live" | "Live pilot" | "Live demo" | "Seasonal" | "
 
 export interface CaseImage {
   alt: string;
-  demoData?: boolean;
   focus: { small: string; large: string; width: number; height: number };
   wide: { small: string; large: string; width: number; height: number };
 }
@@ -167,12 +162,6 @@ export const projects: Project[] = [
     description: "Guam payroll software, live for Cornerstone Accounting, with a client portal for hours and approvals and an employee app for pay stubs and W-2s, both now rolling out.",
     image: "/images/cornerstone-payroll-cp.svg",
     imageStyle: "object-contain bg-slate-50 p-8",
-    caseImage: {
-      alt: "Cornerstone Payroll client portal showing a pay-period review with employee count, gross and net pay, and preview controls. Demo data · all names fictional",
-      demoData: true,
-      focus: { small: payrollFocus560, large: payrollFocus1120, width: 1120, height: 840 },
-      wide: { small: payrollWide800, large: payrollWide1600, width: 1600, height: 1000 },
-    },
     link: "https://payroll.shimizu-technology.com",
     caseStudyPath: "/work/cornerstone-payroll/",
     icon: <BookOpen className="w-5 h-5" />,
