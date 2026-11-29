@@ -16,8 +16,13 @@ try {
     const placeholder = '<!-- Static page content -->';
     if (!html.includes(placeholder)) throw new Error(`Missing static page placeholder in ${path}`);
 
-    // Resolve the breadcrumb as soon as the static markup is parsed, even if the main bundle is slow.
-    const restoreBreadcrumb = slug ? `<script>document.getElementById('project-back').href = (${previousWorkUrl.toString()})(document.referrer, location.origin, ${JSON.stringify(workFilterIds)});</script>` : '';
+    // Run before the main bundle. The serialized resolver takes all its inputs as arguments.
+    const restoreBreadcrumb = slug ? `<script>
+      (() => {
+        const link = document.getElementById('project-back');
+        if (link) link.href = (${previousWorkUrl.toString()})(document.referrer, location.origin, ${JSON.stringify(workFilterIds)});
+      })();
+    </script>` : '';
     const rendered = html.replace(placeholder, () => renderStaticPage(slug));
     const breadcrumbPlaceholder = '<!-- Restore Work filter -->';
     if (slug && !rendered.includes(breadcrumbPlaceholder)) throw new Error(`Missing breadcrumb placeholder in ${path}`);

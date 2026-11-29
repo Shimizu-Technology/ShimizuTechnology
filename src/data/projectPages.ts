@@ -1,5 +1,7 @@
 import type { ContactTopicSlug } from '../lib/contactTopic';
 
+export const DEMO_DATA_LABEL = 'Demo data · all names fictional';
+
 export interface ProjectImage {
   id: string;
   width: number;
@@ -24,7 +26,6 @@ interface ProjectPageData {
   outcomes: string[];
   screens: ProjectScreen[];
   quote?: { words: string; attribution: string };
-  galleryNote?: string;
   contactNote?: string;
 }
 
@@ -56,7 +57,7 @@ export const projectPages = {
     ],
     screens: [
       {
-        id: 'marianas-calendar', width: 1120, height: 490,
+        id: 'marianas-calendar', width: 1120, height: 807,
         alt: 'Marianas Open event calendar with illustrated tournament posters for Guam and Tokyo',
         title: 'Event calendar', caption: 'The schedule brings tournaments across the region into one view.',
       },
@@ -94,23 +95,22 @@ export const projectPages = {
     ],
     screens: [
       {
-        id: 'payroll-employer', width: 1440, height: 341,
-        alt: 'Employer payroll review with masked totals and fictional names',
+        id: 'payroll-employer', width: 1440, height: 341, demo: true,
+        alt: 'Employer payroll review with masked totals',
         title: 'Employer portal', caption: 'Client managers review pay-period totals before payday.',
       },
       {
-        id: 'cornerstone-employee-sign-in', width: 1120, height: 1511,
-        alt: 'Employee app sign-in for the fictional Harbor Finch Kitchen demo',
+        id: 'cornerstone-employee-sign-in', width: 1120, height: 2108, demo: true,
+        alt: 'Employee app sign-in for Harbor Finch Kitchen',
         title: 'Employee sign-in', caption: 'Invited employees have their own place to sign in.',
       },
       {
-        id: 'payroll-employee', width: 390, height: 827,
-        alt: 'Employee home with masked earnings and fictional names',
+        id: 'payroll-employee', width: 390, height: 827, demo: true,
+        alt: 'Employee home with masked earnings',
         title: 'Employee home', caption: 'Employees can find pay stubs and posted year-end forms as access rolls out.',
       },
     ],
     contactNote: 'A live payroll demo is available on request.',
-    galleryNote: 'The employer and employee screens use fictional demo data and masked amounts.',
   },
   'hafaloha-orders': {
     name: 'Hafaloha Orders',

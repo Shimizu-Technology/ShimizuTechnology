@@ -85,8 +85,15 @@ export default function ContactTopics({ value, onChange }: {
               return (
                 <button
                   key={topic} type="button" className="topic-chip" aria-pressed={active}
-                  onClick={() => onChange(active ? '' : topic)}
-                  onFocus={(event) => { if (rail.current) revealChip(rail.current, event.currentTarget); }}
+                  onClick={({ currentTarget }) => {
+                    onChange(active ? '' : topic);
+                    requestAnimationFrame(() => {
+                      if (rail.current && currentTarget.isConnected) revealChip(rail.current, currentTarget);
+                    });
+                  }}
+                  onFocus={({ currentTarget }) => {
+                    if (rail.current && currentTarget.matches(':focus-visible')) revealChip(rail.current, currentTarget);
+                  }}
                 >
                   {active && <Check size={15} aria-hidden="true" />}{labels[topic]}
                 </button>

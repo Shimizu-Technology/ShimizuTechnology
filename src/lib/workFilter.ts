@@ -16,6 +16,7 @@ export function resolveWorkFilter(value: string | null): WorkFilter {
 
 export const workFilterIds = workFilters.map(({ id }) => id).filter((id) => id !== 'all');
 
+// The static breadcrumb runs this function on its own before the client bundle loads.
 export function previousWorkUrl(referrer: string, origin: string, filters: readonly string[]) {
   if (!referrer) return '/work/';
   try {

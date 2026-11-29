@@ -96,7 +96,8 @@
 }
 .project-screens [data-screen="marianas-calendar"],
 .project-screens [data-screen="payroll-employer"] { grid-column: 1 / -1; }
-.project-screens [data-screen="marianas-calendar"] .project-screen-link img { max-height: 380px; object-fit: contain; }
+.project-screens [data-screen="marianas-calendar"] .project-screen-link { background: #101012; }
+.project-screens [data-screen="marianas-calendar"] .project-screen-link img { max-height: 560px; object-fit: contain; }
 .project-screens-aire-services { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .project-screens-aire-services [data-screen] { grid-column: span 2; }
 .project-screens-aire-services .project-screen-link { aspect-ratio: 16 / 10; }
@@ -118,7 +119,6 @@
   height: 100%;
   object-fit: contain;
 }
-.project-gallery-note { margin-top: 1.2rem; color: var(--marketing-muted); font-size: .875rem; }
 
 .project-more .story-grid { margin-top: 1rem; }
 .project-more .story-copy { padding: 1rem 1.2rem; }

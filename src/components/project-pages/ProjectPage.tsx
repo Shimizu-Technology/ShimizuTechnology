@@ -1,15 +1,17 @@
 import { ArrowLeft, ArrowRight, ArrowUpRight, Check, Expand } from 'lucide-react';
-import { getProjectPage, projectSlugs, type ProjectSlug } from '../../data/projectPages';
+import { DEMO_DATA_LABEL, getProjectPage, projectSlugs, type ProjectSlug } from '../../data/projectPages';
 import { contactLink } from '../../lib/contactTopic';
 import ResponsiveScreenshot from '../ResponsiveScreenshot';
 import SiteFrame from '../marketing/SiteFrame';
-
-const demoLabel = 'Demo data · all names fictional';
 
 type Screen = ReturnType<typeof getProjectPage>['hero'];
 
 function ScreenFigure({ screen, eager = false }: { screen: Screen; eager?: boolean }) {
   const base = `/images/projects/${screen.id}`;
+  const alt = screen.demo ? `${screen.alt}. ${DEMO_DATA_LABEL}` : screen.alt;
+  const sizes = eager || screen.id === 'marianas-calendar'
+    ? '(min-width: 1200px) 1120px, 92vw'
+    : screen.pairedPhone ? '(min-width: 790px) 236px, 45vw' : '(min-width: 790px) 50vw, 92vw';
   const isEmployerStill = screen.id === 'payroll-employer';
   const isEmployeeStill = screen.id === 'payroll-employee';
   const fullSize = isEmployerStill ? '/images/payroll/employer-review.webp'
@@ -22,20 +24,18 @@ function ScreenFigure({ screen, eager = false }: { screen: Screen; eager?: boole
         {isEmployerStill ? (
           <picture>
             <source media="(max-width: 580px)" width="390" height="402" srcSet="/images/payroll/employer-review-phone.webp" />
-            <img src={fullSize} alt={screen.alt} width={screen.width} height={screen.height} loading="lazy" />
+            <img src={fullSize} alt={alt} width={screen.width} height={screen.height} loading="lazy" />
           </picture>
         ) : isEmployeeStill ? (
-          <img src={fullSize} alt={screen.alt} width={screen.width} height={screen.height} loading="lazy" />
+          <img src={fullSize} alt={alt} width={screen.width} height={screen.height} loading="lazy" />
         ) : (
-          <ResponsiveScreenshot image={screen.demo ? { ...screen, alt: screen.alt + '. ' + demoLabel } : screen} base={base} sizes={eager
-            ? '(min-width: 1200px) 1120px, 92vw'
-            : screen.pairedPhone ? '(min-width: 790px) 236px, 45vw' : '(min-width: 790px) 50vw, 92vw'} eager={eager} />
+          <ResponsiveScreenshot image={{ ...screen, alt }} base={base} sizes={sizes} eager={eager} />
         )}
         <span className="project-screen-expand" aria-hidden="true"><Expand size={16} /></span>
       </a>
       <figcaption>
         <strong>{screen.title}.</strong> {screen.caption}
-        {screen.demo && <span className="project-screen-demo">{demoLabel}</span>}
+        {screen.demo && <span className="project-screen-demo">{DEMO_DATA_LABEL}</span>}
       </figcaption>
     </figure>
   );
@@ -92,7 +92,6 @@ export default function ProjectPage({ slug, workUrl = '/work/' }: { slug: Projec
           <div className={`project-screens project-screens-${slug}`}>
             {project.screens.map((screen) => <ScreenFigure key={screen.id} screen={screen} />)}
           </div>
-          {project.galleryNote && <p className="project-gallery-note">{project.galleryNote}</p>}
         </div>
       </section>
 

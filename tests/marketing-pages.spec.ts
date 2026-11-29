@@ -20,6 +20,7 @@ test('marketing pages have distinct static metadata and sitemap entries', async 
     const response = await request.get(path);
     expect(response.ok()).toBe(true);
     const html = await response.text();
+    expect(html).not.toMatch(/case stud(?:y|ies)|June 2026|(?:Tell|Contact) Leon|working concept|clickable version/i);
     expect(html).toContain(`rel="canonical" href="${origin}${path}"`);
     expect(html).toContain('rel="icon" type="image/png" href="/images/shimizu-favicon.png"');
     expect(html).toContain('rel="apple-touch-icon" href="/images/shimizu-logo.png"');
@@ -312,4 +313,61 @@ test('desktop pointer controls scroll the topic row and the arrows expose their 
   await expect(previous).toHaveAttribute('aria-disabled', 'false');
   await previous.click();
   await expect.poll(() => rail.evaluate((el) => el.scrollLeft)).toBe(0);
+});
+
+for (const width of [390, 1440]) {
+  test(`clicking either visible edge of the topic rail selects the chip on the first try at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/contact/');
+    await page.evaluate(() => document.fonts.ready);
+    const rail = page.locator('.contact-topics-rail');
+    await rail.scrollIntoViewIfNeeded();
+    for (const [edge, label, value] of [
+      ['right', 'Payroll', 'Payroll'],
+      ['left', 'Automation', 'Integrations & Automation'],
+    ] as const) {
+      const chip = page.getByRole('button', { name: label, exact: true });
+      const point = await chip.evaluate((button, side) => {
+        const scroller = button.closest('.contact-topics-rail')!;
+        const window = scroller.getBoundingClientRect();
+        const bounds = button.getBoundingClientRect();
+        const visibleWidth = 16;
+        scroller.scrollLeft += side === 'right'
+          ? bounds.left - window.right + visibleWidth
+          : bounds.right - window.left - visibleWidth;
+        return {
+          x: side === 'right' ? window.right - 8 : window.left + 8,
+          y: bounds.top + bounds.height / 2,
+        };
+      }, edge);
+      expect(await chip.evaluate((button, { x, y }) => button.contains(document.elementFromPoint(x, y)), point)).toBe(true);
+      await page.mouse.click(point.x, point.y);
+      await expect(chip).toHaveAttribute('aria-pressed', 'true');
+      await expect(page.locator('input[name="topic"]')).toHaveValue(value);
+      await chip.press('Space');
+      await expect(chip).toHaveAttribute('aria-pressed', 'false');
+    }
+  });
+}
+
+test('the homepage contact row reveals the linked topic and exposes its scroll edges', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/?topic=events#contact');
+  const edges = page.locator('.contact-topics-window');
+  const chip = page.getByRole('button', { name: 'Events', exact: true });
+  await expect(chip).toHaveAttribute('aria-pressed', 'true');
+  await expect(edges).toHaveAttribute('data-previous', 'true');
+  const chipAndRail = await chip.evaluate((button) => ({
+    chip: button.getBoundingClientRect().toJSON(),
+    rail: button.closest('.contact-topics-rail')!.getBoundingClientRect().toJSON(),
+  }));
+  expect(chipAndRail.chip.left).toBeGreaterThanOrEqual(chipAndRail.rail.left);
+  expect(chipAndRail.chip.right).toBeLessThanOrEqual(chipAndRail.rail.right);
+
+  const scroller = edges.locator('.contact-topics-rail');
+  await scroller.evaluate((element) => { element.scrollLeft = element.scrollWidth; });
+  await expect(edges).toHaveAttribute('data-next', 'false');
+  await scroller.evaluate((element) => { element.scrollLeft = 0; });
+  await expect(edges).toHaveAttribute('data-previous', 'false');
+  await expect(edges).toHaveAttribute('data-next', 'true');
 });

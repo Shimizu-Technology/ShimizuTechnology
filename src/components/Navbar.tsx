@@ -10,7 +10,7 @@ const navItems = [
   { href: '/#about', label: 'About' },
 ];
 
-export default function Navbar({ topic = 'general', pathname = window.location.pathname }: { topic?: ContactTopicSlug; pathname?: string }) {
+export default function Navbar({ topic = 'general', pathname = typeof window === 'undefined' ? '/' : window.location.pathname }: { topic?: ContactTopicSlug; pathname?: string }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const menuRef = useRef<HTMLElement>(null);
   const desktopNavRef = useRef<HTMLDivElement>(null);

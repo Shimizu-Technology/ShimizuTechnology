@@ -19,6 +19,7 @@ for (const { slug, name, topic, screenCount } of projectRoutes) {
     page.on('pageerror', (error) => errors.push(error.message));
     const response = await page.goto(path);
     expect(response?.ok()).toBe(true);
+    expect(await response!.text()).not.toMatch(/case stud(?:y|ies)|June 2026|(?:Tell|Contact) Leon|working concept|clickable version/i);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(name);
     await expect(page).toHaveTitle(new RegExp(`^${name} .* Shimizu Technology$`));
     await expect(page.locator('meta[property="og:url"]')).toHaveAttribute('content', origin + path);
@@ -139,4 +140,66 @@ test('the shared mobile project menu restores keyboard focus and scrolling', asy
   await expect(toggle).toBeFocused();
   await expect(navigation).toBeHidden();
   expect(await page.locator('body').evaluate((body) => body.style.overflow)).not.toBe('hidden');
+});
+
+test('the static breadcrumb retains focus when the project bundle hydrates', async ({ page }) => {
+  let allowScript!: () => void;
+  const delayedScript = new Promise<void>((resolve) => { allowScript = resolve; });
+  await page.route('**/assets/project-main-*.js', async (route) => {
+    await delayedScript;
+    await route.continue();
+  });
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/work/marianas-open/', { waitUntil: 'commit' });
+  const breadcrumb = page.getByRole('navigation', { name: 'Breadcrumb' }).getByRole('link');
+  try {
+    await breadcrumb.focus();
+    await expect(breadcrumb).toBeFocused();
+  } finally {
+    allowScript();
+  }
+
+  await page.waitForLoadState('load');
+  await expect(breadcrumb).toBeFocused();
+  await page.getByRole('button', { name: 'Toggle menu' }).press('Enter');
+  await expect(page.getByRole('navigation', { name: 'Mobile navigation' })).toBeVisible();
+});
+
+test('the Work breadcrumb ignores cross-origin, unsupported, and non-Work referrers', async ({ page, baseURL }) => {
+  const back = page.getByRole('navigation', { name: 'Breadcrumb' }).getByRole('link');
+  for (const referer of [
+    'https://example.invalid/work/?type=websites',
+    new URL('/work/?type=invalid', baseURL).href,
+    new URL('/services/?type=websites', baseURL).href,
+  ]) {
+    await page.goto('/work/marianas-open/', { referer });
+    await expect(back).toHaveAttribute('href', '/work/');
+  }
+});
+
+test('payroll pairs the approved employee screens and labels all demo figures', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/work/cornerstone-payroll/');
+  const gallery = page.locator('.project-screens');
+  const employer = gallery.locator('[data-screen="payroll-employer"]');
+  const signIn = gallery.locator('[data-screen="cornerstone-employee-sign-in"]');
+  const employee = gallery.locator('[data-screen="payroll-employee"]');
+  const [employerBox, signInBox, employeeBox] = await Promise.all([employer.boundingBox(), signIn.boundingBox(), employee.boundingBox()]);
+  expect(signInBox!.y).toBe(employeeBox!.y);
+  expect(signInBox!.x + signInBox!.width).toBeLessThanOrEqual(employeeBox!.x);
+  expect(employerBox!.y + employerBox!.height).toBeLessThanOrEqual(signInBox!.y);
+  for (const fixture of [employer, signIn, employee]) {
+    await expect(fixture.getByRole('img')).toHaveAttribute('alt', /Demo data · all names fictional/);
+    await expect(fixture.locator('figcaption')).toContainText('Demo data · all names fictional');
+  }
+});
+
+test('the Marianas calendar selects the full-resolution image for a wide gallery slot', async ({ page }) => {
+  await page.setViewportSize({ width: 900, height: 844 });
+  await page.goto('/work/marianas-open/');
+  const calendar = page.locator('[data-screen="marianas-calendar"] img');
+  await calendar.scrollIntoViewIfNeeded();
+  await expect.poll(() => calendar.evaluate((img: HTMLImageElement) => img.currentSrc && new URL(img.currentSrc).pathname))
+    .toBe('/images/projects/marianas-calendar-1120.webp');
 });

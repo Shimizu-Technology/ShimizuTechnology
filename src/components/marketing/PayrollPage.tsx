@@ -1,4 +1,5 @@
 import { ArrowRight, ArrowUpRight, Check } from 'lucide-react';
+import { DEMO_DATA_LABEL } from '../../data/projectPages';
 import { contactLink } from '../../lib/contactTopic';
 import SiteFrame from './SiteFrame';
 import PageIntro from './PageIntro';
@@ -27,17 +28,20 @@ export default function PayrollPage() {
           <div className="payroll-demo">
             <div className="marketing-section-top">
               <h2 className="marketing-heading">Employer portal and employee app</h2>
-              <p>Both screens show fictional demo data.</p>
             </div>
             <div className="payroll-demo-grid">
               <figure>
                 <div className="payroll-image payroll-image-employer">
                   <picture>
                     <source media="(max-width: 580px)" width="390" height="402" srcSet="/images/payroll/employer-review-phone.webp" />
-                    <img src="/images/payroll/employer-review.webp" alt="Employer payroll review showing masked totals. Demo data · all names fictional." width="1440" height="341" loading="lazy" />
+                    <img src="/images/payroll/employer-review.webp" alt={`Employer payroll review showing masked totals. ${DEMO_DATA_LABEL}`} width="1440" height="341" loading="lazy" />
                   </picture>
                 </div>
-                <figcaption><strong>Employer portal · Rolling out</strong><p>Send hours and review payroll totals before payday.</p></figcaption>
+                <figcaption>
+                  <strong>Employer portal · Rolling out</strong>
+                  <p>Send hours and review payroll totals before payday.</p>
+                  <p className="payroll-demo-label">{DEMO_DATA_LABEL}</p>
+                </figcaption>
                 <ul className="marketing-checklist payroll-employer-points" role="list">
                   <li><Check size={17} aria-hidden="true" /> Submit hours for the pay period.</li>
                   <li><Check size={17} aria-hidden="true" /> Review the payroll summary before approval.</li>
@@ -46,9 +50,13 @@ export default function PayrollPage() {
               </figure>
               <figure>
                 <div className="payroll-image payroll-image-employee">
-                  <img src="/images/payroll/employee-home.webp" alt="Employee home screen showing masked earnings. Demo data · all names fictional." width="390" height="827" loading="lazy" />
+                  <img src="/images/payroll/employee-home.webp" alt={`Employee home screen showing masked earnings. ${DEMO_DATA_LABEL}`} width="390" height="827" loading="lazy" />
                 </div>
-                <figcaption><strong>Employee web app · Rolling out</strong><p>Employees can view pay stubs and posted year-end forms as access rolls out.</p></figcaption>
+                <figcaption>
+                  <strong>Employee web app · Rolling out</strong>
+                  <p>Employees can view pay stubs and posted year-end forms as access rolls out.</p>
+                  <p className="payroll-demo-label">{DEMO_DATA_LABEL}</p>
+                </figcaption>
               </figure>
             </div>
           </div>
