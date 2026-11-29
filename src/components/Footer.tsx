@@ -17,7 +17,7 @@ export default function Footer({ showCompanyOverview }: { showCompanyOverview?: 
         <div className="marketing-footer-main">
           <div>
             <a href="/" className="marketing-footer-brand">
-              <img src="/images/shimizu-mark.svg" width="36" height="36" alt="" />
+              <img src="/images/shimizu-logo.png" width="36" height="36" alt="" className="company-logo" />
               Shimizu Technology
             </a>
             <p>Built and supported in Guam.</p>

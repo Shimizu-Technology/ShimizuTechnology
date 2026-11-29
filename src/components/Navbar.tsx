@@ -81,7 +81,7 @@ export default function Navbar({ topic = 'general' }: { topic?: ContactTopicSlug
         <nav className="site-container" aria-label="Main navigation">
           <div className="flex h-[72px] items-center justify-between gap-2 sm:gap-4">
             <a href="/" aria-label="Shimizu Technology home" className="flex min-h-11 min-w-0 shrink items-center gap-2 rounded-md py-1 sm:gap-2.5">
-              <img src="/images/shimizu-mark.svg" alt="" width="36" height="36" className="h-8 w-8 shrink-0 rounded-lg object-contain sm:h-9 sm:w-9" />
+              <img src="/images/shimizu-logo.png" alt="" width="36" height="36" className="company-logo h-9 w-9" />
               <span className="truncate text-[13px] font-bold tracking-tight sm:text-lg">Shimizu Technology</span>
             </a>
             <div ref={desktopNavRef} className="hidden items-center gap-1 lg:flex">

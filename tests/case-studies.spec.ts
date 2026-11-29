@@ -20,7 +20,7 @@ const caseStudyRoutes = [
     title: 'Hafaloha Orders Case Study | Event Ordering & Fulfillment | Shimizu Technology',
     canonical: 'https://shimizu-technology.com/work/hafaloha-orders/',
     ogImage: 'https://shimizu-technology.com/images/case-studies/og-hafaloha-orders.png',
-    h1: '850+ concert VIP orders fulfilled with zero event-day downtime.',
+    h1: '850+ VIP orders, 100% fulfillment, and zero event-day downtime.',
   },
   {
     slug: 'marianas-open',
@@ -29,6 +29,14 @@ const caseStudyRoutes = [
     canonical: 'https://shimizu-technology.com/work/marianas-open/',
     ogImage: 'https://shimizu-technology.com/images/case-studies/og-marianas-open.png',
     h1: 'One multilingual platform for an international tournament series.',
+  },
+  {
+    slug: 'aire-services',
+    path: '/work/aire-services/',
+    title: 'AIRE Services Case Study | Aviation Website & Workforce Software | Shimizu Technology',
+    canonical: 'https://shimizu-technology.com/work/aire-services/',
+    ogImage: 'https://shimizu-technology.com/images/case-studies/og-aire-services.png',
+    h1: 'A public aviation website and timekeeping for the AIRE team.',
   },
 ] as const;
 
@@ -54,13 +62,27 @@ for (const route of caseStudyRoutes) {
     const parsed = JSON.parse(jsonLd!);
     expect(parsed['@graph'][0].url).toBe(route.canonical);
 
-    // Challenge -> What we built -> Result + Who this is for + CTA to contact
-    await expect(page.getByText('01 · The challenge')).toBeVisible();
-    await expect(page.getByText('02 · What we built')).toBeVisible();
-    await expect(page.getByText('03 · The result')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Project facts' })).toBeVisible();
+    await expect(page.locator('.cs-facts-grid dt')).toHaveText(
+      route.slug === 'hafaloha-orders' ? ['Client', 'Sector', 'Delivered', 'Status'] : ['Client', 'Sector', 'Delivered', 'Status', 'Link'],
+    );
+    if (route.slug !== 'cornerstone-payroll') {
+      await expect(page.locator('.cs-hero-media img')).toHaveAttribute('loading', 'eager');
+      await expect(page.getByRole('heading', { name: 'Project gallery' })).toBeVisible();
+    }
+    await expect(page.getByText('The challenge', { exact: true })).toBeVisible();
+    await expect(page.getByText('What we built', { exact: true })).toBeVisible();
+    await expect(page.locator('.cs-deliverable figure')).toHaveCount(route.slug === 'aire-services' ? 3 : 2);
+    await expect(page.getByText('The result', { exact: true })).toBeVisible();
     await expect(page.getByText('Who this is for')).toBeVisible();
 
-    const topic = route.slug === 'cornerstone-payroll' ? 'payroll' : route.slug === 'marianas-open' ? 'website' : 'events';
+    const topicByStudy = {
+      'cornerstone-payroll': 'payroll',
+      'marianas-open': 'website',
+      'hafaloha-orders': 'events',
+      'aire-services': 'software',
+    };
+    const topic = topicByStudy[route.slug];
     const contactHref = `/contact/?topic=${topic}`;
     const contactCtas = page.locator(`a[href="${contactHref}"]`);
     expect(await contactCtas.count()).toBeGreaterThanOrEqual(2);
@@ -89,7 +111,13 @@ for (const route of caseStudyRoutes) {
     if (route.slug === 'hafaloha-orders') {
       await expect(page.locator('main')).toContainText('Guam brand Hafaloha');
       await expect(page.locator('main')).not.toContainText('Hawaiian businesses');
-      await expect(page.locator('main')).toContainText('850+');
+      await expect(page.locator('.cs-proof-item')).toHaveText([
+        '850+VIP orders processed for the June 2026 concert',
+        '100%Fulfillment completed',
+        'ZeroEvent-day downtime',
+      ]);
+      await expect(page.locator('meta[property="og:description"]')).toHaveAttribute('content', /850\+.*100%.*zero event-day downtime/i);
+      await expect(page.getByText('Fictional demo data · illustrative recreation')).toHaveCount(5);
       await expect(page.locator('a[href*="hafaloha-orders.com"]')).toHaveCount(0);
       await expect(page.locator('blockquote')).toContainText('valuable perk and adds to the VIP experience');
     }
@@ -123,22 +151,21 @@ async function expectPayrollPublicContent(page: Page) {
   const main = page.getByRole('main');
   await expect(main.locator('video, #workflow-explorer')).toHaveCount(0);
   await expect(main.locator('img')).toHaveCount(3);
-  await expect(main.getByRole('img', { name: 'Cornerstone Payroll CP logo' }))
-    .toHaveAttribute('src', '/images/cornerstone-payroll-cp.svg');
-  const stills = main.getByRole('figure');
+  await expect(main.getByRole('img', { name: 'Cornerstone Payroll CP logo' })).toHaveAttribute('src', '/images/cornerstone-payroll-cp.svg');
+  await expect(main.getByRole('heading', { name: 'Project gallery' })).toHaveCount(0);
+  const stills = main.locator('.cs-deliverable figure');
   await expect(stills).toHaveCount(2);
   for (const [index, name] of [/^Client portal pay-period summary/, /^Employee app home screen/].entries()) {
     const still = stills.nth(index);
     const img = still.getByRole('img', { name });
     await expect(still.getByText('Demo data · all names fictional', { exact: true })).toBeVisible();
-    await expect(img).toHaveAttribute('alt', /Demo data · all names fictional\.$/);
     await expect(img).toHaveAttribute('loading', 'lazy');
     await expect(img).toHaveAttribute('src', index === 0 ? '/images/payroll/employer-review.webp' : '/images/payroll/employee-home.webp');
     await expect(still.locator('figcaption')).toBeVisible();
     await expect(still.locator('a, button, input, textarea')).toHaveCount(0);
   }
   await expect(main.getByText('A live demo is available on request.', { exact: false })).toBeVisible();
-  await expect(main.getByRole('link', { name: 'Payroll sign-in' })).toHaveAttribute('href', 'https://payroll.shimizu-technology.com');
+  await expect(main.getByRole('link', { name: 'Payroll product overview' })).toHaveAttribute('href', '/payroll/');
   const payrollCtas = main.getByRole('link', { name: 'Talk about payroll' });
   await expect(payrollCtas).toHaveCount(2);
   for (const cta of await payrollCtas.all()) {
@@ -172,6 +199,31 @@ test.describe('Cornerstone Payroll static fallback', () => {
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(caseStudyRoutes[0].h1);
     await expectPayrollPublicContent(page);
   });
+});
+
+test('AIRE keeps live aviation screens distinct from fictional workforce screens and ships its share card', async ({ page, request }) => {
+  await page.goto('/work/aire-services/index.html');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(caseStudyRoutes[3].h1);
+  await expect(page.getByRole('link', { name: 'Visit AIRE’s aviation website' }))
+    .toHaveAttribute('href', 'https://aire-services-guam.netlify.app/');
+  expect((await page.getByRole('link', { name: 'Visit AIRE’s aviation website' }).boundingBox())?.height).toBeGreaterThanOrEqual(44);
+  const area = page.locator('.cs-deliverable');
+  const aviation = area.filter({ has: page.getByRole('heading', { name: 'Aviation website', exact: true }) });
+  await expect(aviation.locator('figcaption')).toContainText('ask about scheduling');
+  await expect(aviation).not.toContainText('Fictional demo data');
+  for (const name of ['Staff clock-in on phones and kiosks', 'Manager review before payroll']) {
+    await expect(area.filter({ has: page.getByRole('heading', { name, exact: true }) }))
+      .toContainText('Fictional demo data · illustrative recreation');
+  }
+  await expect(page.locator('main')).not.toContainText(/online payments|standalone|aireservicesguam\.com/i);
+  await expect(page.locator('main a[href*="/admin"], main a[href*="/kiosk"], main a[href*="/sign-in"]')).toHaveCount(0);
+  const card = await request.get('/images/case-studies/og-aire-services.png');
+  expect(card.ok()).toBe(true);
+  expect(card.headers()['content-type']).toContain('image/png');
+  const png = await card.body();
+  expect(png.readUInt32BE(16)).toBe(1200);
+  expect(png.readUInt32BE(20)).toBe(630);
+  expect(await (await request.get('/sitemap.xml')).text()).toContain(caseStudyRoutes[3].canonical);
 });
 
 test('Case study mobile menu keeps 44px touch targets and restores scroll on Escape and desktop resize', async ({ page }) => {

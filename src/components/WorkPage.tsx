@@ -1,84 +1,88 @@
-import { useState } from 'react';
-import { ArrowRight } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import Projects from './Projects';
+import WorkCard from './WorkCard';
 import SiteFrame from './marketing/SiteFrame';
 import InquiryBand from './marketing/InquiryBand';
 import useInitialHashScroll from '../hooks/useInitialHashScroll';
-import { portfolioCounts, type PortfolioFilter } from '../data';
+import { IN_USE_STATUSES, projects, type Project } from '../data';
+import { galleryWork } from '../data/work';
+import { resolveWorkFilter, workFilters, type WorkFilter } from '../lib/workFilter';
 
-const filterOptions: { id: PortfolioFilter; label: string; count: number }[] = [
-  { id: 'in-use', label: 'Live, seasonal, or private', count: portfolioCounts.inUse },
-  { id: 'all', label: 'Show all', count: portfolioCounts.total },
-  { id: 'in-progress', label: 'In development & prototypes', count: portfolioCounts.inProgress },
-  { id: 'paused', label: 'Paused', count: portfolioCounts.paused },
-];
+const galleryIds = new Set(galleryWork.map(({ id }) => id));
 
-const featuredCaseStudies = [
-  { title: 'Cornerstone Payroll', href: '/work/cornerstone-payroll/' },
-  { title: 'Hafaloha Orders', href: '/work/hafaloha-orders/' },
-  { title: 'Marianas Open', href: '/work/marianas-open/' },
-];
+function matches(project: Project, filter: WorkFilter) {
+  return filter === 'all' || project.categories.includes(filter);
+}
+
+function readFilter(): WorkFilter {
+  const { search, hash } = window.location;
+  const type = new URLSearchParams(search).get('type');
+  const filter = resolveWorkFilter(type);
+  const anchored = projects.find(({ id }) => '#' + id === hash);
+  return anchored && !matches(anchored, filter) ? 'all' : filter;
+}
 
 export default function WorkPage() {
-  const [statusFilter, setStatusFilter] = useState<PortfolioFilter>('in-use');
+  const [filter, setFilter] = useState(readFilter);
+
+  useEffect(() => {
+    function restoreFilter() {
+      setFilter(readFilter());
+    }
+    window.addEventListener('popstate', restoreFilter);
+    return () => window.removeEventListener('popstate', restoreFilter);
+  }, []);
 
   useInitialHashScroll();
 
+  function selectFilter(next: WorkFilter) {
+    if (next === filter) return;
+    const url = new URL(window.location.href);
+    if (next === 'all') url.searchParams.delete('type');
+    else url.searchParams.set('type', next);
+    url.hash = '';
+    window.history.pushState(null, '', url);
+    setFilter(next);
+  }
+
+  const gallery = galleryWork.filter((project) => matches(project, filter));
+  const more = projects.filter((project) =>
+    !galleryIds.has(project.id) && project.status && IN_USE_STATUSES.includes(project.status) && matches(project, filter),
+  );
+  const archive = projects.filter((project) =>
+    project.status && !IN_USE_STATUSES.includes(project.status) && matches(project, filter),
+  );
+  const count = gallery.length + more.length;
+
   return (
     <SiteFrame>
-        <section className="border-b border-[var(--border-subtle)] bg-[var(--surface-soft)] py-10 sm:py-14">
-          <div className="site-container">
-            <p className="font-mono-label section-label">Portfolio</p>
-            <h1 className="mt-4 hero-title">Work built for real operations.</h1>
-            <p className="mt-5 section-intro">
-              Explore our client projects and products, from websites and event tools to private operations apps. Each entry shows its current status.
-            </p>
+      <section className="work-intro">
+        <div className="site-container">
+          <p className="marketing-label">Portfolio</p>
+          <h1 className="hero-title">Work built for real operations.</h1>
+          <p className="section-intro">Explore the websites, business software, and event tools we build for Guam teams, along with our own products.</p>
+        </div>
+      </section>
 
-            <div
-              className="mt-6 flex flex-wrap gap-2"
-              role="group"
-              aria-label="Filter projects by status"
-            >
-              {filterOptions.map((option) => {
-                if (option.count === 0 && option.id !== 'all') return null;
-                const active = statusFilter === option.id;
-                return (
-                  <button
-                    key={option.id}
-                    type="button"
-                    aria-pressed={active}
-                    onClick={() => setStatusFilter(option.id)}
-                    className={`inline-flex min-h-11 items-center rounded-full border px-4 py-2 text-xs font-bold transition-colors ${
-                      active
-                        ? 'border-[var(--action-primary)] bg-[var(--action-primary)] text-white'
-                        : 'border-[var(--border-subtle)] bg-white text-slate-800 hover:border-[var(--accent-detail)] hover:bg-[var(--surface-page)]'
-                    }`}
-                  >
-                    {option.label} ({option.count})
-                  </button>
-                );
-              })}
-            </div>
-
-            <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-[var(--border-subtle)] pt-5 text-sm">
-              <span className="font-mono-label text-xs text-slate-600">Case studies:</span>
-              {featuredCaseStudies.map((study) => (
-                <a
-                  key={study.href}
-                  href={study.href}
-                  className="text-link inline-flex min-h-11 items-center gap-1 font-bold text-[var(--accent-detail)] underline underline-offset-4"
-                >
-                  {study.title} <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                </a>
+      <section id="projects" className="site-section work-gallery" aria-labelledby="work-gallery-title">
+        <div className="site-container">
+          <h2 id="work-gallery-title" className="sr-only">Browse projects</h2>
+          <div className="work-controls">
+            <div className="work-filters" role="group" aria-label="Filter projects by type">
+              {workFilters.map(({ id, label }) => (
+                <button key={id} type="button" aria-pressed={id === filter} onClick={() => selectFilter(id)}>{label}</button>
               ))}
             </div>
+            <p className="work-count" role="status">{count} {count === 1 ? 'project' : 'projects'}</p>
           </div>
-        </section>
-        <Projects
-          statusFilter={statusFilter}
-          onResetFilter={() => setStatusFilter('all')}
-        />
-        <div id="contact" className="scroll-mt-20"><InquiryBand title="What are you working on?" topic="general" label="Tell Leon about your project" /></div>
+          <div className="story-grid work-grid">
+            {gallery.map((project) => <WorkCard key={project.id} project={project} />)}
+          </div>
+          <Projects more={more} archive={archive} showTools={filter === 'all' || filter === 'our-products'} />
+        </div>
+      </section>
+
+      <div id="contact" className="scroll-mt-20"><InquiryBand title="What are you working on?" topic="general" label="Tell Leon about your project" /></div>
     </SiteFrame>
   );
 }

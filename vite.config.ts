@@ -17,6 +17,7 @@ export default defineConfig({
         contact: fileURLToPath(new URL('./contact/index.html', import.meta.url)),
         caseCornerstonePayroll: fileURLToPath(new URL('./work/cornerstone-payroll/index.html', import.meta.url)),
         caseHafalohaOrders: fileURLToPath(new URL('./work/hafaloha-orders/index.html', import.meta.url)),
+        caseAireServices: fileURLToPath(new URL('./work/aire-services/index.html', import.meta.url)),
         caseMarianasOpen: fileURLToPath(new URL('./work/marianas-open/index.html', import.meta.url)),
         hafaWorkouts: fileURLToPath(new URL('./hafa-workouts-app.html', import.meta.url)),
         hafaBaby: fileURLToPath(new URL('./hafa-baby-app.html', import.meta.url)),

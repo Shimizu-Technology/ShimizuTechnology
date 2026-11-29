@@ -10,11 +10,11 @@ export default function CaseStudyFooter({ contactHref }: { contactHref: string }
               className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full"
             >
               <img
-                src="/images/shimizu-mark.svg"
+                src="/images/shimizu-logo.png"
                 alt=""
                 width="36"
                 height="36"
-                className="h-9 w-9 rounded-lg object-contain"
+                className="company-logo h-9 w-9"
               />
             </a>
             <div>

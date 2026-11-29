@@ -16,6 +16,9 @@ test('redesign text and action colors meet AA contrast', () => {
   const pairs = [
     ['#ffffff', '#101b29'],
     ['#a4e7df', '#101b29'],
+    ['#101b29', '#a4e7df'],
+    ['#c3d3db', '#101b29'],
+    ['#a4e7df', '#182a38'],
     ['#c3d3db', '#182a38'],
     ['#102727', '#a4e7df'],
     ['#102727', '#8ddbd2'],
