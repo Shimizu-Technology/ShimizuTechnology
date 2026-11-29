@@ -1,4 +1,5 @@
-import { Hammer, LifeBuoy, MessagesSquare, PanelsTopLeft } from 'lucide-react';
+import { ArrowRight, Hammer, LifeBuoy, MessagesSquare, PanelsTopLeft } from 'lucide-react';
+import { contactLink } from '../lib/contactTopic';
 
 const steps = [
   {
@@ -7,8 +8,8 @@ const steps = [
     icon: MessagesSquare,
   },
   {
-    title: 'You try a free working concept',
-    description: 'Try a small version of the part that matters most. For larger projects or work that’s hard to define, we start with paid planning and you keep the written scope.',
+    title: 'Try a free working concept',
+    description: 'Test a small, clickable version of the main idea with your team before paying for a build.',
     icon: PanelsTopLeft,
   },
   {
@@ -41,6 +42,23 @@ export default function Process() {
             </li>
           ))}
         </ol>
+        <section id="free-concept" className="free-concept" aria-labelledby="free-concept-title">
+          <div>
+            <h3 id="free-concept-title">See your idea working before you pay for a build.</h3>
+            <p>After a 20-minute call, if your project has a clear starting point, we build a small working concept at no charge. You get real screens you can click through on your phone or laptop.</p>
+            <a href={contactLink()} className="button-primary">Ask about a free concept <ArrowRight size={17} aria-hidden="true" /></a>
+          </div>
+          <dl>
+            <div>
+              <dt>Free working concept</dt>
+              <dd>Best for a website with a clear first step, like a public site and intake form, or a tool that handles one staff workflow.</dd>
+            </div>
+            <div>
+              <dt>When we start with paid planning</dt>
+              <dd>Larger platforms, multiple user roles, or ideas that still need definition start with paid planning. You keep the written scope.</dd>
+            </div>
+          </dl>
+        </section>
       </div>
     </section>
   );

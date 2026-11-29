@@ -21,6 +21,8 @@ test('marketing pages have distinct static metadata and sitemap entries', async 
     expect(response.ok()).toBe(true);
     const html = await response.text();
     expect(html).toContain(`rel="canonical" href="${origin}${path}"`);
+    expect(html).toContain('rel="icon" type="image/png" href="/images/shimizu-favicon.png"');
+    expect(html).toContain('rel="apple-touch-icon" href="/images/shimizu-logo.png"');
     expect(html).toContain(`property="og:url" content="${origin}${path}"`);
     expect(html).toContain(`property="og:image" content="${origin}/images/share/${share}.png"`);
     expect(html).toContain(`name="twitter:image" content="${origin}/images/share/${share}.png"`);
@@ -30,6 +32,9 @@ test('marketing pages have distinct static metadata and sitemap entries', async 
     expect(sitemap).toContain(`<loc>${origin}${path}</loc>`);
     if (!deploymentTest) expect(existsSync(`dist${path}index.html`)).toBe(true);
   }
+  const favicon = await request.get('/images/shimizu-favicon.png');
+  expect(favicon.ok()).toBe(true);
+  expect(favicon.headers()['content-type']).toContain('image/png');
   const overview = await request.get('/shimizu-technology-overview.pdf');
   expect(overview.ok()).toBe(true);
   expect(overview.headers()['content-type']).toContain('application/pdf');
@@ -131,7 +136,7 @@ test('care plans and website pricing describe the public offer', async ({ page }
   await expect(page.locator('main')).not.toContainText(/\$(115|450|850|12,000)|Ambros|GBC|App Store launches/);
 });
 
-test('mobile About link focuses its heading and the AIRE story jumps to its archive entry', async ({ page }) => {
+test('mobile About link focuses its heading and the AIRE story jumps to its gallery entry', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
   await page.getByRole('button', { name: 'Toggle menu' }).press('Enter');
@@ -140,7 +145,7 @@ test('mobile About link focuses its heading and the AIRE story jumps to its arch
   await expect(page.locator('#about h2')).toBeInViewport();
   await expect(page.getByRole('navigation', { name: 'Mobile navigation' })).toBeHidden();
   await expect.poll(() => page.locator('body').evaluate(el => el.style.overflow)).not.toBe('hidden');
-  await page.getByRole('link', { name: 'Find AIRE Services in our work' }).click();
+  await page.getByRole('link', { name: 'See AIRE Services in our work' }).click();
   await expect(page).toHaveURL(/\/work\/#aire-services$/);
   await expect(page.locator('#aire-services')).toBeInViewport();
 });
@@ -159,7 +164,7 @@ test('marketing pages keep internal prices and the excluded prototype private', 
   }
 
   await page.goto('/work/');
-  await page.getByRole('group', { name: 'Filter projects by status' }).getByRole('button', { name: /^Show all/ }).click();
+  await page.locator('.work-archive summary').click();
   await expect(page.getByRole('main')).not.toContainText(/Flex and Care|CareGuide/i);
   await expect(page.locator('a[href*="care.shimizu-technology.com"]')).toHaveCount(0);
 
@@ -195,4 +200,47 @@ test('contact sends no analytics while a visitor fills in the form', async ({ pa
   await page.getByRole('button', { name: 'Events', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Events', exact: true })).toHaveAttribute('aria-pressed', 'true');
   expect(analyticsRequests).toEqual([]);
+});
+
+
+test('selected work keeps the six approved projects in order and the concept links work', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('header img.company-logo')).toHaveAttribute('src', '/images/shimizu-logo.png');
+  await expect(page.locator('#projects .story-card h3')).toHaveText([
+    'Marianas Open', 'Cornerstone Payroll', 'Hafaloha Orders', 'AIRE Services', 'HafaGolf', 'Hafa Code',
+  ]);
+  await expect(page.getByRole('link', { name: 'See our work', exact: true })).toHaveAttribute('href', '#projects');
+  await page.getByRole('link', { name: 'See how it works' }).click();
+  await expect(page).toHaveURL(/#free-concept$/);
+  await expect(page.locator('#free-concept h3')).toBeInViewport();
+  await expect(page.locator('#free-concept')).toContainText('When we start with paid planning');
+  await page.getByRole('link', { name: 'Ask about a free concept' }).click();
+  await expect(page).toHaveURL(/\/contact\/\?topic=general$/);
+  await expect(page.getByRole('button', { name: 'Not sure yet', exact: true })).toHaveAttribute('aria-pressed', 'true');
+
+  await page.goto('/services/');
+  await page.getByText('Can I try something before I pay for a build?', { exact: true }).press('Enter');
+  await expect(page.getByText(/we build a free clickable concept/)).toBeVisible();
+});
+
+test('Work filters survive reload, history, and returning from a case study', async ({ page }) => {
+  await page.goto('/work/');
+  const filters = page.getByRole('group', { name: 'Filter projects by type' });
+  await expect(filters.getByRole('button')).toHaveText(['All work', 'Websites', 'Business software', 'Events & commerce', 'Our products']);
+  await filters.getByRole('button', { name: 'Websites' }).press('Enter');
+  await expect(page).toHaveURL(/\?type=websites$/);
+  await expect(page.locator('.work-grid .story-card h3')).toHaveText(['Marianas Open', 'AIRE Services aviation website']);
+  await expect(page.getByRole('status')).toHaveText('4 projects');
+  await page.reload();
+  await expect(filters.getByRole('button', { name: 'Websites' })).toHaveAttribute('aria-pressed', 'true');
+  await filters.getByRole('button', { name: 'Business software' }).click();
+  await expect(page).toHaveURL(/\?type=business-software$/);
+  await expect(page.locator('.work-grid .story-card h3')).toHaveText(['Cornerstone Payroll', 'AIRE Services']);
+  await page.goBack();
+  await expect(filters.getByRole('button', { name: 'Websites' })).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('link', { name: 'Read the Marianas Open case study' }).click();
+  await expect(page).toHaveURL(/\/work\/marianas-open\/$/);
+  await page.getByRole('navigation', { name: 'Breadcrumb' }).getByRole('link').click();
+  await expect(page).toHaveURL(/\?type=websites$/);
+  await expect(filters.getByRole('button', { name: 'Websites' })).toHaveAttribute('aria-pressed', 'true');
 });

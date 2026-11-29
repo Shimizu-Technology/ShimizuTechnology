@@ -74,11 +74,11 @@ export default function CaseStudyHeader({ contactHref }: { contactHref: string }
           <div className="cs-header-inner">
             <a href="/" aria-label="Shimizu Technology home" className="cs-brand">
               <img
-                src="/images/shimizu-mark.svg"
+                src="/images/shimizu-logo.png"
                 alt=""
                 width="36"
                 height="36"
-                className="h-9 w-9 rounded-lg object-contain"
+                className="company-logo h-9 w-9"
               />
               <span className="truncate text-sm font-bold tracking-tight sm:text-lg">
                 Shimizu Technology

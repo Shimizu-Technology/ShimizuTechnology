@@ -20,7 +20,7 @@ const caseStudyRoutes = [
     title: 'Hafaloha Orders Case Study | Event Ordering & Fulfillment | Shimizu Technology',
     canonical: 'https://shimizu-technology.com/work/hafaloha-orders/',
     ogImage: 'https://shimizu-technology.com/images/case-studies/og-hafaloha-orders.png',
-    h1: '850+ concert VIP orders fulfilled with zero event-day downtime.',
+    h1: '850+ VIP orders, 100% fulfillment, and zero event-day downtime.',
   },
   {
     slug: 'marianas-open',
@@ -54,10 +54,16 @@ for (const route of caseStudyRoutes) {
     const parsed = JSON.parse(jsonLd!);
     expect(parsed['@graph'][0].url).toBe(route.canonical);
 
-    // Challenge -> What we built -> Result + Who this is for + CTA to contact
-    await expect(page.getByText('01 · The challenge')).toBeVisible();
-    await expect(page.getByText('02 · What we built')).toBeVisible();
-    await expect(page.getByText('03 · The result')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Project facts' })).toBeVisible();
+    await expect(page.locator('.cs-facts-grid dt')).toHaveText(
+      route.slug === 'hafaloha-orders' ? ['Client', 'Sector', 'Delivered', 'Status'] : ['Client', 'Sector', 'Delivered', 'Status', 'Link'],
+    );
+    await expect(page.locator('.cs-hero img')).toHaveAttribute('loading', 'eager');
+    await expect(page.getByText('The challenge', { exact: true })).toBeVisible();
+    await expect(page.getByText('What we built', { exact: true })).toBeVisible();
+    await expect(page.locator('.cs-deliverable figure')).toHaveCount(2);
+    await expect(page.getByRole('heading', { name: 'Project gallery' })).toBeVisible();
+    await expect(page.getByText('The result', { exact: true })).toBeVisible();
     await expect(page.getByText('Who this is for')).toBeVisible();
 
     const topic = route.slug === 'cornerstone-payroll' ? 'payroll' : route.slug === 'marianas-open' ? 'website' : 'events';
@@ -89,7 +95,13 @@ for (const route of caseStudyRoutes) {
     if (route.slug === 'hafaloha-orders') {
       await expect(page.locator('main')).toContainText('Guam brand Hafaloha');
       await expect(page.locator('main')).not.toContainText('Hawaiian businesses');
-      await expect(page.locator('main')).toContainText('850+');
+      await expect(page.locator('.cs-proof-item')).toHaveText([
+        '850+VIP orders processed for the June 2026 concert',
+        '100%Fulfillment completed',
+        'ZeroEvent-day downtime',
+      ]);
+      await expect(page.locator('meta[property="og:description"]')).toHaveAttribute('content', /850\+.*100%.*zero event-day downtime/i);
+      await expect(page.getByText('Fictional demo data · illustrative recreation')).toHaveCount(4);
       await expect(page.locator('a[href*="hafaloha-orders.com"]')).toHaveCount(0);
       await expect(page.locator('blockquote')).toContainText('valuable perk and adds to the VIP experience');
     }
@@ -122,23 +134,19 @@ for (const route of caseStudyRoutes) {
 async function expectPayrollPublicContent(page: Page) {
   const main = page.getByRole('main');
   await expect(main.locator('video, #workflow-explorer')).toHaveCount(0);
-  await expect(main.locator('img')).toHaveCount(3);
-  await expect(main.getByRole('img', { name: 'Cornerstone Payroll CP logo' }))
-    .toHaveAttribute('src', '/images/cornerstone-payroll-cp.svg');
-  const stills = main.getByRole('figure');
+  const stills = main.locator('.cs-deliverable figure');
   await expect(stills).toHaveCount(2);
   for (const [index, name] of [/^Client portal pay-period summary/, /^Employee app home screen/].entries()) {
     const still = stills.nth(index);
     const img = still.getByRole('img', { name });
     await expect(still.getByText('Demo data · all names fictional', { exact: true })).toBeVisible();
-    await expect(img).toHaveAttribute('alt', /Demo data · all names fictional\.$/);
     await expect(img).toHaveAttribute('loading', 'lazy');
     await expect(img).toHaveAttribute('src', index === 0 ? '/images/payroll/employer-review.webp' : '/images/payroll/employee-home.webp');
     await expect(still.locator('figcaption')).toBeVisible();
     await expect(still.locator('a, button, input, textarea')).toHaveCount(0);
   }
   await expect(main.getByText('A live demo is available on request.', { exact: false })).toBeVisible();
-  await expect(main.getByRole('link', { name: 'Payroll sign-in' })).toHaveAttribute('href', 'https://payroll.shimizu-technology.com');
+  await expect(main.getByRole('link', { name: 'Payroll product overview' })).toHaveAttribute('href', '/payroll/');
   const payrollCtas = main.getByRole('link', { name: 'Talk about payroll' });
   await expect(payrollCtas).toHaveCount(2);
   for (const cta of await payrollCtas.all()) {

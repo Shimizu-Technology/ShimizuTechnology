@@ -1,3 +1,6 @@
+import { hafalohaMedia, marianasMedia, payrollMedia, type CaseStudyMedia } from './caseStudyMedia';
+import type { ContactTopicSlug } from '../lib/contactTopic';
+
 export type CaseStudySlug =
   | 'cornerstone-payroll'
   | 'hafaloha-orders'
@@ -6,6 +9,7 @@ export type CaseStudySlug =
 export interface CaseStudyCapability {
   title: string;
   detail: string;
+  media?: CaseStudyMedia;
 }
 
 export interface CaseStudyAudience {
@@ -22,8 +26,18 @@ export interface CaseStudyData {
   status: 'Live' | 'Seasonal';
   headline: string;
   summary: string;
+  facts: {
+    client: string;
+    sector: string;
+    delivered: string;
+    status: string;
+  };
   liveLink?: { url: string; label: string };
-  tags: string[];
+  hero: CaseStudyMedia;
+  gallery: CaseStudyMedia[];
+  builtWith: string;
+  contactTopic: ContactTopicSlug;
+  contactEmail?: boolean;
   proofItems: ReadonlyArray<{ value: string; label: string }>;
   challenge: {
     heading: string;
@@ -70,12 +84,22 @@ export const caseStudies: Record<CaseStudySlug, CaseStudyData> = {
     headline: 'Guam payroll software for Cornerstone Accounting.',
     summary:
       'Cornerstone Accounting runs payroll for Guam employers. Its client portal for hours and approvals and its employee app for pay stubs and W-2s are rolling out.',
-    liveLink: { url: 'https://payroll.shimizu-technology.com', label: 'Payroll sign-in' },
-    tags: ['Guam Payroll', 'React', 'Ruby on Rails'],
+    facts: {
+      client: 'Cornerstone Accounting',
+      sector: 'Accounting & payroll',
+      delivered: 'Guam payroll software, client portal, and employee app',
+      status: 'Payroll in production · Portal and app rolling out',
+    },
+    liveLink: { url: '/payroll/', label: 'Payroll product overview' },
+    hero: payrollMedia.hero,
+    gallery: payrollMedia.gallery,
+    builtWith: 'React and Ruby on Rails.',
+    contactTopic: 'payroll',
+    contactEmail: true,
     proofItems: [
       { value: 'In production', label: 'Payroll at Cornerstone Accounting' },
-      { value: 'Client portal', label: 'Hours, files, and approvals' },
-      { value: 'Employee app', label: 'Pay stubs and W-2s' },
+      { value: 'Client portal', label: 'Hours, files, and approvals · Rolling out' },
+      { value: 'Employee app', label: 'Pay stubs and W-2s · Rolling out' },
     ],
     challenge: {
       heading: 'One accounting team serves employers with different payroll needs.',
@@ -102,6 +126,7 @@ export const caseStudies: Record<CaseStudySlug, CaseStudyData> = {
         },
         {
           title: 'Client portal',
+          media: payrollMedia.review,
           detail:
             'A place for authorized business owners and managers to submit hours, approve payroll, and access reports.',
         },
@@ -112,6 +137,7 @@ export const caseStudies: Record<CaseStudySlug, CaseStudyData> = {
         },
         {
           title: 'Employer-branded employee app',
+          media: payrollMedia.employee,
           detail:
             'Employees can access their own pay stubs and W-2s and choose paperless delivery.',
         },
@@ -165,10 +191,19 @@ export const caseStudies: Record<CaseStudySlug, CaseStudyData> = {
     subtitle: 'Online Ordering & Event Fulfillment',
     category: 'Commerce & fulfillment',
     status: 'Seasonal',
-    headline: '850+ concert VIP orders fulfilled with zero event-day downtime.',
+    headline: '850+ VIP orders, 100% fulfillment, and zero event-day downtime.',
     summary:
       'A custom online ordering, retail, and event fulfillment platform built for Guam brand Hafaloha—connecting customer purchases directly to inventory, payments, shipping labels, and staff administration.',
-    tags: ['E-commerce', 'Event Fulfillment', 'EasyPost', 'React', 'Ruby on Rails'],
+    facts: {
+      client: 'Hafaloha',
+      sector: 'Food, retail & live events',
+      delivered: 'VIP ordering, payments, and fulfillment dashboard',
+      status: 'Seasonal · June 2026 concert',
+    },
+    hero: hafalohaMedia.hero,
+    gallery: hafalohaMedia.gallery,
+    builtWith: 'React and Ruby on Rails, with EasyPost for shipping labels and customs documentation.',
+    contactTopic: 'events',
     proofItems: [
       { value: '850+', label: 'VIP orders processed for the June 2026 concert' },
       { value: '100%', label: 'Fulfillment completed' },
@@ -189,6 +224,7 @@ export const caseStudies: Record<CaseStudySlug, CaseStudyData> = {
       capabilities: [
         {
           title: 'Mobile-first storefront & VIP ordering',
+          media: hafalohaMedia.ordering,
           detail:
             'Fast menu and merchandise browsing, cart and checkout, reservations, VIP access flows, and staff or house account support.',
         },
@@ -204,19 +240,21 @@ export const caseStudies: Record<CaseStudySlug, CaseStudyData> = {
         },
         {
           title: 'Staff admin dashboard & reporting',
+          media: hafalohaMedia.fulfillment,
           detail:
             'Operational views for tracking incoming orders, managing fulfillment, reviewing reports, and keeping event-day handoffs organized.',
         },
       ],
     },
     result: {
-      heading: 'Proven under real event-day volume.',
-      lead: 'Hafaloha ran its June 2026 concert VIP ordering and fulfillment on the platform without downtime or fulfillment gaps.',
+      heading: 'Hafaloha fulfilled every VIP order.',
+      lead: 'Hafaloha used the platform for VIP ordering and pickup at its June 2026 concert.',
       outcomes: [
-        '850+ VIP orders processed cleanly through the custom ordering experience.',
+        '850+ VIP orders processed through the custom ordering experience.',
         '100% fulfillment completed using the connected admin and tracking workflows.',
         'Zero event-day downtime during live concert operations.',
       ],
+      boundaryNote: 'This case study covers the June 2026 concert. Online ordering is seasonal.',
     },
     quote: {
       text: 'It was incredible seeing what was only a discussion of an idea come to life. The online ordering option is a valuable perk and adds to the VIP experience.',
@@ -235,7 +273,7 @@ export const caseStudies: Record<CaseStudySlug, CaseStudyData> = {
         {
           title: 'Concert & festival organizers',
           detail:
-            'Event teams offering VIP packages, merchandise pre-sales, or timed fulfillment where downtime hurts the guest experience.',
+            'Event teams offering VIP packages, merchandise pre-sales, or timed fulfillment around a live event.',
         },
         {
           title: 'Local retail & shipping teams',
@@ -262,8 +300,17 @@ export const caseStudies: Record<CaseStudySlug, CaseStudyData> = {
     headline: 'One multilingual platform for an international tournament series.',
     summary:
       'A live 7-language web platform and administrative workflow built for Marianas Open—helping competitors, academies, and fans across Guam and the Asia-Pacific region find events, rules, streams, and official rankings.',
+    facts: {
+      client: 'Marianas Open',
+      sector: 'Sports & events',
+      delivered: 'Multilingual tournament site, rankings, and organizer dashboard',
+      status: 'Live · Recurring tournament series',
+    },
     liveLink: { url: 'https://marianasopen.com', label: 'Visit Marianas Open' },
-    tags: ['Multilingual', 'Events & Sports', 'Admin Tooling', 'React', 'Ruby on Rails'],
+    hero: marianasMedia.hero,
+    gallery: marianasMedia.gallery,
+    builtWith: 'React and Ruby on Rails, with organizer tools for refreshing translations and importing results.',
+    contactTopic: 'website',
     proofItems: [
       { value: '7 languages', label: 'EN, JA, KO, FIL, ZH-CN, ZH-TW & PT live' },
       { value: 'Asia-Pacific', label: 'Guam, Japan, Korea, Philippines, Taiwan & Hong Kong' },
@@ -289,11 +336,13 @@ export const caseStudies: Record<CaseStudySlug, CaseStudyData> = {
         },
         {
           title: 'Multi-country event calendar & archive',
+          media: marianasMedia.calendar,
           detail:
             'Upcoming Pro Series calendar with venue details and Gi/No-Gi registration links, alongside structured past-event pages spanning multiple seasons.',
         },
         {
           title: 'Filterable ASJJF Marianas Pro rankings',
+          media: marianasMedia.rankings,
           detail:
             'Synced standings filterable by season, discipline (Gi and No-Gi), individual or team ranking, and division categories.',
         },

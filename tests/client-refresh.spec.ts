@@ -75,42 +75,14 @@ test('inline Netlify contact form validates, submits via mocked POST, and handle
   expect(submitted.get('bot-field')).toBe('');
 });
 
-test('/work/ filters switch cleanly between live, in-progress, paused, and all projects', async ({ page }) => {
+test('/work/ lists archived projects behind a disclosure with no paused links', async ({ page }) => {
   await page.goto('/work/');
-  const filterGroup = page.getByRole('group', { name: 'Filter projects by status' });
-
-  const liveBtn = filterGroup.getByRole('button', { name: /^Live, seasonal, or private \(/ });
-  const allBtn = filterGroup.getByRole('button', { name: /^Show all \(/ });
-  const progressBtn = filterGroup.getByRole('button', { name: /^In development & prototypes \(/ });
-  const pausedBtn = filterGroup.getByRole('button', { name: /^Paused \(/ });
-
-  await expect(liveBtn).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.locator('#projects section h3').first()).toHaveText('Business Operations & Finance');
-  await expect(page.locator('article.portfolio-card')).toHaveCount(15);
-
-  await progressBtn.click();
-  await expect(progressBtn).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.locator('article.portfolio-card')).toHaveCount(3);
-  await expect(page.locator('#projects')).not.toContainText('Cornerstone Payroll');
-
-  await pausedBtn.click();
-  await expect(pausedBtn).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.locator('article.portfolio-card')).toHaveCount(3);
-  await expect(page.locator('article.portfolio-card').first()).toContainText('Paused');
-
-  await allBtn.click();
-  await expect(allBtn).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.locator('article.portfolio-card')).toHaveCount(21);
-
-  // Check group ordering on Show all.
-  const headings = await page.locator('#projects section h3').allTextContents();
-  expect(headings).toEqual([
-    'Business Operations & Finance',
-    'Commerce, Payments & Ordering',
-    'Events & Sports',
-    'AI, Education & Local Culture',
-    'Civic, Membership & Community Systems',
-  ]);
+  const archive = page.locator('.work-archive');
+  await expect(archive).not.toHaveAttribute('open', '');
+  await archive.getByText(/Project archive/).click();
+  await expect(archive.getByRole('heading', { name: 'Three Squares Grill' })).toBeVisible();
+  await expect(archive.getByText('Paused', { exact: true })).toHaveCount(3);
+  await expect(archive.getByRole('link')).toHaveCount(0);
 });
 
 test('mobile header CTA, brand touch target, and zero overflow on phone', async ({ page }) => {
@@ -152,7 +124,7 @@ test('homepage shows client testimonials, ways we work together, case study link
 
   await expect(page.getByText('The online ordering option is a valuable perk and adds to the VIP experience.', { exact: false })).toBeVisible();
   await expect(page.locator('#process ol > li')).toHaveCount(4);
-  await expect(page.locator('#process')).toContainText('You try a free working concept');
+  await expect(page.locator('#process')).toContainText('Try a free working concept');
   await expect(page.locator('#process')).toContainText('We stay on for monthly care');
   await expect(page.locator('#process')).not.toContainText(/\$\d/);
 

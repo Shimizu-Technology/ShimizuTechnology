@@ -78,6 +78,10 @@ export default function ServicesPage() {
         <div className="site-container">
           <h2 id="services-faq" className="marketing-heading">Frequently asked questions</h2>
           <details>
+            <summary>Can I try something before I pay for a build?</summary>
+            <p>Yes. After a short intro call, if there’s a clear starting point, we build a free clickable concept of the main idea so your team can try it before deciding. Bigger or open-ended projects start with paid planning, and you keep the written scope.</p>
+          </details>
+          <details>
             <summary>How much does a custom web app cost?</summary>
             <p>Custom web apps start at $12,000.</p>
           </details>

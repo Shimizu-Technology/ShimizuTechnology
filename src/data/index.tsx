@@ -19,7 +19,6 @@ import {
   Ticket,
   Dumbbell,
 } from 'lucide-react';
-import hafalohaProduct from '../assets/hafaloha-orders-hero.webp';
 import csgWide800 from '../assets/case-studies/csglearn-wide-800.webp';
 import csgWide1600 from '../assets/case-studies/csglearn-wide-1600.webp';
 import csgFocus560 from '../assets/case-studies/csglearn-focus-560.webp';
@@ -32,7 +31,11 @@ import moFocus1120 from '../assets/case-studies/marianasopen-focus-1120.webp';
 export const GIAA_TOURNAMENT_RECAP_URL = "https://www.guamairport.com/docs/pages/corporate/media-center/monthly-newsletter/giaa-monthly-newsletter-volume-fy26-issue-no-4-2026020907.pdf#page=12";
 
 // Types
+export type WorkCategory = 'websites' | 'business-software' | 'events-commerce' | 'our-products';
+
 export interface Project {
+  id: string;
+  categories: readonly WorkCategory[];
   title: string;
   subtitle: string;
   description: string;
@@ -79,7 +82,9 @@ export interface InternalTool {
 //
 export const projects: Project[] = [
   {
-    title: "HafaGPT",
+    id: "hafagpt",
+    categories: ['our-products'],
+    title: "HåfaGPT",
     subtitle: "Chamorro Language Learning",
     description: "AI-powered platform for learning Chamorro, the indigenous language of Guam. Combines modern AI with practical lessons, stories, and study tools.",
     image: "/images/hafagpt-icon.webp",
@@ -88,7 +93,7 @@ export const projects: Project[] = [
     icon: <Languages className="w-5 h-5" />,
     accentColor: "bg-amber-500",
     features: [
-      "AI tutor with 45,000+ knowledge chunks",
+      "AI tutor for Chamorro practice",
       "Interactive flashcards, quizzes, and stories",
       "Built for Guam's language learners"
     ],
@@ -97,6 +102,8 @@ export const projects: Project[] = [
     status: "Live"
   },
   {
+    id: "hafa-code",
+    categories: ['our-products'],
     title: "Hafa Code",
     subtitle: "Browser Coding Playground",
     description: "A browser-based coding workspace for Code School of Guam students, alumni, and anyone practicing without a local setup.",
@@ -115,6 +122,8 @@ export const projects: Project[] = [
     status: "Live"
   },
   {
+    id: "csg-learn",
+    categories: ['our-products', 'business-software'],
     title: "CSG Learn",
     subtitle: "Code School Learning Platform",
     description: "The private learning platform behind Code School of Guam: prework, class content, workshops, recordings, grading, progress tracking, and cohort management. A companion mobile app is in development.",
@@ -125,7 +134,6 @@ export const projects: Project[] = [
       wide: { small: csgWide800, large: csgWide1600, width: 1600, height: 1000 },
     },
     imageStyle: "object-contain bg-slate-950 p-8",
-    link: "https://learn.codeschoolofguam.com",
     icon: <GraduationCap className="w-5 h-5" />,
     accentColor: "bg-red-600",
     features: [
@@ -139,12 +147,13 @@ export const projects: Project[] = [
     status: "Live"
   },
   {
+    id: "cornerstone-payroll",
+    categories: ['business-software'],
     title: "Cornerstone Payroll",
     subtitle: "Guam Payroll, Client Portal & Employee App",
     description: "Guam payroll software, live for Cornerstone Accounting, with a client portal for hours and approvals and an employee app for pay stubs and W-2s, both now rolling out.",
     image: "/images/cornerstone-payroll-cp.svg",
     imageStyle: "object-contain bg-slate-50 p-8",
-    link: "https://payroll.shimizu-technology.com",
     caseStudyPath: "/work/cornerstone-payroll/",
     icon: <BookOpen className="w-5 h-5" />,
     accentColor: "bg-amber-700",
@@ -159,6 +168,8 @@ export const projects: Project[] = [
     status: "Live"
   },
   {
+    id: "civic-engagement",
+    categories: ['business-software'],
     title: "Civic Engagement & Campaign Operations",
     subtitle: "Private Organizational Operations",
     description: "A family of separately deployed, role-based outreach and field-operations systems used by political organizations in Guam — presented without party or candidate branding.",
@@ -175,12 +186,13 @@ export const projects: Project[] = [
     status: "Private deployment"
   },
   {
+    id: "golf-for-wishes",
+    categories: ['events-commerce'],
     title: "Golf for Wishes",
     subtitle: "Make-A-Wish Event Platform",
     description: "Registration and event management platform for Make-A-Wish Guam & CNMI, supporting charity events from signup through tournament day.",
     image: "/images/make-a-wish-logo-blue.webp",
     imageStyle: "object-contain bg-[#0057b8]",
-    link: "https://golfforwishes.com",
     icon: <HeartHandshake className="w-5 h-5" />,
     accentColor: "bg-blue-600",
     features: [
@@ -193,6 +205,8 @@ export const projects: Project[] = [
     status: "Seasonal"
   },
   {
+    id: "marianas-open",
+    categories: ['websites', 'events-commerce'],
     title: "Marianas Open",
     subtitle: "International BJJ Tournament Platform",
     description: "Live multilingual platform for the Marianas Open, serving competitors and fans across Guam, Korea, Japan, and beyond.",
@@ -219,12 +233,13 @@ export const projects: Project[] = [
     status: "Live"
   },
   {
+    id: "aire-services",
+    categories: ['business-software'],
     title: "AIRE Services",
-    subtitle: "Live Operations Platform",
-    description: "A production operations system for AIRE Services Guam, already used by employees for clock-in/clock-out and daily business workflows.",
+    subtitle: "Workforce Operations",
+    description: "Staff clock in on phones and kiosks, and managers review hours before payroll.",
     image: "/images/aire-logo.png",
     imageStyle: "object-contain bg-slate-50 p-8",
-    link: "https://aire-services-guam.netlify.app",
     icon: <Clock className="w-5 h-5" />,
     accentColor: "bg-cyan-700",
     features: [
@@ -233,13 +248,27 @@ export const projects: Project[] = [
       "Payroll-oriented summaries and exports"
     ],
     tags: ["Operations", "React", "Rails"],
+    status: "Private deployment"
+  },
+  {
+    id: "aire-aviation",
+    categories: ['websites'],
+    title: "AIRE Services aviation website",
+    subtitle: "Public Aviation Website",
+    description: "The public site helps visitors find AIRE’s pilot training, scenic tours, and aviation media services.",
+    link: "https://aire-services-guam.netlify.app/",
+    icon: <Plane className="w-5 h-5" />,
+    accentColor: "bg-sky-700",
+    features: ["Pilot training information", "Scenic tours", "Aviation media services"],
+    tags: ["Aviation", "Website"],
     status: "Live"
   },
   {
+    id: "hafaloha-orders",
+    categories: ['events-commerce'],
     title: "Hafaloha Orders",
     subtitle: "Online Ordering & VIP",
     description: "Ordering, retail, and VIP platform for Hafaloha, a Guam business, used seasonally for concert sales and fulfillment — including Hafaloha's June 2026 event.",
-    image: hafalohaProduct,
     imageStyle: "object-cover",
     caseStudyPath: "/work/hafaloha-orders/",
     icon: <ShoppingCart className="w-5 h-5" />,
@@ -255,6 +284,8 @@ export const projects: Project[] = [
     status: "Seasonal"
   },
   {
+    id: "cornerstone-accounting",
+    categories: ['websites', 'business-software'],
     title: "Cornerstone Accounting",
     subtitle: "Tax & Accounting Platform",
     description: "Full-service accounting platform with digital client intake, workflow management, operations checklists, and admin dashboards.",
@@ -272,12 +303,13 @@ export const projects: Project[] = [
     status: "Live"
   },
   {
+    id: "three-squares-grill",
+    categories: ['events-commerce'],
     title: "Three Squares Grill",
     subtitle: "Restaurant & Catering Ordering",
     description: "Ordering platform for Three Squares and B&G Pacific, designed for catering, dine-in/takeout, and repeat restaurant workflows. The project is currently paused.",
     image: "/images/three-squares-grill.svg",
     imageStyle: "object-contain bg-slate-50 p-8",
-    link: "https://three-squares-web.netlify.app",
     icon: <Utensils className="w-5 h-5" />,
     accentColor: "bg-emerald-600",
     features: [
@@ -289,6 +321,8 @@ export const projects: Project[] = [
     status: "Paused"
   },
   {
+    id: "giaa-golf-tournament",
+    categories: ['events-commerce'],
     title: "GIAA Golf Tournament",
     subtitle: "Airport Authority Event",
     description: "Custom registration and admin dashboard for the annual Edward A.P. Muna II Memorial Golf Tournament, built for reuse year after year.",
@@ -306,6 +340,8 @@ export const projects: Project[] = [
     status: "Seasonal"
   },
   {
+    id: "hafa-recipes",
+    categories: ['our-products'],
     title: "Hafa Recipes",
     subtitle: "AI Recipe Extraction",
     description: "iOS app and web presence using AI to turn cooking videos from TikTok, YouTube, and Instagram into organized recipes.",
@@ -324,6 +360,8 @@ export const projects: Project[] = [
     status: "Live"
   },
   {
+    id: "household-cfo",
+    categories: ['business-software'],
     title: "Household CFO",
     subtitle: "AI Financial Workspace",
     description: "A financial workspace in private pilot, combining household setup, planning tools, deterministic calculations, and an AI assistant.",
@@ -341,6 +379,8 @@ export const projects: Project[] = [
     status: "Private pilot"
   },
   {
+    id: "hafa-homes",
+    categories: ['our-products'],
     title: "Hafa Homes",
     subtitle: "Guam Property Platform",
     description: "A Guam-first real-estate proof of concept its partners used to demonstrate the product to investors and brokerages. The project is currently paused.",
@@ -356,6 +396,8 @@ export const projects: Project[] = [
     status: "Paused"
   },
   {
+    id: "tracebuddy",
+    categories: ['our-products'],
     title: "TraceBuddy",
     subtitle: "Camera-Assisted Drawing Practice",
     description: "A live mobile-friendly drawing tool created from a real family need, now used by its intended first user to trace references onto paper with a device camera.",
@@ -373,6 +415,8 @@ export const projects: Project[] = [
     status: "Live"
   },
   {
+    id: "jmi-dispatch",
+    categories: ['business-software'],
     title: "JMI Dispatch",
     subtitle: "Field Service Scheduling",
     description: "A dispatch and scheduling workspace in private production use for JMI’s field-service team.",
@@ -388,6 +432,8 @@ export const projects: Project[] = [
     status: "Private deployment"
   },
   {
+    id: "fd-alumni-hub",
+    categories: ['websites', 'events-commerce'],
     title: "FD Alumni Hub",
     subtitle: "Alumni Tournament & Community Hub",
     description: "A central alumni basketball hub for schedules, standings, watch and ticket links, news, sponsors, and future community engagement workflows.",
@@ -403,9 +449,12 @@ export const projects: Project[] = [
     status: "In development"
   },
   {
+    id: "hafapass",
+    categories: ['events-commerce', 'our-products'],
     title: "HafaPass",
     subtitle: "Guam Hospitality Ticketing",
-    description: "A Guam-first event and hospitality ticketing platform for event creation, online sales, QR tickets, and attendee check-in.",
+    description: "Organizers can set up events, sell tickets online, and scan tickets at the door. The public marketplace is live, with no upcoming events listed.",
+    link: "https://hafapass.shimizu-technology.com/",
     gradientBg: "from-violet-800 via-purple-900 to-slate-950",
     icon: <Ticket className="w-5 h-5" />,
     accentColor: "bg-violet-700",
@@ -415,9 +464,11 @@ export const projects: Project[] = [
       "Venue, organizer, payment, and admin workflows"
     ],
     tags: ["Ticketing", "Payments", "React", "Rails"],
-    status: "In development"
+    status: "Live"
   },
   {
+    id: "hafa-workouts",
+    categories: ['our-products'],
     title: "Hafa Workouts",
     subtitle: "Workout Plans & Guided Sessions",
     description: "A companion to Håfa Recipes that turns workout sources into plans, guided sessions, and workout history.",
@@ -434,6 +485,8 @@ export const projects: Project[] = [
     status: "In development"
   },
   {
+    id: "guahan-grocer",
+    categories: ['events-commerce', 'our-products'],
     title: "Guahan Grocer",
     subtitle: "Grocery Delivery",
     description: "Guam's local grocery delivery platform connecting shoppers with stores across the island. The project is currently paused.",
@@ -448,21 +501,37 @@ export const projects: Project[] = [
     ],
     tags: ["Mobile", "React Native", "Rails"],
     status: "Paused"
+  },
+  {
+    id: "hafagolf",
+    categories: ['events-commerce', 'our-products'],
+    title: "HafaGolf",
+    subtitle: "Tournament Registration & Operations",
+    description: "Charity, memorial, and alumni golf committees run registration, sponsors, check-in, and raffles in one place.",
+    link: "https://golf.shimizu-technology.com/",
+    icon: <Ticket className="w-5 h-5" />,
+    accentColor: "bg-emerald-700",
+    features: ["Registration", "Sponsor portal", "Check-in and raffles"],
+    tags: ["Events", "Registration"],
+    status: "Live"
+  },
+  {
+    id: "code-school-of-guam",
+    categories: ['websites', 'our-products'],
+    title: "Code School of Guam website",
+    subtitle: "Our Education Business",
+    description: "Visitors can explore local courses and try Python in the browser.",
+    link: "https://codeschoolofguam.com/",
+    icon: <GraduationCap className="w-5 h-5" />,
+    accentColor: "bg-red-600",
+    features: ["Course information", "In-browser Python runner"],
+    tags: ["Education", "Website"],
+    status: "Live"
   }
 ];
 
 export const IN_USE_STATUSES: ProjectStatus[] = ["Live", "Live pilot", "Live demo", "Seasonal", "Private deployment", "Private pilot"];
-export const IN_PROGRESS_STATUSES: ProjectStatus[] = ["In development", "Prototype"];
-
-export type PortfolioFilter = "in-use" | "all" | "in-progress" | "paused";
-
-export function matchesPortfolioFilter(status: ProjectStatus | undefined, filter: PortfolioFilter): boolean {
-  if (filter === "all") return true;
-  if (!status) return false;
-  if (filter === "in-use") return IN_USE_STATUSES.includes(status);
-  if (filter === "in-progress") return IN_PROGRESS_STATUSES.includes(status);
-  return status === "Paused";
-}
+const IN_PROGRESS_STATUSES: ProjectStatus[] = ["In development", "Prototype"];
 
 export const portfolioCounts = {
   total: projects.length,
@@ -470,35 +539,6 @@ export const portfolioCounts = {
   inProgress: projects.filter((project) => project.status && IN_PROGRESS_STATUSES.includes(project.status)).length,
   paused: projects.filter((project) => project.status === "Paused").length,
 };
-
-export const projectGroups = [
-  {
-    title: "Business Operations & Finance",
-    description: "Production systems that help local teams replace spreadsheets, paper workflows, and tools that were never designed for Guam.",
-    projects: projects.filter((project) => ["Cornerstone Payroll", "AIRE Services", "Cornerstone Accounting", "Household CFO", "JMI Dispatch"].includes(project.title))
-  },
-  {
-    title: "Commerce, Payments & Ordering",
-    description: "Ordering, retail, marketplace, and local commerce applications for businesses, partners, and customers.",
-    projects: projects.filter((project) => ["Hafaloha Orders", "Three Squares Grill", "Guahan Grocer", "Hafa Homes"].includes(project.title))
-  },
-  {
-    title: "Events & Sports",
-    description: "Registration, operations, and live-event platforms for tournaments, charities, and major community events.",
-    projects: projects.filter((project) => ["Marianas Open", "Golf for Wishes", "GIAA Golf Tournament"].includes(project.title))
-  },
-  {
-    title: "AI, Education & Local Culture",
-    description: "Learning platforms, language tools, and student-friendly software built for Guam.",
-    projects: projects.filter((project) => ["HafaGPT", "Hafa Code", "CSG Learn", "Hafa Recipes", "Hafa Workouts", "TraceBuddy"].includes(project.title))
-  },
-  {
-    title: "Civic, Membership & Community Systems",
-    description: "Role-aware engagement, ticketing, alumni, and community platforms with clear operational boundaries.",
-    projects: projects.filter((project) => ["Civic Engagement & Campaign Operations", "HafaPass", "FD Alumni Hub"].includes(project.title))
-  }
-];
-
 
 //
 // INTERNAL TOOLS DATA

@@ -1,520 +1,256 @@
+import { ArrowLeft, ArrowRight, ArrowUpRight, CheckCircle2, Phone } from 'lucide-react';
 import { contactLink } from '../../lib/contactTopic';
-import { ArrowLeft, ArrowRight, ArrowUpRight, CheckCircle2, Phone, Quote } from 'lucide-react';
+import { caseStudies, caseStudyOrder, type CaseStudyData, type CaseStudySlug } from '../../data/caseStudies';
+import type { CaseStudyMedia } from '../../data/caseStudyMedia';
 import CaseStudyHeader from './CaseStudyHeader';
 import CaseStudyFooter from './CaseStudyFooter';
-import SectionMark from '../SectionMark';
-import { caseStudies, caseStudyOrder, type CaseStudySlug } from '../../data/caseStudies';
-import hafalohaMobile240 from '../../assets/hafaloha-orders-mobile-240.webp';
-import hafalohaMobile480 from '../../assets/hafaloha-orders-mobile-480.webp';
 
-function HafalohaHeroMedia() {
-  return (
-    <figure className="mt-9">
-      <div className="grid gap-5 lg:grid-cols-[1.45fr_0.55fr] lg:items-start">
-        <div className="cs-media-frame !mt-0">
-          <div className="cs-media-bar">
-            <span className="font-semibold text-[var(--text-primary)]">Hafaloha Orders · Desktop storefront</span>
-          </div>
-          <img
-            src="/images/motion/hafaloha-orders-hero.webp"
-            alt="Hafaloha Orders desktop ordering interface showing Guam storefront location, popular menu items, and online ordering controls"
-            width={1600}
-            height={903}
-            fetchPriority="high"
-            className="block h-auto w-full"
-          />
-        </div>
-        <div className="cs-media-frame !mt-0 mx-auto w-full max-w-[300px] lg:max-w-none">
-          <div className="cs-media-bar">
-            <span className="font-semibold text-[var(--text-primary)]">Mobile ordering</span>
-          </div>
-          <img
-            src={hafalohaMobile480}
-            srcSet={`${hafalohaMobile240} 240w, ${hafalohaMobile480} 480w`}
-            sizes="(min-width: 1024px) 260px, 280px"
-            alt="Hafaloha Orders mobile ordering view showing touch-friendly cart and menu items on a phone screen"
-            width={480}
-            height={1044}
-            loading="lazy"
-            decoding="async"
-            className="block max-h-[420px] w-full object-cover object-top"
-          />
-        </div>
-      </div>
-      <figcaption className="cs-media-caption">
-        <span>Responsive online ordering built for fast mobile VIP checkout and desktop menu browsing.</span>
-      </figcaption>
-    </figure>
-  );
-}
+function MediaFigure({ media, eager = false }: { media: CaseStudyMedia; eager?: boolean }) {
+  const sizes = eager ? '(min-width: 1240px) 1160px, 92vw' : '(min-width: 960px) 53vw, 92vw';
 
-function MarianasHeroMedia() {
   return (
-    <figure className="mt-9">
+    <figure className={media.portrait ? 'cs-figure cs-figure-portrait' : 'cs-figure'}>
       <div className="cs-media-frame">
-        <div className="cs-media-bar cs-media-bar-dark">
-          <span className="font-semibold text-white">Marianas Open · Multilingual event calendar</span>
-          <span>marianasopen.com/calendar</span>
+        <div className={media.dark ? 'cs-media-bar cs-media-bar-dark' : 'cs-media-bar'}>
+          <strong>{media.title}</strong>
+          {media.label && <span>{media.label}</span>}
         </div>
-        <img
-          src="/images/case-studies/marianas-open-calendar.webp"
-          srcSet="/images/case-studies/marianas-open-calendar-900.webp 900w, /images/case-studies/marianas-open-calendar.webp 1600w"
-          sizes="(min-width: 1280px) 1160px, 100vw"
-          alt="Marianas Open public calendar interface showing the 7-language selector open over Asia-Pacific Pro Series events in Guam, Tokyo, and Manila"
-          width={1600}
-          height={1000}
-          fetchPriority="high"
-          className="block h-auto w-full"
-        />
+        <picture>
+          {media.mobile && <source media="(max-width: 580px)" srcSet={media.mobile.srcSet ?? media.mobile.src} width={media.mobile.width} height={media.mobile.height} sizes={sizes} />}
+          <img
+            src={media.src} srcSet={media.srcSet} sizes={media.srcSet ? sizes : undefined} alt={media.alt}
+            width={media.width} height={media.height}
+            loading={eager ? 'eager' : 'lazy'} decoding="async"
+          />
+        </picture>
       </div>
       <figcaption className="cs-media-caption">
-        <span>Public calendar software UI with 7-language switching, upcoming/past result tabs, and Gi/No-Gi registration links.</span>
+        <span>{media.caption}</span>
+        {media.zoom && <a href={media.src}>Open full image<span className="sr-only"> of {media.title}</span></a>}
       </figcaption>
     </figure>
   );
 }
 
-const payrollStills = [
-  {
-    title: 'Client portal',
-    src: '/images/payroll/employer-review.webp',
-    phoneSrc: '/images/payroll/employer-review-phone.webp',
-    width: 1440,
-    height: 341,
-    alt: 'Client portal pay-period summary with masked gross and net pay and the status Ready for your review. Demo data · all names fictional.',
-    caption: 'Owners see each pay period’s totals before Cornerstone finalizes payroll.',
-    className: 'min-w-0',
-  },
-  {
-    title: 'Employee app',
-    src: '/images/payroll/employee-home.webp',
-    width: 390,
-    height: 827,
-    alt: 'Employee app home screen showing masked pay amounts. Demo data · all names fictional.',
-    caption: 'Employees can check their pay on their phone. Amounts stay hidden until tapped.',
-    className: 'mx-auto w-full max-w-[248px]',
-  },
-];
+function FactsStrip({ study }: { study: CaseStudyData }) {
+  const { facts, liveLink } = study;
 
-function PayrollStills() {
   return (
-    <div className="mt-10 grid items-center gap-8 lg:grid-cols-[minmax(0,1fr)_248px]">
-      {payrollStills.map(({ title, src, phoneSrc, width, height, alt, caption, className }) => (
-        <figure key={src} className={className}>
-          <div className="cs-media-frame !mt-0">
-            <div className="cs-media-bar gap-y-1">
-              <span className="font-semibold text-[var(--text-primary)]">{title}</span>
-              <span>Demo data · all names fictional</span>
+    <section className="cs-dark-band cs-facts" aria-labelledby="project-facts">
+      <div className="site-container">
+        <h2 id="project-facts" className="font-mono-label cs-eyebrow">Project facts</h2>
+        <dl className="cs-facts-grid">
+          <div><dt>Client</dt><dd>{facts.client}</dd></div>
+          <div><dt>Sector</dt><dd>{facts.sector}</dd></div>
+          <div><dt>Delivered</dt><dd>{facts.delivered}</dd></div>
+          <div><dt>Status</dt><dd>{facts.status}</dd></div>
+          {liveLink && (
+            <div>
+              <dt>Link</dt>
+              <dd><a href={liveLink.url}>{liveLink.label} <ArrowUpRight size={14} aria-hidden="true" /></a></dd>
             </div>
-            <picture>
-              {phoneSrc && <source media="(max-width: 580px)" srcSet={phoneSrc} width={390} height={402} />}
-              <img src={src} alt={alt} width={width} height={height} loading="lazy" decoding="async" className="block h-auto w-full" />
-            </picture>
-          </div>
-          <figcaption className="cs-media-caption">{caption}</figcaption>
-        </figure>
+          )}
+        </dl>
+        <ul className="cs-proof-grid" aria-label="Project highlights" role="list">
+          {study.proofItems.map((item) => (
+            <li key={item.label} className="cs-proof-item">
+              <strong>{item.value}</strong>
+              <span>{item.label}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}
+
+function PointList({ points }: { points: string[] }) {
+  return (
+    <ul className="cs-point-list" role="list">
+      {points.map((point) => (
+        <li key={point} className="cs-point-item">
+          <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-[var(--accent-detail)]" aria-hidden="true" />
+          <span>{point}</span>
+        </li>
       ))}
+    </ul>
+  );
+}
+
+function SectionTitle({ id, label, title }: { id: string; label: string; title: string }) {
+  return (
+    <div>
+      <p className="font-mono-label cs-eyebrow">{label}</p>
+      <h2 id={id} className="cs-section-heading">{title}</h2>
     </div>
+  );
+}
+
+function previousWorkUrl() {
+  if (typeof document === 'undefined' || !document.referrer) return '/work/';
+  const referrer = new URL(document.referrer);
+  if (referrer.origin === window.location.origin && referrer.pathname.replace(/\/$/, '') === '/work') {
+    return '/work/' + referrer.search;
+  }
+  return '/work/';
+}
+
+export function CaseStudyContent({ study }: { study: CaseStudyData }) {
+  const contactHref = contactLink(study.contactTopic);
+  const workHref = previousWorkUrl();
+  const related = caseStudyOrder.filter((slug) => slug !== study.slug).map((slug) => caseStudies[slug]);
+  const illustrated = study.whatWeBuilt.capabilities.filter((capability) => capability.media);
+  const supporting = study.whatWeBuilt.capabilities.filter((capability) => !capability.media);
+
+  return (
+    <main id="main-content" tabIndex={-1}>
+      <section className="cs-hero">
+        <div className="site-container">
+          <nav className="cs-breadcrumb" aria-label="Breadcrumb">
+            <a href={workHref}><ArrowLeft size={16} aria-hidden="true" /> All work</a>
+            <span aria-hidden="true">/</span>
+            <span aria-current="page">{study.title}</span>
+          </nav>
+          <p className="mt-4 font-mono-label section-label">{study.category}</p>
+          <h1 className="cs-hero-title">{study.headline}</h1>
+          <p className="cs-hero-summary">{study.summary}</p>
+          <div className="mt-6">
+            <a href={contactHref} className="cs-btn cs-btn-primary">{study.cta.primaryLabel} <ArrowRight size={16} aria-hidden="true" /></a>
+          </div>
+          <div className="cs-hero-media"><MediaFigure media={study.hero} eager /></div>
+        </div>
+      </section>
+
+      <FactsStrip study={study} />
+
+      <section className="cs-section cs-section-white" aria-labelledby="challenge-heading">
+        <div className="site-container cs-editorial-grid">
+          <SectionTitle id="challenge-heading" label="The challenge" title={study.challenge.heading} />
+          <div>
+            <p className="cs-lead">{study.challenge.lead}</p>
+            <PointList points={study.challenge.points} />
+          </div>
+        </div>
+      </section>
+
+      <section className="cs-section cs-section-soft" aria-labelledby="built-heading">
+        <div className="site-container">
+          <div className="cs-editorial-grid">
+            <SectionTitle id="built-heading" label="What we built" title={study.whatWeBuilt.heading} />
+            <p className="cs-lead">{study.whatWeBuilt.lead}</p>
+          </div>
+          <div className="cs-deliverables">
+            {illustrated.map(({ title, detail, media }) => (
+              <article key={title} className="cs-deliverable">
+                <div><h3>{title}</h3><p>{detail}</p></div>
+                {media && <MediaFigure media={media} />}
+              </article>
+            ))}
+          </div>
+          <div className="cs-capability-grid">
+            {supporting.map(({ title, detail }) => (
+              <article key={title} className="cs-capability-card"><h3>{title}</h3><p>{detail}</p></article>
+            ))}
+          </div>
+          <p className="cs-built-with"><strong>Built with</strong> {study.builtWith}</p>
+        </div>
+      </section>
+
+      {study.gallery.length > 0 && (
+        <section className="cs-section cs-section-white" aria-labelledby="gallery-heading">
+          <div className="site-container">
+            <h2 id="gallery-heading" className="cs-section-heading">Project gallery</h2>
+            <div className="cs-gallery">
+              {study.gallery.map((media) => <MediaFigure key={media.src} media={media} />)}
+            </div>
+          </div>
+        </section>
+      )}
+
+      <section className="cs-section cs-section-white" aria-labelledby="result-heading">
+        <div className="site-container cs-editorial-grid">
+          <SectionTitle id="result-heading" label="The result" title={study.result.heading} />
+          <div>
+            <p className="cs-lead">{study.result.lead}</p>
+            <PointList points={study.result.outcomes} />
+            {study.result.boundaryNote && <p className="cs-built-with">{study.result.boundaryNote}</p>}
+            {study.quote && (
+              <figure className="cs-quote">
+                <blockquote>“{study.quote.text}”</blockquote>
+                <figcaption><strong>{study.quote.attribution}</strong> · {study.quote.context}</figcaption>
+              </figure>
+            )}
+          </div>
+        </div>
+      </section>
+
+      <section className="cs-section cs-section-soft" aria-labelledby="who-heading">
+        <div className="site-container">
+          <div className="cs-editorial-grid">
+            <SectionTitle id="who-heading" label="Who this is for" title={study.whoThisIsFor.heading} />
+            <p className="cs-lead">{study.whoThisIsFor.lead}</p>
+          </div>
+          <div className="cs-audience-grid">
+            {study.whoThisIsFor.audiences.map(({ title, detail }) => (
+              <article key={title} className="cs-audience-card">
+                <h3 className="text-lg font-extrabold text-[var(--text-primary)]">{title}</h3>
+                <p className="mt-2.5 text-sm leading-relaxed text-[var(--text-muted)]">{detail}</p>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="cs-section cs-section-white cs-related-section" aria-labelledby="more-work-heading">
+        <div className="site-container">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <h2 id="more-work-heading" className="cs-section-heading">More case studies</h2>
+            <a href={workHref} className="cs-btn cs-btn-secondary">View full portfolio <ArrowRight size={16} aria-hidden="true" /></a>
+          </div>
+          <div className="cs-related-grid">
+            {related.map((other) => (
+              <a key={other.slug} href={other.path} className="cs-related-card">
+                <div>
+                  <span className="font-mono-label text-xs text-[var(--accent-detail)]">{other.subtitle}</span>
+                  <h3 className="mt-2 text-xl font-extrabold text-[var(--text-primary)]">{other.title}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-[var(--text-muted)]">{other.headline}</p>
+                </div>
+                <span className="inline-flex items-center gap-2 text-sm font-bold text-[var(--accent-detail)]">Read case study <ArrowRight size={16} aria-hidden="true" /></span>
+              </a>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="cs-section cs-dark-band" aria-labelledby="case-cta-heading">
+        <div className="site-container cs-editorial-grid">
+          <div>
+            <SectionTitle id="case-cta-heading" label={study.cta.kicker} title={study.cta.heading} />
+            <p className="cs-lead mt-4">{study.cta.body}</p>
+          </div>
+          <div className="cs-next-step">
+            <a href={contactHref} className="cs-btn cs-btn-on-dark">{study.cta.primaryLabel} <ArrowRight size={16} aria-hidden="true" /></a>
+            {study.contactEmail ? (
+              <a href="mailto:hello@shimizu-technology.com" className="cs-btn cs-btn-outline-dark">hello@shimizu-technology.com</a>
+            ) : (
+              <a href="tel:+16714830219" className="cs-btn cs-btn-outline-dark"><Phone size={16} aria-hidden="true" /> Call (671) 483-0219</a>
+            )}
+          </div>
+        </div>
+      </section>
+    </main>
   );
 }
 
 export default function CaseStudyPage({ slug }: { slug: CaseStudySlug }) {
   const study = caseStudies[slug];
-  const isPayroll = slug === 'cornerstone-payroll';
-  const topics = { 'cornerstone-payroll': 'payroll', 'marianas-open': 'website', 'hafaloha-orders': 'events' } as const;
-  const contactHref = contactLink(topics[slug]);
-  const otherStudies = caseStudyOrder
-    .filter((otherSlug) => otherSlug !== slug)
-    .map((otherSlug) => caseStudies[otherSlug]);
+  const contactHref = contactLink(study.contactTopic);
 
   return (
     <div className="cs-page">
-      <a href="#main-content" className="skip-link">
-        Skip to content
-      </a>
-
+      <a href="#main-content" className="skip-link">Skip to content</a>
       <CaseStudyHeader contactHref={contactHref} />
-
-      <main id="main-content" tabIndex={-1}>
-        {/* Hero */}
-        <section className="cs-hero">
-          <div className="site-container">
-            <nav className="cs-breadcrumb" aria-label="Breadcrumb">
-              <a href="/work/">
-                <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-                All work
-              </a>
-              <span aria-hidden="true">/</span>
-              <span aria-current="page" className="font-semibold text-[var(--text-primary)]">
-                {study.title}
-              </span>
-            </nav>
-
-            <div className="mt-4 flex flex-wrap items-center gap-3">
-              {isPayroll && (
-                <img src="/images/cornerstone-payroll-cp.svg" alt="Cornerstone Payroll CP logo" width={48} height={48} />
-              )}
-              <span
-                className={`font-mono-label cs-status-pill ${
-                  study.status === 'Live' ? 'cs-status-live' : 'cs-status-seasonal'
-                }`}
-              >
-                {study.status}
-              </span>
-              <span className="font-mono-label section-label">{study.category} · {study.subtitle}</span>
-            </div>
-
-            <h1 className="cs-hero-title">{study.headline}</h1>
-            <p className="cs-hero-summary">{study.summary}</p>
-
-            <div className="mt-7 flex flex-wrap items-center gap-3">
-              <a href={contactHref} className="cs-btn cs-btn-primary">
-                {study.cta.primaryLabel} <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </a>
-              {study.liveLink && (
-                <a
-                  href={study.liveLink.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="cs-btn cs-btn-secondary"
-                >
-                  {study.liveLink.label} <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-                </a>
-              )}
-            </div>
-
-            <div className="cs-proof-grid" aria-label="Project highlights">
-              {study.proofItems.map((item) => (
-                <div key={item.label} className="cs-proof-item">
-                  <strong>{item.value}</strong>
-                  <span>{item.label}</span>
-                </div>
-              ))}
-            </div>
-
-            {slug === 'hafaloha-orders' && <HafalohaHeroMedia />}
-            {slug === 'marianas-open' && <MarianasHeroMedia />}
-          </div>
-        </section>
-
-        {/* 01 · The Challenge */}
-        <section className="cs-section cs-section-white" aria-labelledby="challenge-heading">
-          <div className="site-container">
-            <div className="cs-editorial-grid">
-              <div>
-                <p className="font-mono-label cs-eyebrow">
-                  <SectionMark />
-                  01 · The challenge
-                </p>
-                <h2 id="challenge-heading" className="cs-section-heading">
-                  {study.challenge.heading}
-                </h2>
-              </div>
-              <div>
-                <p className="cs-lead">{study.challenge.lead}</p>
-                <ul className="cs-point-list">
-                  {study.challenge.points.map((point) => (
-                    <li key={point} className="cs-point-item">
-                      <CheckCircle2
-                        className="mt-0.5 h-5 w-5 shrink-0 text-[var(--accent-detail)]"
-                        aria-hidden="true"
-                      />
-                      <span>{point}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* 02 · What We Built */}
-        <section className="cs-section cs-section-soft" aria-labelledby="built-heading">
-          <div className="site-container">
-            <p className="font-mono-label cs-eyebrow">
-              <SectionMark />
-              02 · What we built
-            </p>
-            <div className="mt-2 grid gap-6 lg:grid-cols-[0.9fr_1.1fr] lg:items-end">
-              <h2 id="built-heading" className="cs-section-heading !mt-2">
-                {study.whatWeBuilt.heading}
-              </h2>
-              <p className="cs-lead">{study.whatWeBuilt.lead}</p>
-            </div>
-
-            <div className="cs-capability-grid">
-              {study.whatWeBuilt.capabilities.map((cap) => (
-                <article key={cap.title} className="cs-capability-card">
-                  <h3>{cap.title}</h3>
-                  <p>{cap.detail}</p>
-                </article>
-              ))}
-            </div>
-
-            {slug === 'marianas-open' && (
-              <figure className="mt-10">
-                <div className="cs-media-frame !mt-0">
-                  <div className="cs-media-bar cs-media-bar-dark">
-                    <span className="font-semibold text-white">
-                      Marianas Open · Official ASJJF Team Rankings UI
-                    </span>
-                    <span>marianasopen.com/rankings</span>
-                  </div>
-                  <img
-                    src="/images/case-studies/marianas-open-rankings.webp"
-                    srcSet="/images/case-studies/marianas-open-rankings-900.webp 900w, /images/case-studies/marianas-open-rankings.webp 1600w"
-                    sizes="(min-width: 1280px) 1160px, 100vw"
-                    alt="Marianas Open rankings interface filtered to 2026 Gi Team Adults showing academy standings and points"
-                    width={1600}
-                    height={1000}
-                    loading="lazy"
-                    decoding="async"
-                    className="block h-auto w-full"
-                  />
-                </div>
-                <figcaption className="cs-media-caption">
-                  <span>Structured standings filters for season, Gi/No-Gi discipline, and individual or team divisions.</span>
-                </figcaption>
-              </figure>
-            )}
-
-            <div className="mt-7 flex flex-wrap items-center gap-2" aria-label="Project focus areas">
-              {study.tags.map((tag) => (
-                <span
-                  key={tag}
-                  className="font-mono-label rounded-sm border border-[var(--border-subtle)] bg-white px-2.5 py-1 text-[11px] text-[var(--text-muted)]"
-                >
-                  {tag}
-                </span>
-              ))}
-            </div>
-            {isPayroll && <PayrollStills />}
-          </div>
-        </section>
-
-        {slug === 'hafaloha-orders' && study.quote && (
-          <section className="cs-section cs-dark-band" aria-labelledby="client-quote-heading">
-            <div className="site-container">
-              <div className="grid gap-10 lg:grid-cols-[0.85fr_1.15fr] lg:items-center">
-                <div>
-                  <p className="font-mono-label cs-eyebrow">
-                    <SectionMark />
-                    Client feedback
-                  </p>
-                  <h2 id="client-quote-heading" className="cs-section-heading text-white">
-                    Built for the moments when the system has to work.
-                  </h2>
-                  <p className="cs-lead mt-4">
-                    Hafaloha used its custom ordering platform to run a high-volume concert VIP experience without downtime or fulfillment gaps.
-                  </p>
-                </div>
-
-                <div className="rounded-2xl border border-[#2a364a] bg-[#161e2c] p-6 sm:p-8 lg:p-10">
-                  <Quote className="h-8 w-8 text-[#b8dfe5]" aria-hidden="true" />
-                  <blockquote className="mt-5 text-xl font-medium leading-relaxed text-white sm:text-2xl">
-                    “{study.quote.text}”
-                  </blockquote>
-                  <div className="mt-7 border-t border-[#2a364a] pt-5">
-                    <p className="font-bold text-white">{study.quote.attribution}</p>
-                    <p className="text-sm text-[#b8c4d4]">{study.quote.context}</p>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </section>
-        )}
-
-        {slug === 'marianas-open' && (
-          <section className="cs-section cs-dark-band" aria-labelledby="mo-ops-heading">
-            <div className="site-container">
-              <p className="font-mono-label cs-eyebrow">
-                <SectionMark />
-                Public presence + admin tooling
-              </p>
-              <h2 id="mo-ops-heading" className="cs-section-heading max-w-[24ch] text-white">
-                Designed for fans on the front end and organizers behind the scenes.
-              </h2>
-              <div className="mt-8 grid gap-5 md:grid-cols-2">
-                <article className="rounded-xl border border-[#2a364a] bg-[#161e2c] p-6">
-                  <p className="font-mono-label text-xs text-[#b8dfe5]">For competitors &amp; fans</p>
-                  <h3 className="mt-3 text-xl font-bold text-white">Clear answers in 7 languages</h3>
-                  <p className="mt-3 text-sm leading-relaxed text-[#d4dde8]">
-                    Event calendars across Guam and Asia-Pacific, competition rules, watch links, past-event archives, and filterable ASJJF rankings all stay consistent on desktop and mobile.
-                  </p>
-                </article>
-                <article className="rounded-xl border border-[#2a364a] bg-[#161e2c] p-6">
-                  <p className="font-mono-label text-xs text-[#b8dfe5]">For event organizers</p>
-                  <h3 className="mt-3 text-xl font-bold text-white">Repeatable tournament administration</h3>
-                  <p className="mt-3 text-sm leading-relaxed text-[#d4dde8]">
-                    Reusable event setup, results preview and import, translation refresh, media galleries, sponsor slots, and accommodation offers keep updates fast from event to event.
-                  </p>
-                </article>
-              </div>
-            </div>
-          </section>
-        )}
-
-        {/* 03 · The Result */}
-        <section className="cs-section cs-section-white" aria-labelledby="result-heading">
-          <div className="site-container">
-            <div className="cs-editorial-grid">
-              <div>
-                <p className="font-mono-label cs-eyebrow">
-                  <SectionMark />
-                  03 · The result
-                </p>
-                <h2 id="result-heading" className="cs-section-heading">
-                  {study.result.heading}
-                </h2>
-              </div>
-              <div>
-                <p className="cs-lead">{study.result.lead}</p>
-                <ul className="cs-point-list">
-                  {study.result.outcomes.map((outcome) => (
-                    <li key={outcome} className="cs-point-item">
-                      <CheckCircle2
-                        className="mt-0.5 h-5 w-5 shrink-0 text-[var(--accent-detail)]"
-                        aria-hidden="true"
-                      />
-                      <span>{outcome}</span>
-                    </li>
-                  ))}
-                </ul>
-                {study.result.boundaryNote && (
-                  <p className="mt-5 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-soft)] px-4 py-3 text-sm leading-relaxed text-[var(--text-muted)]">
-                    {study.result.boundaryNote}
-                  </p>
-                )}
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* Who This Is For */}
-        <section className="cs-section cs-section-soft" aria-labelledby="who-heading">
-          <div className="site-container">
-            <p className="font-mono-label cs-eyebrow">
-              <SectionMark />
-              Who this is for
-            </p>
-            <div className="mt-2 grid gap-6 lg:grid-cols-[0.9fr_1.1fr] lg:items-end">
-              <h2 id="who-heading" className="cs-section-heading !mt-2">
-                {study.whoThisIsFor.heading}
-              </h2>
-              <p className="cs-lead">{study.whoThisIsFor.lead}</p>
-            </div>
-
-            <div className="cs-audience-grid">
-              {study.whoThisIsFor.audiences.map((audience) => (
-                <article key={audience.title} className="cs-audience-card">
-                  <h3 className="text-lg font-extrabold text-[var(--text-primary)]">
-                    {audience.title}
-                  </h3>
-                  <p className="mt-2.5 text-sm leading-relaxed text-[var(--text-muted)]">
-                    {audience.detail}
-                  </p>
-                </article>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* More Case Studies */}
-        <section className="cs-section cs-section-white" aria-labelledby="more-work-heading">
-          <div className="site-container">
-            <div className="flex flex-wrap items-end justify-between gap-4">
-              <div>
-                <p className="font-mono-label cs-eyebrow">
-                  <SectionMark />
-                  More case studies
-                </p>
-                <h2 id="more-work-heading" className="cs-section-heading">
-                  See other Guam systems we have built.
-                </h2>
-              </div>
-              <a href="/work/" className="cs-btn cs-btn-secondary">
-                View full portfolio <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </a>
-            </div>
-
-            <div className="cs-related-grid">
-              {otherStudies.map((other) => (
-                <a key={other.slug} href={other.path} className="cs-related-card">
-                  <div>
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span
-                        className={`font-mono-label cs-status-pill ${
-                          other.status === 'Live' ? 'cs-status-live' : 'cs-status-seasonal'
-                        }`}
-                      >
-                        {other.status}
-                      </span>
-                      <span className="font-mono-label text-xs text-[var(--accent-detail)]">
-                        {other.subtitle}
-                      </span>
-                    </div>
-                    <h3 className="mt-3 text-2xl font-extrabold text-[var(--text-primary)]">
-                      {other.title}
-                    </h3>
-                    <p className="mt-2 text-sm leading-relaxed text-[var(--text-muted)]">
-                      {other.headline}
-                    </p>
-                  </div>
-                  <span className="inline-flex items-center gap-2 text-sm font-bold text-[var(--accent-detail)]">
-                    Read case study <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                  </span>
-                </a>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* Bottom CTA Band */}
-        <section className="cs-section cs-dark-band" aria-labelledby="case-cta-heading">
-          <div className="site-container">
-            <div className="grid gap-8 lg:grid-cols-[1.15fr_0.85fr] lg:items-center">
-              <div>
-                <p className="font-mono-label cs-eyebrow">
-                  <SectionMark />
-                  {study.cta.kicker}
-                </p>
-                <h2 id="case-cta-heading" className="cs-section-heading text-white">
-                  {study.cta.heading}
-                </h2>
-                <p className="cs-lead mt-4">{study.cta.body}</p>
-              </div>
-
-              <div className="rounded-2xl border border-[#2a364a] bg-[#161e2c] p-6 sm:p-8">
-                <div className="flex flex-col gap-3">
-                  <a href={contactHref} className="cs-btn cs-btn-on-dark w-full">
-                    {study.cta.primaryLabel} <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                  </a>
-                  {isPayroll ? (
-                    <a
-                      href="mailto:hello@shimizu-technology.com"
-                      className="cs-btn cs-btn-outline-dark w-full"
-                    >
-                      <span className="break-all">hello@shimizu-technology.com</span>
-                    </a>
-                  ) : (
-                    <a
-                      href="tel:+16714830219"
-                      className="cs-btn cs-btn-outline-dark w-full"
-                    >
-                      <Phone className="h-4 w-4" aria-hidden="true" />
-                      Call (671) 483-0219
-                    </a>
-                  )}
-                </div>
-                <p className="mt-4 text-sm leading-relaxed text-[#b8c4d4]">
-                  No charge for the first 20–30-minute conversation or a concise proposal based on it.
-                </p>
-              </div>
-            </div>
-          </div>
-        </section>
-      </main>
-
+      <CaseStudyContent study={study} />
       <CaseStudyFooter contactHref={contactHref} />
     </div>
   );

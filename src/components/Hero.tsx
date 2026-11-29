@@ -13,6 +13,10 @@ export default function Hero() {
             <a href={contactLink()} className="button-primary">Tell Leon about your project <ArrowRight size={18} aria-hidden="true" /></a>
             <a href="#projects" className="hero-text-link">See our work <ArrowDown size={16} aria-hidden="true" /></a>
           </div>
+          <p className="hero-concept">
+            <strong>Start with a free working concept.</strong> Try a clickable version of the main idea before you commit to a build.{' '}
+            <a href="#free-concept">See how it works <ArrowDown size={14} aria-hidden="true" /></a>
+          </p>
         </div>
         <figure className="hero-project">
           <div className="hero-project-frame">
