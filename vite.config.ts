@@ -22,6 +22,7 @@ export default defineConfig({
         hafaWorkouts: fileURLToPath(new URL('./hafa-workouts-app.html', import.meta.url)),
         hafaBaby: fileURLToPath(new URL('./hafa-baby-app.html', import.meta.url)),
         hafaRemote: fileURLToPath(new URL('./hafa-remote-app.html', import.meta.url)),
+        littleIsland: fileURLToPath(new URL('./little-island-app.html', import.meta.url)),
       },
     },
   },

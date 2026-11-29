@@ -720,3 +720,41 @@ test('join actions remain readable at large text in light and dark on a small ph
     await page.screenshot({ path: testInfo.outputPath(`join-${colorScheme}-large.png`), fullPage: true });
   }
 });
+
+test('Little Island deployment entries, sitemap, and dedicated zero-analytics routes match contract', async ({ page }) => {
+  const rules = readFileSync('dist/_redirects', 'utf8').split('\n').map((line) => line.trim().split(/\s+/));
+  const sitemap = readFileSync('dist/sitemap.xml', 'utf8');
+  expect(readFileSync('dist/little-island-app.html', 'utf8')).toContain('Little Island: Family Games');
+  for (const suffix of ['', '/support', '/privacy']) {
+    expect(sitemap).toContain(`<loc>https://shimizu-technology.com/little-island${suffix}</loc>`);
+    for (const slash of ['', '/']) expect(rules.find((rule) => rule[0] === '/little-island' + suffix + slash)).toEqual(['/little-island' + suffix + slash, '/little-island-app.html', '200']);
+  }
+  expect(rules.find((rule) => rule[0] === '/little-island/*')).toEqual(['/little-island/*', '/little-island-app.html', '404']);
+
+  const requests: string[] = [];
+  page.on('request', (request) => requests.push(request.url()));
+  if (!isDeploymentTest) {
+    await page.route('**/little-island**', (route) => {
+      if (/\.(png|js|css|woff2|svg|webp)(\?|$)/.test(route.request().url())) return route.continue();
+      return route.fulfill({ contentType: 'text/html', body: readFileSync('dist/little-island-app.html', 'utf8') });
+    });
+  }
+
+  await page.goto('/little-island');
+  await expect(page).toHaveTitle('Little Island: Family Games — Offline Kids & Family Games | Shimizu Technology');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Little Island: Family Games');
+
+  await page.goto('/little-island/support');
+  await expect(page).toHaveTitle('Little Island: Family Games Support | Shimizu Technology');
+  await expect(page.getByRole('heading', { name: 'Nearby family rooms (Picnic Mystery)' })).toBeVisible();
+
+  await page.goto('/little-island/privacy');
+  await expect(page).toHaveTitle('Little Island: Family Games Privacy Policy | Shimizu Technology');
+  await expect(page.getByRole('heading', { name: 'Data not collected' })).toBeVisible();
+  await expect(page.locator('.hafa-document')).toContainText('no user accounts, no advertising, no third-party analytics or tracking SDKs');
+  await expect(page.locator('.hafa-document')).toContainText('_li-mystery._tcp');
+  expect(requests.filter((url) => /posthog|\/assets\/main-/.test(url))).toEqual([]);
+
+  await page.goto('/little-island/missing');
+  await expect(page).toHaveTitle('Page not found — Little Island: Family Games');
+});
