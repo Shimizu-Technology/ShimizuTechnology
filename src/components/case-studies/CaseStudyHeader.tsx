@@ -9,7 +9,7 @@ const navItems = [
   { href: '/#about', label: 'About', isCurrent: false },
 ] as const;
 
-export default function CaseStudyHeader() {
+export default function CaseStudyHeader({ contactHref }: { contactHref: string }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const menuRef = useRef<HTMLElement>(null);
   const desktopNavRef = useRef<HTMLDivElement>(null);
@@ -96,13 +96,13 @@ export default function CaseStudyHeader() {
                   {item.label}
                 </a>
               ))}
-              <a href="/#contact" className="cs-btn cs-btn-primary ml-4">
+              <a href={contactHref} className="cs-btn cs-btn-primary ml-4">
                 Let’s talk <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </a>
             </div>
 
             <div className="flex shrink-0 items-center gap-2 lg:hidden">
-              <a href="/#contact" className="cs-btn cs-btn-primary cs-btn-compact">
+              <a href={contactHref} className="cs-btn cs-btn-primary cs-btn-compact">
                 Let’s talk
               </a>
               <button
@@ -142,7 +142,7 @@ export default function CaseStudyHeader() {
               </a>
             ))}
             <a
-              href="/#contact"
+              href={contactHref}
               onClick={() => setMobileMenuOpen(false)}
               className="cs-btn cs-btn-primary mt-3 w-full"
             >

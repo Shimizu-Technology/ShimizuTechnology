@@ -3,7 +3,6 @@ import type { CSSProperties } from "react";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { portfolioCounts, projects } from "../data";
 import { selectContactTopic } from "../lib/contactTopic";
-import { track } from "../lib/analytics";
 
 interface SelectedCard {
   title: string;
@@ -52,7 +51,7 @@ const selection: SelectedCard[] = [
     },
     caseStudyPath: "/work/hafaloha-orders/",
     problem: "High-volume concert VIP ordering and shipping had to run without bottlenecks or missed orders.",
-    outcome: "850+ VIP orders processed, 100% fulfilled, and zero event-day downtime.",
+    outcome: "Hafaloha ran VIP ordering and fulfillment for its June 2026 concert with zero event-day downtime.",
   },
 ];
 
@@ -163,16 +162,13 @@ export default function HomeWork() {
                     {index === 2 && (
                       <div className="motion-metrics">
                         <p>
-                          <strong>850+</strong>orders at a live event
-                        </p>
-                        <p>
                           <strong>Zero</strong>downtime
                         </p>
                       </div>
                     )}
                     <div className="motion-card-actions">
                       <a href={item.caseStudyPath} className={linkColor}>
-                        Read case study <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                        {item.title === "Hafaloha Orders" ? "Read the case study" : "Read case study"} <ArrowRight className="h-4 w-4" aria-hidden="true" />
                       </a>
                       {index === 0 ? (
                         <a
@@ -187,12 +183,6 @@ export default function HomeWork() {
                           href={project.link}
                           target="_blank"
                           rel="noopener noreferrer"
-                          onClick={() =>
-                            track("project_link_clicked", {
-                              project_title: project.title,
-                              url: project.link!,
-                            })
-                          }
                           className={secondaryLinkColor}
                         >
                           Visit product <ArrowUpRight className="h-4 w-4" aria-hidden="true" />

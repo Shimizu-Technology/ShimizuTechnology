@@ -86,11 +86,11 @@ test('/work/ filters switch cleanly between live, in-progress, paused, and all p
 
   await expect(liveBtn).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('#projects section h3').first()).toHaveText('Business Operations & Finance');
-  await expect(page.locator('article.portfolio-card')).toHaveCount(13);
+  await expect(page.locator('article.portfolio-card')).toHaveCount(15);
 
   await progressBtn.click();
   await expect(progressBtn).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.locator('article.portfolio-card')).toHaveCount(6);
+  await expect(page.locator('article.portfolio-card')).toHaveCount(4);
   await expect(page.locator('#projects')).not.toContainText('Cornerstone Payroll');
 
   await pausedBtn.click();

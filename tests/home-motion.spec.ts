@@ -23,7 +23,8 @@ for (const width of [390, 1440]) {
     await payroll.getByRole("link", { name: "Read case study" }).click();
     await expect(page).toHaveURL(/\/work\/cornerstone-payroll\/$/);
     await page.getByRole("link", { name: "Talk about payroll" }).first().press("Enter");
-    await expect(page).toHaveURL(/\/#contact$/);
+    await expect(page).toHaveURL(/\/\?topic=payroll#contact$/);
+    await expect(page.getByRole("button", { name: "Business Software", exact: true })).toHaveAttribute("aria-pressed", "true");
     for (const id of ["projects", "services", "process", "about", "contact"]) {
       await page.locator(`#${id}`).scrollIntoViewIfNeeded();
       expect(
@@ -82,7 +83,6 @@ for (const width of [320, 375, 390, 430]) {
       ),
     ).toBe(true);
     for (const selector of [
-      ".motion-stats",
       "#projects",
       ".motion-statement",
       "#services",

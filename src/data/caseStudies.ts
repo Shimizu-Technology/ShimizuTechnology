@@ -22,8 +22,7 @@ export interface CaseStudyData {
   status: 'Live' | 'Seasonal';
   headline: string;
   summary: string;
-  liveUrl: string;
-  liveUrlLabel: string;
+  liveLink?: { url: string; label: string };
   tags: string[];
   proofItems: ReadonlyArray<{ value: string; label: string }>;
   challenge: {
@@ -71,8 +70,7 @@ export const caseStudies: Record<CaseStudySlug, CaseStudyData> = {
     headline: 'Guam payroll software for Cornerstone Accounting.',
     summary:
       'Cornerstone Accounting runs payroll for Guam employers. Its client portal for hours and approvals and its employee app for pay stubs and W-2s are rolling out.',
-    liveUrl: 'https://payroll.shimizu-technology.com',
-    liveUrlLabel: 'Payroll sign-in',
+    liveLink: { url: 'https://payroll.shimizu-technology.com', label: 'Payroll sign-in' },
     tags: ['Guam Payroll', 'React', 'Ruby on Rails'],
     proofItems: [
       { value: 'In production', label: 'Payroll at Cornerstone Accounting' },
@@ -167,15 +165,11 @@ export const caseStudies: Record<CaseStudySlug, CaseStudyData> = {
     subtitle: 'Online Ordering & Event Fulfillment',
     category: 'Commerce & fulfillment',
     status: 'Seasonal',
-    headline: '850+ concert VIP orders fulfilled with zero event-day downtime.',
+    headline: 'Concert VIP ordering with zero event-day downtime.',
     summary:
       'A custom online ordering, retail, and event fulfillment platform built for Guam brand Hafaloha—connecting customer purchases directly to inventory, payments, shipping labels, and staff administration.',
-    liveUrl: 'https://hafaloha-orders.com',
-    liveUrlLabel: 'Visit Hafaloha Orders',
     tags: ['E-commerce', 'Event Fulfillment', 'EasyPost', 'React', 'Ruby on Rails'],
     proofItems: [
-      { value: '850+', label: 'VIP orders processed for the June 2026 concert' },
-      { value: '100%', label: 'Fulfillment completed' },
       { value: 'Zero', label: 'Event-day downtime' },
     ],
     challenge: {
@@ -215,10 +209,8 @@ export const caseStudies: Record<CaseStudySlug, CaseStudyData> = {
     },
     result: {
       heading: 'Proven under real event-day volume.',
-      lead: 'Hafaloha ran its June 2026 concert VIP ordering and fulfillment on the platform without downtime or fulfillment gaps.',
+      lead: 'Hafaloha ran its June 2026 concert VIP ordering and fulfillment on the platform.',
       outcomes: [
-        '850+ VIP orders processed cleanly through the custom ordering experience.',
-        '100% fulfillment completed using the connected admin and tracking workflows.',
         'Zero event-day downtime during live concert operations.',
       ],
     },
@@ -266,8 +258,7 @@ export const caseStudies: Record<CaseStudySlug, CaseStudyData> = {
     headline: 'One multilingual platform for an international tournament series.',
     summary:
       'A live 7-language web platform and administrative workflow built for Marianas Open—helping competitors, academies, and fans across Guam and the Asia-Pacific region find events, rules, streams, and official rankings.',
-    liveUrl: 'https://marianasopen.com',
-    liveUrlLabel: 'Visit Marianas Open',
+    liveLink: { url: 'https://marianasopen.com', label: 'Visit Marianas Open' },
     tags: ['Multilingual', 'Events & Sports', 'Admin Tooling', 'React', 'Ruby on Rails'],
     proofItems: [
       { value: '7 languages', label: 'EN, JA, KO, FIL, ZH-CN, ZH-TW & PT live' },

@@ -2,7 +2,6 @@ import { StrictMode, Suspense, lazy } from 'react';
 import { createRoot } from 'react-dom/client';
 import HomeSite from './components/HomeSite.tsx';
 import HomeSiteErrorBoundary from './components/HomeSiteErrorBoundary.tsx';
-import { initAnalytics } from './lib/analytics.ts';
 import './index.css';
 
 // Netlify serves product routes from their dedicated HTML entries.
@@ -14,9 +13,6 @@ const isHafaAppRoute = ['/hafa-workouts', '/hafa-baby'].some((base) => window.lo
 
 const isHafaRemoteRoute = window.location.pathname === '/hafa-remote'
   || window.location.pathname.startsWith('/hafa-remote/');
-
-// Product pages do not initialize the company's product analytics.
-if (!isHafaRemoteRoute && !isHafaAppRoute) initAnalytics();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

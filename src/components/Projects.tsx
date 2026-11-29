@@ -10,7 +10,6 @@ import {
   type Project,
   type ProjectStatus,
 } from '../data';
-import { track } from '../lib/analytics';
 import { selectContactTopic } from '../lib/contactTopic';
 
 // Every badge keeps at least 4.5:1 contrast for its small text.
@@ -22,6 +21,7 @@ const statusStyles: Record<ProjectStatus, string> = {
   Prototype: 'bg-violet-700 text-white',
   'In development': 'bg-amber-500 text-slate-950',
   'Private deployment': 'bg-indigo-800 text-white',
+  'Private pilot': 'bg-indigo-800 text-white',
   Paused: 'bg-slate-600 text-white',
 };
 
@@ -33,14 +33,14 @@ const caseStudies: Record<string, { challenge: string; built: string; result: st
   'Hafaloha Orders': {
     challenge: 'Handle a high-volume concert VIP launch and its fulfillment without losing orders.',
     built: 'A custom ordering, payments, shipping, and event fulfillment platform.',
-    result: '850+ VIP orders processed, complete fulfillment, and zero event-day downtime.',
+    result: 'Hafaloha ran VIP ordering and fulfillment for its June 2026 concert with zero event-day downtime.',
   },
   'Cornerstone Payroll': {
     challenge: 'Collect hours from several sources and apply Guam and federal tax rules across employers.',
     built: 'Payroll with Guam and federal tax calculations, a client portal for hours and approvals, and an employee app for pay stubs and W-2s.',
     result: 'Cornerstone Accounting runs payroll in production.',
   },
-  'CSG Learning Hub': {
+  'CSG Learn': {
     challenge: 'Keep course content, student progress, reviews, and cohort work in one place.',
     built: 'A private learning platform for lessons, recordings, grading, and instructor workflows.',
     result: 'The live platform powering Code School of Guam.',
@@ -125,7 +125,7 @@ function SelectedProject({ project }: { project: Project }) {
             </a>
           )}
           {project.link && !isPaused && !isPayroll && (
-            <a href={project.link} target="_blank" rel="noopener noreferrer" onClick={() => track('project_link_clicked', { project_title: project.title, url: project.link })} className="text-link ml-auto inline-flex min-h-11 shrink-0 items-center gap-1.5 text-sm font-bold text-[var(--accent-detail)]">
+            <a href={project.link} target="_blank" rel="noopener noreferrer" className="text-link ml-auto inline-flex min-h-11 shrink-0 items-center gap-1.5 text-sm font-bold text-[var(--accent-detail)]">
               Visit product <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
             </a>
           )}
@@ -158,7 +158,6 @@ function PortfolioProjectCard({ project }: { project: Project }) {
                 <a
                   href={project.link}
                   {...(isExternal ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-                  onClick={() => track('portfolio_card_clicked', { project_title: project.title, url: project.link })}
                   className="card-link"
                 >
                   {project.title}
@@ -193,7 +192,7 @@ function PortfolioProjectCard({ project }: { project: Project }) {
           </a>
         )}
         {appStoreLink && (
-          <a href={appStoreLink} target="_blank" rel="noopener noreferrer" onClick={() => track('portfolio_card_clicked', { project_title: project.title, url: appStoreLink })} className="text-link relative z-10 inline-flex min-h-11 shrink-0 items-center gap-1 text-xs font-bold text-[var(--accent-detail)]">
+          <a href={appStoreLink} target="_blank" rel="noopener noreferrer" className="text-link relative z-10 inline-flex min-h-11 shrink-0 items-center gap-1 text-xs font-bold text-[var(--accent-detail)]">
             App Store <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" /><span className="sr-only"> for {project.title} (opens in a new tab)</span>
           </a>
         )}

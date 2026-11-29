@@ -35,16 +35,18 @@ test('caps the queue and drops events when analytics is unavailable', () => {
   expect(sent).toEqual([]);
 });
 
-test('builds PostHog init options with masked session replay and default/custom host', () => {
+test('configures PostHog for manual inquiry events and default/custom host', () => {
   expect(buildPostHogInitOptions()).toEqual({
     api_host: DEFAULT_POSTHOG_HOST,
-    disable_session_recording: false,
-    session_recording: { maskAllInputs: true },
+    disable_session_recording: true,
+    disable_surveys: true,
+    disable_external_dependency_loading: true,
+    advanced_disable_flags: true,
+    autocapture: false,
+    capture_pageview: false,
+    capture_pageleave: false,
+    capture_performance: false,
+    person_profiles: 'never',
   });
-
-  expect(buildPostHogInitOptions('  https://eu.i.posthog.com  ')).toEqual({
-    api_host: 'https://eu.i.posthog.com',
-    disable_session_recording: false,
-    session_recording: { maskAllInputs: true },
-  });
+  expect(buildPostHogInitOptions('  https://eu.i.posthog.com  ').api_host).toBe('https://eu.i.posthog.com');
 });

@@ -1,5 +1,6 @@
 import { ArrowUpRight, Quote } from 'lucide-react';
 import SectionMark from './SectionMark';
+import { GIAA_TOURNAMENT_RECAP_URL } from '../data';
 
 const clientQuotes = [
   {
@@ -14,7 +15,7 @@ const clientQuotes = [
       '“Your technical expertise and attention to detail ensured the process was user-friendly for our registrants and efficient for our team.”',
     author: 'Guam International Airport Authority',
     context: 'Annual Memorial Golf Tournament',
-    link: { href: 'https://giaa-tournament.com', label: 'View registration platform', external: true },
+    link: { href: GIAA_TOURNAMENT_RECAP_URL, label: 'Read the official GIAA tournament recap', external: true },
   },
   {
     quote: '“The staff are raving about the training.”',

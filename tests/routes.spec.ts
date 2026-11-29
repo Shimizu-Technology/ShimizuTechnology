@@ -361,7 +361,7 @@ for (const width of [320, 390, 1280]) {
 test('outcome values wrap instead of overlapping at 320px', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 700 });
   await page.goto('/');
-  const values = page.locator('.motion-card').last().locator('.motion-metrics > p');
+  const values = page.locator('.motion-card').filter({ hasText: 'Marianas Open' }).locator('.motion-metrics > p');
   await values.first().evaluate((element) => {
     const first = element.querySelector('strong');
     if (first) first.textContent = '$128,450';
@@ -397,7 +397,7 @@ test('portfolio statuses, links, and counts reflect the current inventory', asyn
   // Default view shows live & active projects first, led by Business Operations & Finance.
   await expect(page.locator('#projects section h3').first()).toHaveText('Business Operations & Finance');
   const liveCount = await page.locator('article.portfolio-card').count();
-  expect(liveCount).toBe(13);
+  expect(liveCount).toBe(15);
 
   // Switch to Show all to verify the full inventory stays honest and visible.
   await page.getByRole('button', { name: /^Show all \(/ }).click();
@@ -408,6 +408,12 @@ test('portfolio statuses, links, and counts reflect the current inventory', asyn
   await expect(card('Hafaloha Orders')).toContainText('Seasonal');
   await expect(card('Hafaloha Orders')).toContainText('Guam business');
   await expect(card('Hafaloha Orders')).not.toContainText('Hawaiian businesses');
+  await expect(card('Hafaloha Orders').getByRole('link')).toHaveAttribute('href', '/work/hafaloha-orders/');
+  await expect(card('GIAA Golf Tournament').getByRole('link')).toHaveAttribute('href', /^https:\/\/www\.guamairport\.com\/.*\.pdf#page=12$/);
+  await expect(card('Household CFO')).toContainText('Private pilot');
+  await expect(card('JMI Dispatch')).toContainText('private production use');
+  await expect(card('JMI Dispatch').getByRole('link')).toHaveCount(0);
+  await expect(card('CSG Learn')).toBeVisible();
   await expect(card('Hafa Homes')).toContainText('Paused');
   await expect(card('Hafa Homes').getByRole('link')).toHaveCount(0);
   await expect(card('Guahan Grocer').getByRole('link')).toHaveCount(0);
@@ -428,8 +434,10 @@ test('portfolio statuses, links, and counts reflect the current inventory', asyn
   await expect(page.getByRole('heading', { name: 'Tell us what you want to improve.' })).toBeInViewport();
 
   await page.goto('/');
-  await expect(page.locator('.motion-stats')).toContainText(`${total}Products & platforms built`);
-  await expect(page.locator('.motion-stats')).toContainText('4App Store launches');
+  await expect(page.locator('.motion-hero')).not.toContainText(/products & platforms built|AI systems live|App Store launches/i);
+  const hafaloha = page.locator('.motion-card').filter({ hasText: 'Hafaloha Orders' });
+  await expect(hafaloha.getByRole('link', { name: 'Read the case study' })).toHaveAttribute('href', '/work/hafaloha-orders/');
+  await expect(hafaloha.getByRole('link', { name: 'Visit product' })).toHaveCount(0);
   await expect(page.getByRole('link', { name: `Explore all ${total} projects` })).toBeVisible();
 });
 

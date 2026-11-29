@@ -32,10 +32,7 @@
   <text x="74" y="458" fill="#b8c4d4" font-family="Manrope, -apple-system, BlinkMacSystemFont, sans-serif" font-size="26" font-weight="500">built with teams across Guam.</text>
   <line x1="74" y1="508" x2="1126" y2="508" stroke="#263244" stroke-width="1.5" />
   <g transform="translate(74 558)">
-    <text fill="#f8fafc" font-family="Manrope, -apple-system, BlinkMacSystemFont, sans-serif" font-size="26" font-weight="800">22</text>
-    <text x="44" fill="#b8c4d4" font-family="Manrope, -apple-system, BlinkMacSystemFont, sans-serif" font-size="20" font-weight="500">products &amp; platforms built</text>
-    <circle cx="318" cy="-7" r="4" fill="#285b65" />
-    <text x="338" fill="#f8fafc" font-family="Manrope, -apple-system, BlinkMacSystemFont, sans-serif" font-size="20" font-weight="700">Built in Guam</text>
+    <text fill="#f8fafc" font-family="Manrope, -apple-system, BlinkMacSystemFont, sans-serif" font-size="20" font-weight="700">Built in Guam</text>
     <text x="1052" text-anchor="end" fill="#b8dfe5" font-family="DM Mono, ui-monospace, monospace" font-size="18" font-weight="500">shimizu-technology.com</text>
   </g>
 </svg>

@@ -1,12 +1,18 @@
 export const DEFAULT_POSTHOG_HOST = 'https://us.i.posthog.com';
+export const INQUIRY_SENT_EVENT = 'contact_form_submitted';
 
 export function buildPostHogInitOptions(host?: string) {
   return {
     api_host: host?.trim() || DEFAULT_POSTHOG_HOST,
-    disable_session_recording: false,
-    session_recording: {
-      maskAllInputs: true,
-    },
+    disable_session_recording: true,
+    disable_surveys: true,
+    disable_external_dependency_loading: true,
+    advanced_disable_flags: true,
+    autocapture: false,
+    capture_pageview: false,
+    capture_pageleave: false,
+    capture_performance: false,
+    person_profiles: 'never' as const,
   };
 }
 

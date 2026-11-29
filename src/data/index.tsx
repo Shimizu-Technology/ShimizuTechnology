@@ -33,6 +33,8 @@ import moWide1600 from '../assets/case-studies/marianasopen-wide-1600.webp';
 import moFocus560 from '../assets/case-studies/marianasopen-focus-560.webp';
 import moFocus1120 from '../assets/case-studies/marianasopen-focus-1120.webp';
 
+export const GIAA_TOURNAMENT_RECAP_URL = "https://www.guamairport.com/docs/pages/corporate/media-center/monthly-newsletter/giaa-monthly-newsletter-volume-fy26-issue-no-4-2026020907.pdf#page=12";
+
 // Types
 export interface Project {
   title: string;
@@ -44,8 +46,6 @@ export interface Project {
   link?: string;
   caseStudyPath?: string;
   appStoreLink?: string;
-  /** Released on the App Store at some point (paused apps keep this but show no link). */
-  launchedOnAppStore?: boolean;
   icon: React.ReactNode;
   accentColor: string;
   features: string[];
@@ -59,7 +59,7 @@ export interface Project {
   status?: ProjectStatus;
 }
 
-export type ProjectStatus = "Live" | "Live pilot" | "Live demo" | "Seasonal" | "Prototype" | "In development" | "Private deployment" | "Paused";
+export type ProjectStatus = "Live" | "Live pilot" | "Live demo" | "Seasonal" | "Prototype" | "In development" | "Private deployment" | "Private pilot" | "Paused";
 
 export interface CaseImage {
   alt: string;
@@ -133,7 +133,7 @@ export const projects: Project[] = [
     status: "Live"
   },
   {
-    title: "CSG Learning Hub",
+    title: "CSG Learn",
     subtitle: "Code School Learning Platform",
     description: "The private learning platform behind Code School of Guam: prework, class content, workshops, recordings, grading, progress tracking, and cohort management. A companion mobile app is in development.",
     image: "/images/csg-logo.png",
@@ -259,7 +259,6 @@ export const projects: Project[] = [
     description: "Ordering, retail, and VIP platform for Hafaloha, a Guam business, used seasonally for concert sales and fulfillment — including Hafaloha's June 2026 event.",
     image: hafalohaProduct,
     imageStyle: "object-cover",
-    link: "https://hafaloha-orders.com",
     caseStudyPath: "/work/hafaloha-orders/",
     icon: <ShoppingCart className="w-5 h-5" />,
     accentColor: "bg-cyan-500",
@@ -313,7 +312,7 @@ export const projects: Project[] = [
     description: "Custom registration and admin dashboard for the annual Edward A.P. Muna II Memorial Golf Tournament, built for reuse year after year.",
     image: "/images/giaa-logo-mark.webp",
     imageStyle: "object-contain bg-linear-to-b from-sky-50 to-blue-100 p-6",
-    link: "https://giaa-tournament.com",
+    link: GIAA_TOURNAMENT_RECAP_URL,
     icon: <Plane className="w-5 h-5" />,
     accentColor: "bg-blue-600",
     features: [
@@ -332,7 +331,6 @@ export const projects: Project[] = [
     imageStyle: "object-contain bg-slate-50 p-4",
     link: "https://hafa-recipes.com",
     appStoreLink: "https://apps.apple.com/us/app/h%C3%A5fa-recipes/id6755892896",
-    launchedOnAppStore: true,
     icon: <Utensils className="w-5 h-5" />,
     accentColor: "bg-orange-500",
     features: [
@@ -346,7 +344,7 @@ export const projects: Project[] = [
   {
     title: "Household CFO",
     subtitle: "AI Financial Workspace",
-    description: "An in-development financial workspace combining household setup, planning tools, deterministic calculations, and an AI assistant. A pilot is starting.",
+    description: "A financial workspace in private pilot, combining household setup, planning tools, deterministic calculations, and an AI assistant.",
     gradientBg: "from-emerald-700 via-teal-700 to-slate-900",
     link: "https://householdcfomethod.com",
     icon: <Brain className="w-5 h-5" />,
@@ -358,14 +356,13 @@ export const projects: Project[] = [
     ],
     tags: ["FinTech", "AI/ML", "React"],
     isFeatured: true,
-    status: "In development"
+    status: "Private pilot"
   },
   {
     title: "Hafa Homes",
     subtitle: "Guam Property Platform",
     description: "A Guam-first real-estate proof of concept its partners used to demonstrate the product to investors and brokerages. The project is currently paused.",
     gradientBg: "from-emerald-800 via-green-800 to-slate-950",
-    launchedOnAppStore: true,
     icon: <Globe2 className="w-5 h-5" />,
     accentColor: "bg-emerald-800",
     features: [
@@ -383,7 +380,6 @@ export const projects: Project[] = [
     gradientBg: "from-amber-700 via-orange-700 to-stone-900",
     link: "https://tracebuddy-gu.netlify.app",
     appStoreLink: "https://apps.apple.com/us/app/tracebuddy-gu/id6779658138",
-    launchedOnAppStore: true,
     icon: <Smartphone className="w-5 h-5" />,
     accentColor: "bg-orange-600",
     features: [
@@ -397,9 +393,8 @@ export const projects: Project[] = [
   {
     title: "JMI Dispatch",
     subtitle: "Field Service Scheduling",
-    description: "An in-development dispatch and scheduling workspace for field-service teams. Pilot work is currently paused.",
+    description: "A dispatch and scheduling workspace in private production use for JMI’s field-service team.",
     gradientBg: "from-blue-900 via-indigo-900 to-slate-950",
-    link: "https://jmi-dispatch.netlify.app",
     icon: <Settings className="w-5 h-5" />,
     accentColor: "bg-indigo-700",
     features: [
@@ -408,7 +403,7 @@ export const projects: Project[] = [
       "Role-based operational dashboards"
     ],
     tags: ["Operations", "React", "Rails"],
-    status: "In development"
+    status: "Private deployment"
   },
   {
     title: "FD Alumni Hub",
@@ -428,7 +423,7 @@ export const projects: Project[] = [
   {
     title: "HafaPass",
     subtitle: "Guam Hospitality Ticketing",
-    description: "A Guam-first event and hospitality ticketing platform for event creation, online sales, QR tickets, and attendee check-in, in development for Ambros Inc.'s venue network.",
+    description: "A Guam-first event and hospitality ticketing platform for event creation, online sales, QR tickets, and attendee check-in.",
     gradientBg: "from-violet-800 via-purple-900 to-slate-950",
     icon: <Ticket className="w-5 h-5" />,
     accentColor: "bg-violet-700",
@@ -475,10 +470,9 @@ export const projects: Project[] = [
   {
     title: "Guahan Grocer",
     subtitle: "Grocery Delivery",
-    description: "Guam's local grocery delivery platform connecting shoppers with stores across the island. Paused now, with a stronger relaunch path ahead.",
+    description: "Guam's local grocery delivery platform connecting shoppers with stores across the island. The project is currently paused.",
     image: "/images/guahan-grocer-logo.webp",
     imageStyle: "object-contain bg-[#f5f0e6] p-6",
-    launchedOnAppStore: true,
     icon: <ShoppingCart className="w-5 h-5" />,
     accentColor: "bg-green-500",
     features: [
@@ -491,7 +485,7 @@ export const projects: Project[] = [
   }
 ];
 
-export const IN_USE_STATUSES: ProjectStatus[] = ["Live", "Live pilot", "Live demo", "Seasonal", "Private deployment"];
+export const IN_USE_STATUSES: ProjectStatus[] = ["Live", "Live pilot", "Live demo", "Seasonal", "Private deployment", "Private pilot"];
 export const IN_PROGRESS_STATUSES: ProjectStatus[] = ["In development", "Prototype"];
 
 export type PortfolioFilter = "in-use" | "all" | "in-progress" | "paused";
@@ -509,7 +503,6 @@ export const portfolioCounts = {
   inUse: projects.filter((project) => project.status && IN_USE_STATUSES.includes(project.status)).length,
   inProgress: projects.filter((project) => project.status && IN_PROGRESS_STATUSES.includes(project.status)).length,
   paused: projects.filter((project) => project.status === "Paused").length,
-  appStoreLaunches: projects.filter((project) => project.launchedOnAppStore).length,
 };
 
 export const projectGroups = [
@@ -531,7 +524,7 @@ export const projectGroups = [
   {
     title: "AI, Education & Local Culture",
     description: "Learning platforms, language tools, and student-friendly software built for Guam.",
-    projects: projects.filter((project) => ["HafaGPT", "Hafa Code", "CSG Learning Hub", "Hafa Recipes", "Hafa Workouts", "TraceBuddy"].includes(project.title))
+    projects: projects.filter((project) => ["HafaGPT", "Hafa Code", "CSG Learn", "Hafa Recipes", "Hafa Workouts", "TraceBuddy"].includes(project.title))
   },
   {
     title: "Civic, Membership & Community Systems",
@@ -547,7 +540,7 @@ export const projectGroups = [
 export const internalTools: InternalTool[] = [
   {
     title: "Media Tools",
-    description: "A searchable workspace that turns videos, recordings, and PDFs into source material you can summarize and question with citations. The iPhone app is in TestFlight; Android is in development.",
+    description: "A searchable workspace that turns videos, recordings, and PDFs into source material you can summarize and question with citations. The iPhone app is in TestFlight.",
     link: "https://media.shimizu-technology.com",
     icon: <FileText className="w-5 h-5" />,
     accentColor: "bg-rose-500",
@@ -614,7 +607,7 @@ export const services: Service[] = [
   {
     icon: <Smartphone className="w-7 h-7" />,
     title: "Mobile Applications",
-    description: "Build useful iPhone and Android experiences for customers or staff. We handle design, development, testing, and release, with maintenance agreed as part of the scope.",
+    description: "Build useful iPhone experiences for customers or staff. We handle design, development, testing, and release, with maintenance agreed as part of the scope.",
     iconBg: "bg-slate-100",
     iconColor: "text-[var(--accent-detail)]"
   },
