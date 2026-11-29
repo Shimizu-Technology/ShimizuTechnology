@@ -118,9 +118,20 @@ for (const route of caseStudyRoutes) {
 async function expectPayrollPublicContent(page: Page) {
   const main = page.getByRole('main');
   await expect(main.locator('video, #workflow-explorer')).toHaveCount(0);
-  await expect(main.locator('img')).toHaveCount(1);
+  await expect(main.locator('img')).toHaveCount(3);
   await expect(main.getByRole('img', { name: 'Cornerstone Payroll CP logo' }))
     .toHaveAttribute('src', '/images/cornerstone-payroll-cp.svg');
+  const stills = main.getByRole('figure');
+  await expect(stills).toHaveCount(2);
+  for (const [index, name] of [/^Client portal pay-period summary/, /^Employee app home screen/].entries()) {
+    const still = stills.nth(index);
+    const img = still.getByRole('img', { name });
+    await expect(still.getByText('Demo data · all names fictional', { exact: true })).toBeVisible();
+    await expect(img).toHaveAttribute('alt', /Demo data · all names fictional\.$/);
+    await expect(img).toHaveAttribute('loading', 'lazy');
+    await expect(still.locator('figcaption')).toBeVisible();
+    await expect(still.locator('a, button, input, textarea')).toHaveCount(0);
+  }
   await expect(main.getByText('A live demo is available on request.', { exact: false })).toBeVisible();
   await expect(main.getByRole('link', { name: 'Payroll sign-in' })).toHaveAttribute('href', 'https://payroll.shimizu-technology.com');
   await expect(main.getByRole('link', { name: 'Talk about payroll' })).toHaveCount(2);
@@ -129,7 +140,7 @@ async function expectPayrollPublicContent(page: Page) {
   await expect(main.getByText('Audit history records changes and approvals.', { exact: false })).toBeVisible();
 }
 
-test('Cornerstone Payroll presents its capabilities without requesting product media', async ({ page }) => {
+test('Cornerstone Payroll presents exactly two demo stills and requests no workflow media', async ({ page }) => {
   const payrollMediaRequests: string[] = [];
   page.on('request', (request) => {
     if (/payroll-(demo|client-files|employee-home|focus|wide)/.test(request.url())) {
@@ -146,7 +157,7 @@ test('Cornerstone Payroll presents its capabilities without requesting product m
 test.describe('Cornerstone Payroll static fallback', () => {
   test.use({ javaScriptEnabled: false });
 
-  test('keeps capabilities and contact available without product media', async ({ page }) => {
+  test('keeps the two demo stills, capabilities, and contact available', async ({ page }) => {
     const response = await page.goto('/work/cornerstone-payroll/');
     expect(response?.ok()).toBeTruthy();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(caseStudyRoutes[0].h1);

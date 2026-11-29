@@ -12,6 +12,7 @@ for (const width of [390, 1440]) {
     });
     await page.goto('/');
     await expect(page.locator("video")).toHaveCount(0);
+    await expect(page.locator('img[src*="payroll-client-summary"], img[src*="payroll-employee-app-masked"]')).toHaveCount(0);
     const payroll = page.getByRole("article").filter({
       has: page.getByRole("heading", { name: "Cornerstone Payroll", exact: true }),
     });

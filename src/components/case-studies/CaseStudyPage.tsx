@@ -76,6 +76,46 @@ function MarianasHeroMedia() {
   );
 }
 
+const payrollStills = [
+  {
+    title: 'Client portal',
+    src: '/images/case-studies/payroll-client-summary.webp',
+    width: 1800,
+    height: 544,
+    alt: 'Client portal pay-period summary with employee count, gross pay, net pay, and the status Ready for your review. Demo data · all names fictional.',
+    caption: 'Owners see each pay period’s totals before Cornerstone finalizes payroll.',
+    className: 'min-w-0',
+  },
+  {
+    title: 'Employee app',
+    src: '/images/case-studies/payroll-employee-app-masked.webp',
+    width: 520,
+    height: 1086,
+    alt: 'Employee app home screen showing the next payday and masked pay amounts. Demo data · all names fictional.',
+    caption: 'Employees can check their pay on their phone. Amounts stay hidden until tapped.',
+    className: 'mx-auto w-full max-w-[248px]',
+  },
+];
+
+function PayrollStills() {
+  return (
+    <div className="mt-10 grid items-center gap-8 lg:grid-cols-[minmax(0,1fr)_248px]">
+      {payrollStills.map(({ title, src, width, height, alt, caption, className }) => (
+        <figure key={src} className={className}>
+          <div className="cs-media-frame !mt-0">
+            <div className="cs-media-bar gap-y-1">
+              <span className="font-semibold text-[var(--text-primary)]">{title}</span>
+              <span>Demo data · all names fictional</span>
+            </div>
+            <img src={src} alt={alt} width={width} height={height} loading="lazy" decoding="async" className="block h-auto w-full" />
+          </div>
+          <figcaption className="cs-media-caption">{caption}</figcaption>
+        </figure>
+      ))}
+    </div>
+  );
+}
+
 export default function CaseStudyPage({ slug }: { slug: CaseStudySlug }) {
   const study = caseStudies[slug];
   const isPayroll = slug === 'cornerstone-payroll';
@@ -252,6 +292,7 @@ export default function CaseStudyPage({ slug }: { slug: CaseStudySlug }) {
                 </span>
               ))}
             </div>
+            {isPayroll && <PayrollStills />}
           </div>
         </section>
 
