@@ -95,7 +95,16 @@
   margin-top: clamp(1.2rem, 3vw, 1.8rem);
 }
 .project-screens [data-screen="marianas-calendar"],
+.project-screens > [data-layout="wide"],
 .project-screens [data-screen="payroll-employer"] { grid-column: 1 / -1; }
+.project-phone-row {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: repeat(2, minmax(0, 236px));
+  justify-content: center;
+  gap: inherit;
+}
+.project-screens > [data-layout="phone"] { justify-self: center; width: min(100%, 236px); }
 .project-screens [data-screen="marianas-calendar"] .project-screen-link { background: #101012; }
 .project-screens [data-screen="marianas-calendar"] .project-screen-link img { max-height: 560px; object-fit: contain; }
 .project-screens-aire-services { grid-template-columns: repeat(4, minmax(0, 1fr)); }

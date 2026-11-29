@@ -216,6 +216,9 @@ test('selected work keeps the six approved projects in order and the demo links 
   await expect(page.locator('#projects .story-card h3')).toHaveText([
     'Marianas Open', 'Cornerstone Payroll', 'Hafaloha Orders', 'AIRE Services', 'HafaGolf', 'Hafa Code',
   ]);
+  await expect(page.getByRole('link', { name: 'See the project for Hafa Code' })).toHaveAttribute('href', '/work/hafa-code/');
+  await expect(page.getByRole('link', { name: 'See the project for HafaGolf' })).toHaveAttribute('href', '/work/hafagolf/');
+  await expect(page.locator('#projects img[src*="hafa-code-home-desktop"]')).toBeVisible();
   await expect(page.getByRole('link', { name: 'See our work', exact: true })).toHaveAttribute('href', '#projects');
   await page.getByRole('link', { name: 'How the free demo works' }).click();
   await expect(page).toHaveURL(/#free-concept$/);
@@ -238,13 +241,13 @@ test('Work filters survive reload, history, and returning from a project', async
   await expect(filters.getByRole('button')).toHaveText(['All work', 'Websites', 'Business software', 'Events & commerce', 'Our products']);
   await filters.getByRole('button', { name: 'Websites' }).press('Enter');
   await expect(page).toHaveURL(/\?type=websites$/);
-  await expect(page.locator('.work-grid .story-card h3')).toHaveText(['Marianas Open', 'AIRE Services']);
+  await expect(page.locator('.work-grid .story-card h3')).toHaveText(['Marianas Open', 'AIRE Services', 'Code School of Guam']);
   await expect(page.getByRole('status')).toHaveText('4 projects');
   await page.reload();
   await expect(filters.getByRole('button', { name: 'Websites' })).toHaveAttribute('aria-pressed', 'true');
   await filters.getByRole('button', { name: 'Business software' }).click();
   await expect(page).toHaveURL(/\?type=business-software$/);
-  await expect(page.locator('.work-grid .story-card h3')).toHaveText(['Cornerstone Payroll', 'AIRE Services']);
+  await expect(page.locator('.work-grid .story-card h3')).toHaveText(['Cornerstone Payroll', 'AIRE Services', 'Code School of Guam']);
   await page.goBack();
   await expect(filters.getByRole('button', { name: 'Websites' })).toHaveAttribute('aria-pressed', 'true');
   await page.getByRole('link', { name: 'See the project for Marianas Open' }).click();

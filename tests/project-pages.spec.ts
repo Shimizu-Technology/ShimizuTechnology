@@ -5,14 +5,31 @@ const projectRoutes = [
   { slug: 'cornerstone-payroll', name: 'Cornerstone Payroll', topic: 'payroll', screenCount: 3 },
   { slug: 'hafaloha-orders', name: 'Hafaloha Orders', topic: 'events', screenCount: 2 },
   { slug: 'aire-services', name: 'AIRE Services', topic: 'software', screenCount: 6 },
-] as const;
+  { slug: 'hafagolf', name: 'HafaGolf', topic: 'events', screenCount: 5, demoCount: 6, outcomeCount: 5, ownProduct: true },
+  { slug: 'giaa-golf-tournament', name: 'GIAA Golf Tournament', topic: 'events', screenCount: 3, demoCount: 4 },
+  { slug: 'hafapass', name: 'HafaPass', topic: 'events', screenCount: 4, demoCount: 5, ownProduct: true, phoneRows: 1 },
+  { slug: 'hafa-code', name: 'Hafa Code', topic: 'software', screenCount: 3, demoCount: 2, ownProduct: true },
+  { slug: 'hafagpt', name: 'HåfaGPT', topic: 'ai', screenCount: 3, demoCount: 0, ownProduct: true },
+  { slug: 'hafa-recipes', name: 'Hafa Recipes', topic: 'app', screenCount: 5, demoCount: 5, ownProduct: true, phoneRows: 2 },
+  { slug: 'tracebuddy', name: 'TraceBuddy', topic: 'app', screenCount: 4, demoCount: 4, ownProduct: true, phoneRows: 2 },
+  { slug: 'code-school-of-guam', name: 'Code School of Guam', topic: 'website', screenCount: 6, demoCount: 5, phoneRows: 1 },
+] satisfies {
+  slug: string;
+  name: string;
+  topic: string;
+  screenCount: number;
+  demoCount?: number;
+  outcomeCount?: number;
+  ownProduct?: boolean;
+  phoneRows?: number;
+}[];
 const origin = 'https://shimizu-technology.com';
 
 test.beforeEach(async ({ context }) => {
   await context.route((url) => url.hostname.endsWith('posthog.com'), (route) => route.abort());
 });
 
-for (const { slug, name, topic, screenCount } of projectRoutes) {
+for (const { slug, name, topic, screenCount, demoCount, outcomeCount = 4, ownProduct, phoneRows = 0 } of projectRoutes) {
   test(`${name} has public metadata and the shared project layout`, async ({ page, request }) => {
     const path = `/work/${slug}/`;
     const errors: string[] = [];
@@ -26,9 +43,14 @@ for (const { slug, name, topic, screenCount } of projectRoutes) {
     await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /.{40,}/);
     await expect(page.getByRole('navigation', { name: 'Main navigation' })).toBeVisible();
     await expect(page.getByRole('navigation', { name: 'Footer navigation' })).toBeVisible();
-    await expect(page.getByRole('heading', { name: 'What we built for them' })).toBeVisible();
-    await expect(page.locator('.project-outcomes li')).toHaveCount(4);
-    await expect(page.locator('.project-facts dt')).toHaveText(['Client', 'Type', 'Status', 'Link']);
+    await expect(page.getByRole('heading', { name: ownProduct ? 'What we built' : 'What we built for them', exact: true })).toBeVisible();
+    await expect(page.locator('.project-outcomes li')).toHaveCount(outcomeCount);
+    await expect(page.locator('.project-facts dt')).toHaveText([ownProduct ? 'Owner' : 'Client', 'Type', 'Status', 'Link']);
+    if (slug === 'giaa-golf-tournament') {
+      await expect(page.locator('.project-facts')).toContainText('Past event');
+      await expect(page.locator('.project-facts a')).toHaveCount(0);
+      await expect(page.locator('a[href*="giaa-tournament.com"]')).toHaveCount(0);
+    }
     await expect(page.getByRole('heading', { name: /The Challenge|The Result|Who This Is For/ })).toHaveCount(0);
     await expect(page.getByRole('heading', { name: 'More projects' })).toBeVisible();
     await expect(page.getByRole('link', { name: /^See the project for / })).toHaveCount(3);
@@ -36,6 +58,7 @@ for (const { slug, name, topic, screenCount } of projectRoutes) {
       .toHaveAttribute('href', `/contact/?topic=${topic}`);
 
     const canonical = origin + path;
+    expect(await (await request.get('/sitemap.xml')).text()).toContain(`<loc>${canonical}</loc>`);
     const imagePath = `/images/projects/og-${slug}.png`;
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', canonical);
     await expect(page.locator('meta[property="og:title"]')).toHaveAttribute('content', `${name} Project | Shimizu Technology`);
@@ -50,6 +73,11 @@ for (const { slug, name, topic, screenCount } of projectRoutes) {
 
     const figures = page.locator('.project-screen');
     await expect(figures).toHaveCount(screenCount + 1);
+    if (demoCount !== undefined) {
+      await expect(figures.locator('figcaption').getByText('Demo data · all names fictional')).toHaveCount(demoCount);
+      await expect(figures.locator('img[alt*="Demo data · all names fictional"]')).toHaveCount(demoCount);
+      await expect(figures.locator('img[alt*=".. Demo data"]')).toHaveCount(0);
+    }
     await expect(page.locator('.project-hero img')).toHaveAttribute('loading', 'eager');
     for (const figure of await figures.all()) {
       const image = figure.getByRole('img');
@@ -68,6 +96,14 @@ for (const { slug, name, topic, screenCount } of projectRoutes) {
       await page.setViewportSize({ width, height: 844 });
       await page.goto(`/work/${slug}/`);
       await page.evaluate(() => document.fonts.ready);
+      const rows = page.locator('.project-phone-row');
+      await expect(rows).toHaveCount(phoneRows);
+      for (const row of await rows.all()) {
+        const [first, second] = await row.locator('figure').all();
+        const [left, right] = await Promise.all([first.boundingBox(), second.boundingBox()]);
+        expect(left!.y).toBe(right!.y);
+        expect(left!.x + left!.width).toBeLessThan(right!.x);
+      }
       for (const section of await page.locator('main section').all()) {
         await section.scrollIntoViewIfNeeded();
         expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);

@@ -333,11 +333,9 @@ test('small links and disclosures keep 44px touch targets', async ({ page }) => 
   for (const target of targets) expect((await target.boundingBox())?.height).toBeGreaterThanOrEqual(44);
 
   await page.goto('/work/');
-  const recipes = page.locator('#hafa-recipes');
-  await expect(recipes.getByRole('heading').getByRole('link')).toHaveClass(/card-link/);
-  const appStore = page.getByRole('link', { name: /App Store for Håfa Recipes|App Store for Hafa Recipes/ });
-  await expect(appStore).toHaveAttribute('href', 'https://apps.apple.com/us/app/h%C3%A5fa-recipes/id6755892896');
-  expect((await appStore.boundingBox())?.height).toBeGreaterThanOrEqual(44);
+  const recipes = page.locator('#hafa-recipes').getByRole('link', { name: 'See the project for Hafa Recipes' });
+  await expect(recipes).toHaveAttribute('href', '/work/hafa-recipes/');
+  expect((await recipes.boundingBox())?.height).toBeGreaterThanOrEqual(44);
   // A tool's whole cell is its link target.
   const cell = page.locator('.work-tool').filter({ hasText: 'Media Tools' });
   await cell.scrollIntoViewIfNeeded();
@@ -375,25 +373,42 @@ for (const width of [390, 800, 1280]) {
 
 test('portfolio statuses, links, and counts reflect the current inventory', async ({ page }) => {
   await page.goto('/work/');
-  await expect(page.getByRole('status')).toHaveText('18 projects');
-  await expect(page.locator('.work-grid .story-card')).toHaveCount(8);
+  await expect(page.getByRole('status')).toHaveText('14 projects');
+  await expect(page.locator('.work-grid .story-card')).toHaveCount(12);
   const card = (id: string) => page.locator('#' + id);
   await expect(card('hafaloha-orders')).toContainText('Past event');
   await expect(card('hafaloha-orders').getByRole('link')).toHaveAttribute('href', '/work/hafaloha-orders/');
-  await expect(card('giaa-golf-tournament').getByRole('link')).toHaveAttribute('href', /guamairport\.com\/.*\.pdf#page=12$/);
-  await expect(card('golf-for-wishes').getByRole('link')).toHaveCount(0);
-  await expect(card('household-cfo')).toContainText('Private pilot');
-  await expect(card('jmi-dispatch')).toContainText('private production use');
-  await expect(card('jmi-dispatch').getByRole('link')).toHaveCount(0);
-  await expect(card('csg-learn').getByRole('link')).toHaveCount(0);
+  await expect(card('giaa-golf-tournament')).toContainText('Past event');
+  await expect(card('giaa-golf-tournament').getByRole('link')).toHaveAttribute('href', '/work/giaa-golf-tournament/');
+  await expect(page.getByRole('heading', { name: 'Golf for Wishes', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: /Code School of Guam/ })).toHaveCount(1);
+  await expect(page.locator('main')).not.toContainText(/Household CFO|JMI Dispatch|Three Squares/);
+  for (const [id, slug] of [
+    ['hafa-code', 'hafa-code'], ['hafagolf', 'hafagolf'], ['hafapass', 'hafapass'],
+    ['hafa-recipes', 'hafa-recipes'], ['hafagpt', 'hafagpt'], ['tracebuddy', 'tracebuddy'], ['code-school-of-guam', 'code-school-of-guam'],
+  ]) {
+    await expect(card(id).getByRole('link', { name: /^See the project for / })).toHaveAttribute('href', `/work/${slug}/`);
+    await expect(card(id).getByRole('img')).toBeAttached();
+  }
+  await expect(card('tracebuddy').getByRole('img')).toHaveAttribute('src', '/images/tracebuddy-icon.webp');
   await expect(card('hafapass')).not.toContainText('no upcoming events listed');
-  await expect(card('hafa-recipes').getByRole('link', { name: /App Store/ })).toHaveAttribute('href', 'https://apps.apple.com/us/app/h%C3%A5fa-recipes/id6755892896');
+  await expect(card('hafapass')).toContainText('Demo data · all names fictional');
   await expect(page.locator('main')).not.toContainText(/Invoice Maker|Typr|Coming Soon|45,000\+ knowledge chunks/);
   await expect(page.locator('.work-tool').filter({ hasText: 'Hafa Remote' })).toContainText('compatible smart TVs, now in private testing');
   await expect(card('aire-services')).toContainText('Staff clock in');
   await expect(card('aire-services')).not.toContainText('Fictional demo data');
   await expect(card('aire-services').getByRole('link')).toHaveAttribute('href', '/work/aire-services/');
   await expect(card('aire-aviation')).toHaveCount(0);
+});
+
+test('older Work anchors scroll to the consolidated HafaGolf and Code School cards', async ({ page }) => {
+  await page.goto('/work/?type=websites#golf-for-wishes');
+  await expect(page.getByRole('button', { name: 'All work', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#hafagolf')).toBeInViewport();
+
+  await page.goto('/work/?type=websites#csg-learn');
+  await expect(page.getByRole('button', { name: 'Websites', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#code-school-of-guam')).toBeInViewport();
 });
 
 test('the Work image card has a visible keyboard focus and a clickable image', async ({ page }) => {

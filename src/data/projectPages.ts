@@ -1,4 +1,5 @@
 import type { ContactTopicSlug } from '../lib/contactTopic';
+import { roundFourProjects } from './roundFourProjects';
 
 export const DEMO_DATA_LABEL = 'Demo data · all names fictional';
 
@@ -9,22 +10,28 @@ export interface ProjectImage {
   alt: string;
 }
 
-interface ProjectScreen extends ProjectImage {
+export interface ProjectScreen extends ProjectImage {
   title: string;
   caption: string;
   demo?: boolean;
   pairedPhone?: boolean;
+  layout?: 'wide' | 'phone';
 }
 
-interface ProjectPageData {
+export function projectScreenAlt({ alt, demo }: Pick<ProjectScreen, 'alt' | 'demo'>) {
+  return demo ? `${alt.replace(/\.$/, '')}. ${DEMO_DATA_LABEL}` : alt;
+}
+
+export interface ProjectPageData {
   name: string;
   category: string;
   description: string;
   topic: ContactTopicSlug;
-  facts: { client: string; type: string; status: string; link: { href: string; label: string } };
+  facts: { client: string; type: string; status: string; link?: { href: string; label: string } };
+  ownProduct?: boolean;
   hero: ProjectScreen;
   outcomes: string[];
-  screens: ProjectScreen[];
+  screens: (ProjectScreen | [ProjectScreen, ProjectScreen])[];
   quote?: { words: string; attribution: string };
   contactNote?: string;
 }
@@ -199,6 +206,7 @@ export const projectPages = {
       },
     ],
   },
+  ...roundFourProjects,
 } satisfies Record<string, ProjectPageData>;
 
 export type ProjectSlug = keyof typeof projectPages;

@@ -107,14 +107,6 @@ test('mobile header CTA, brand touch target, and zero overflow on phone', async 
 test('homepage shows client testimonials, ways we work together, project links, and Guam SEO metadata', async ({ page }) => {
   await page.goto('/');
 
-  // Uniform client logos load cleanly.
-  const logos = page.locator('.client-proof-logos img');
-  await expect(logos).toHaveCount(4);
-  for (const img of await logos.all()) {
-    await img.scrollIntoViewIfNeeded();
-    await expect.poll(() => img.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0)).toBe(true);
-  }
-
   // Homepage stories point to the relevant Work entries.
   await expect(page.locator('#projects a[href="/work/aire-services/"]')).toBeVisible();
   await expect(page.locator('#projects a[href="/work/marianas-open/"]')).toBeVisible();

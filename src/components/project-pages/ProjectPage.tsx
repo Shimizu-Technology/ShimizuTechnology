@@ -1,6 +1,7 @@
 import { ArrowLeft, ArrowRight, ArrowUpRight, Check, Expand } from 'lucide-react';
-import { DEMO_DATA_LABEL, getProjectPage, projectSlugs, type ProjectSlug } from '../../data/projectPages';
+import { DEMO_DATA_LABEL, getProjectPage, projectScreenAlt, projectSlugs, type ProjectSlug } from '../../data/projectPages';
 import { contactLink } from '../../lib/contactTopic';
+import ProjectCardMedia from '../ProjectCardMedia';
 import ResponsiveScreenshot from '../ResponsiveScreenshot';
 import SiteFrame from '../marketing/SiteFrame';
 
@@ -8,10 +9,10 @@ type Screen = ReturnType<typeof getProjectPage>['hero'];
 
 function ScreenFigure({ screen, eager = false }: { screen: Screen; eager?: boolean }) {
   const base = `/images/projects/${screen.id}`;
-  const alt = screen.demo ? `${screen.alt}. ${DEMO_DATA_LABEL}` : screen.alt;
-  const sizes = eager || screen.id === 'marianas-calendar'
+  const alt = projectScreenAlt(screen);
+  const sizes = eager || screen.layout === 'wide' || screen.id === 'marianas-calendar'
     ? '(min-width: 1200px) 1120px, 92vw'
-    : screen.pairedPhone ? '(min-width: 790px) 236px, 45vw' : '(min-width: 790px) 50vw, 92vw';
+    : screen.pairedPhone || screen.layout === 'phone' ? '(min-width: 540px) 236px, 45vw' : '(min-width: 790px) 50vw, 92vw';
   const isEmployerStill = screen.id === 'payroll-employer';
   const isEmployeeStill = screen.id === 'payroll-employee';
   const fullSize = isEmployerStill ? '/images/payroll/employer-review.webp'
@@ -19,7 +20,7 @@ function ScreenFigure({ screen, eager = false }: { screen: Screen; eager?: boole
     : `${base}-1120.webp`;
 
   return (
-    <figure className="project-screen" data-screen={screen.id} data-paired-phone={screen.pairedPhone || undefined}>
+    <figure className="project-screen" data-screen={screen.id} data-paired-phone={screen.pairedPhone || undefined} data-layout={screen.layout}>
       <a className="project-screen-link" href={fullSize} aria-label={`Open full image of ${screen.title}`}>
         {isEmployerStill ? (
           <picture>
@@ -44,6 +45,7 @@ function ScreenFigure({ screen, eager = false }: { screen: Screen; eager?: boole
 export default function ProjectPage({ slug, workUrl = '/work/' }: { slug: ProjectSlug; workUrl?: string }) {
   const project = getProjectPage(slug);
   const { facts } = project;
+  const relatedSlugs = recommendedProjects[slug] ?? projectSlugs.filter((other) => other !== slug).slice(0, 3);
   return (
     <SiteFrame topic={project.topic} pathname={`/work/${slug}/`}>
       <section className="project-hero" aria-labelledby="project-title">
@@ -62,17 +64,19 @@ export default function ProjectPage({ slug, workUrl = '/work/' }: { slug: Projec
 
       <section className="project-facts" aria-label="Project facts">
         <dl className="project-container">
-          <div><dt>Client</dt><dd>{facts.client}</dd></div>
+          <div><dt>{project.ownProduct ? 'Owner' : 'Client'}</dt><dd>{facts.client}</dd></div>
           <div><dt>Type</dt><dd>{facts.type}</dd></div>
           <div><dt>Status</dt><dd>{facts.status}</dd></div>
-          <div><dt>Link</dt><dd><a href={facts.link.href}>{facts.link.label} <ArrowUpRight size={15} aria-hidden="true" /></a></dd></div>
+          <div><dt>Link</dt><dd>{facts.link
+            ? <a href={facts.link.href}>{facts.link.label} <ArrowUpRight size={15} aria-hidden="true" /></a>
+            : 'Site offline'}</dd></div>
         </dl>
       </section>
 
       <section className="project-section" aria-labelledby="project-outcomes">
         <div className="project-container project-outcomes">
           <div>
-            <h2 className="marketing-heading" id="project-outcomes">What we built for them</h2>
+            <h2 className="marketing-heading" id="project-outcomes">{project.ownProduct ? 'What we built' : 'What we built for them'}</h2>
             {project.quote && (
               <figure className="project-quote">
                 <blockquote>“{project.quote.words}”</blockquote>
@@ -90,7 +94,11 @@ export default function ProjectPage({ slug, workUrl = '/work/' }: { slug: Projec
         <div className="project-container">
           <h2 className="marketing-heading" id="project-gallery">Project screens</h2>
           <div className={`project-screens project-screens-${slug}`}>
-            {project.screens.map((screen) => <ScreenFigure key={screen.id} screen={screen} />)}
+            {project.screens.map((screen) => Array.isArray(screen) ? (
+              <div className="project-phone-row" key={screen[0].id}>
+                {screen.map((phone) => <ScreenFigure key={phone.id} screen={phone} />)}
+              </div>
+            ) : <ScreenFigure key={screen.id} screen={screen} />)}
           </div>
         </div>
       </section>
@@ -102,17 +110,15 @@ export default function ProjectPage({ slug, workUrl = '/work/' }: { slug: Projec
             <a href="/work/" className="marketing-link">Browse all work <ArrowRight size={16} aria-hidden="true" /></a>
           </div>
           <div className="story-grid">
-            {projectSlugs.filter((other) => other !== slug).map((other) => {
+            {relatedSlugs.map((other) => {
               const related = getProjectPage(other);
               return (
                 <article className="story-card" key={other}>
-                  <div className="story-media">
-                    <ResponsiveScreenshot image={related.hero} base={`/images/projects/${related.hero.id}`}
-                      sizes="(min-width: 1000px) 360px, (min-width: 691px) 46vw, 92vw" />
-                  </div>
+                  <ProjectCardMedia slug={other} sizes="(min-width: 1000px) 360px, 46vw" />
                   <div className="story-copy">
                     <h3>{related.name}</h3>
                     <p className="story-outcome">{related.facts.type}</p>
+                    {related.hero.demo && <p className="story-demo">{DEMO_DATA_LABEL}</p>}
                     <a className="marketing-link story-link" href={`/work/${other}/`}>
                       See the project<span className="sr-only"> for {related.name}</span><ArrowRight size={16} aria-hidden="true" />
                     </a>
@@ -138,3 +144,14 @@ export default function ProjectPage({ slug, workUrl = '/work/' }: { slug: Projec
     </SiteFrame>
   );
 }
+
+const recommendedProjects: Partial<Record<ProjectSlug, [ProjectSlug, ProjectSlug, ProjectSlug]>> = {
+  hafagolf: ['giaa-golf-tournament', 'marianas-open', 'hafapass'],
+  'giaa-golf-tournament': ['hafagolf', 'marianas-open', 'hafapass'],
+  hafapass: ['hafagolf', 'hafaloha-orders', 'giaa-golf-tournament'],
+  'hafa-code': ['code-school-of-guam', 'hafagpt', 'tracebuddy'],
+  hafagpt: ['code-school-of-guam', 'hafa-code', 'hafa-recipes'],
+  'hafa-recipes': ['tracebuddy', 'hafagpt', 'hafa-code'],
+  tracebuddy: ['hafa-recipes', 'hafa-code', 'hafagpt'],
+  'code-school-of-guam': ['hafa-code', 'hafagpt', 'aire-services'],
+};
