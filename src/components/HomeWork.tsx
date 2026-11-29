@@ -1,6 +1,7 @@
 import { ArrowRight } from 'lucide-react';
 
 import { selectedWork } from '../data/work';
+import { hafalohaQuote } from '../data/projectPages';
 import WorkCard from './WorkCard';
 
 const clientLogos = [
@@ -25,8 +26,8 @@ export function ClientProof() {
           </ul>
         </div>
         <figure>
-          <blockquote>“The online ordering option is a valuable perk and adds to the VIP experience.”</blockquote>
-          <figcaption>Hafaloha · June 2026 concert</figcaption>
+          <blockquote>“{hafalohaQuote.words}”</blockquote>
+          <figcaption>{hafalohaQuote.attribution}</figcaption>
         </figure>
       </div>
     </section>
@@ -39,7 +40,6 @@ export default function HomeWork() {
       <div className="site-container">
         <div className="marketing-section-top">
           <h2 id="selected-work-title" className="marketing-heading">Selected work</h2>
-          <a className="marketing-link" href="/work/">Explore all work <ArrowRight size={17} aria-hidden="true" /></a>
         </div>
         <div className="story-grid">
           {selectedWork.map((project) => <WorkCard key={project.id} project={project} home />)}

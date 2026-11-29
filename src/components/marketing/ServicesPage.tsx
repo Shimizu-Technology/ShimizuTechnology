@@ -18,7 +18,7 @@ export default function ServicesPage() {
   return (
     <SiteFrame>
       <PageIntro label="Services" title="Build what makes the work easier." actions={
-        <a href={contactLink()} className="button-primary">Tell Leon about your project <ArrowRight size={17} aria-hidden="true" /></a>
+        <a href={contactLink()} className="button-primary">Tell our team about your project <ArrowRight size={17} aria-hidden="true" /></a>
       }>
         Get a website your staff can update, replace a daily workaround with a custom tool, or get steady help keeping what you built running.
       </PageIntro>
@@ -42,7 +42,7 @@ export default function ServicesPage() {
           <div>
             <Settings2 size={32} strokeWidth={1.6} aria-hidden="true" />
             <h2 id="software-title">Software for the way you work</h2>
-            <p className="service-price">Quoted after a free call</p>
+            <p className="service-price">Scoped after a free 20-minute call</p>
           </div>
           <div>
             <p>Bring orders, scheduling, time approvals, or repeated data entry into one tool your team can use on a phone or computer. We can also connect the software you already use.</p>
@@ -78,12 +78,12 @@ export default function ServicesPage() {
         <div className="site-container">
           <h2 id="services-faq" className="marketing-heading">Frequently asked questions</h2>
           <details>
-            <summary>Can I try something before I pay for a build?</summary>
-            <p>Yes. After a short intro call, if there’s a clear starting point, we build a free clickable concept of the main idea so your team can try it before deciding. Bigger or open-ended projects start with paid planning, and you keep the written scope.</p>
+            <summary>Can I try a working demo before paying for a build?</summary>
+            <p>Yes. After a free intro call, if there’s a clear starting point, we build a free working demo around the main idea. Your team can try it before deciding on the full build. Larger or unclear projects start with paid planning, and you keep the written scope.</p>
           </details>
           <details>
             <summary>How much does a custom web app cost?</summary>
-            <p>Custom web apps start at $12,000.</p>
+            <p>Custom web apps start at $12,000 for a focused first phase. That covers design, core workflows, staff training, and 30 days of bug fixes after launch. We quote the exact scope after a free 20-minute call.</p>
           </details>
         </div>
       </section>

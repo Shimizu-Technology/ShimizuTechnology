@@ -4,6 +4,7 @@ import {
   Utensils,
   ShoppingCart,
   Plane,
+
   BookOpen,
   Brain,
   GraduationCap,
@@ -43,7 +44,7 @@ export interface Project {
   imageStyle?: string;
   gradientBg?: string;
   link?: string;
-  caseStudyPath?: string;
+  projectPath?: string;
   appStoreLink?: string;
   icon: React.ReactNode;
   accentColor: string;
@@ -51,14 +52,14 @@ export interface Project {
   tags: string[];
   isFeatured?: boolean;
   selectedOrder?: number;
-  /** Product screenshots for a selected case study: a 4:3 product crop and the full 16:10 page. */
+  /** Product screenshots for a selected project: a 4:3 product crop and the full 16:10 page. */
   caseImage?: CaseImage;
   /** Extra classes for the small logo tile on /work (e.g. a dark tile for a white logo). */
   logoTileClass?: string;
   status?: ProjectStatus;
 }
 
-export type ProjectStatus = "Live" | "Live pilot" | "Live demo" | "Seasonal" | "Prototype" | "In development" | "Private deployment" | "Private pilot" | "Paused";
+export type ProjectStatus = "Live" | "Live pilot" | "Live demo" | "Seasonal" | "Prototype" | "In development" | "Private deployment" | "Private pilot" | "Paused" | "Past event";
 
 export interface CaseImage {
   alt: string;
@@ -154,7 +155,7 @@ export const projects: Project[] = [
     description: "Guam payroll software, live for Cornerstone Accounting, with a client portal for hours and approvals and an employee app for pay stubs and W-2s, both now rolling out.",
     image: "/images/cornerstone-payroll-cp.svg",
     imageStyle: "object-contain bg-slate-50 p-8",
-    caseStudyPath: "/work/cornerstone-payroll/",
+    projectPath: "/work/cornerstone-payroll/",
     icon: <BookOpen className="w-5 h-5" />,
     accentColor: "bg-amber-700",
     features: [
@@ -219,7 +220,7 @@ export const projects: Project[] = [
       wide: { small: moWide800, large: moWide1600, width: 1600, height: 1000 },
     },
     link: "https://marianasopen.com",
-    caseStudyPath: "/work/marianas-open/",
+    projectPath: "/work/marianas-open/",
     icon: <Swords className="w-5 h-5" />,
     accentColor: "bg-red-600",
     features: [
@@ -234,12 +235,12 @@ export const projects: Project[] = [
   },
   {
     id: "aire-services",
-    categories: ['business-software'],
+    categories: ['websites', 'business-software'],
     title: "AIRE Services",
-    subtitle: "Workforce Operations",
-    description: "Staff clock in on phones and kiosks, and managers review hours before payroll.",
+    subtitle: "Aviation Website & Staff Timekeeping",
+    description: "An aviation website for visitors and staff timekeeping for AIRE’s team.",
     image: "/images/aire-logo.png",
-    caseStudyPath: "/work/aire-services/",
+    projectPath: "/work/aire-services/",
     imageStyle: "object-contain bg-slate-50 p-8",
     icon: <Clock className="w-5 h-5" />,
     accentColor: "bg-cyan-700",
@@ -252,26 +253,13 @@ export const projects: Project[] = [
     status: "Private deployment"
   },
   {
-    id: "aire-aviation",
-    categories: ['websites'],
-    title: "AIRE Services aviation website",
-    subtitle: "Public Aviation Website",
-    description: "The public site helps visitors find AIRE’s pilot training, scenic tours, and aviation media services.",
-    link: "https://aire-services-guam.netlify.app/",
-    icon: <Plane className="w-5 h-5" />,
-    accentColor: "bg-sky-700",
-    features: ["Pilot training information", "Scenic tours", "Aviation media services"],
-    tags: ["Aviation", "Website"],
-    status: "Live"
-  },
-  {
     id: "hafaloha-orders",
     categories: ['events-commerce'],
     title: "Hafaloha Orders",
     subtitle: "Online Ordering & VIP",
-    description: "Ordering, retail, and VIP platform for Hafaloha, a Guam business, used seasonally for concert sales and fulfillment — including Hafaloha's June 2026 event.",
+    description: "Ordering and fulfillment software for Guam brand Hafaloha, used for VIP ordering and pickup at two 2025 concerts.",
     imageStyle: "object-cover",
-    caseStudyPath: "/work/hafaloha-orders/",
+    projectPath: "/work/hafaloha-orders/",
     icon: <ShoppingCart className="w-5 h-5" />,
     accentColor: "bg-cyan-500",
     features: [
@@ -282,7 +270,7 @@ export const projects: Project[] = [
     tags: ["E-commerce", "React", "Rails"],
     isFeatured: true,
     selectedOrder: 1,
-    status: "Seasonal"
+    status: "Past event"
   },
   {
     id: "cornerstone-accounting",
@@ -365,7 +353,7 @@ export const projects: Project[] = [
     categories: ['business-software'],
     title: "Household CFO",
     subtitle: "AI Financial Workspace",
-    description: "A financial workspace in private pilot, combining household setup, planning tools, deterministic calculations, and an AI assistant.",
+    description: "A private pilot that combines household budgeting, financial calculators, and an AI planning assistant.",
     gradientBg: "from-emerald-700 via-teal-700 to-slate-900",
     link: "https://householdcfomethod.com",
     icon: <Brain className="w-5 h-5" />,
@@ -454,7 +442,7 @@ export const projects: Project[] = [
     categories: ['events-commerce', 'our-products'],
     title: "HafaPass",
     subtitle: "Guam Hospitality Ticketing",
-    description: "Organizers can set up events, sell tickets online, and scan tickets at the door. The public marketplace is live, with no upcoming events listed.",
+    description: "Organizers can set up events, sell tickets online, and scan tickets at the door.",
     link: "https://hafapass.shimizu-technology.com/",
     gradientBg: "from-violet-800 via-purple-900 to-slate-950",
     icon: <Ticket className="w-5 h-5" />,

@@ -28,7 +28,7 @@ export default function CarePage() {
       <section className="site-section care-plans" aria-labelledby="care-plans-title">
         <div className="site-container">
           <h2 id="care-plans-title" className="marketing-heading">Compare care plans</h2>
-          <p className="marketing-lede">Every plan includes:</p>
+          <p className="marketing-lede">Every plan includes hosting and upkeep. Plans start with a 3-month term, then go month to month.</p>
           <ul className="care-essentials" role="list">
             {essentials.map(({ title, icon: Icon }) => <li key={title}><Icon size={22} strokeWidth={1.7} aria-hidden="true" />{title}</li>)}
           </ul>
@@ -46,7 +46,7 @@ export default function CarePage() {
             ))}
           </div>
           <div className="care-terms">
-            <p>Plans start with a 3-month term, then go month to month. We agree on any extra work in writing before it starts.</p>
+            <p>Reply times are for getting back to you. We agree on extra work in writing before it starts.</p>
             <p>Larger operations platforms and government systems are quoted separately.</p>
           </div>
         </div>

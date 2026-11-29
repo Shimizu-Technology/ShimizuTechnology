@@ -1,0 +1,166 @@
+.project-container {
+  width: min(calc(100% - clamp(40px, 6.4vw, 80px)), 1120px);
+  margin-inline: auto;
+}
+
+.project-hero { padding-block: clamp(.7rem, 2vw, 1.6rem) clamp(1.7rem, 4vw, 3rem); background: var(--marketing-paper); }
+.project-lead { margin-block: .8rem clamp(1.1rem, 3.4vw, 2rem); }
+.project-lead h1 {
+  margin-block: .45rem .7rem;
+  font-size: clamp(2.55rem, 6vw, 5.25rem);
+  font-weight: 800;
+  line-height: 1.03;
+  letter-spacing: -.06em;
+  text-wrap: balance;
+}
+
+.project-screen { min-width: 0; }
+.project-screen-link {
+  position: relative;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  min-height: 44px;
+  border: 1px solid var(--marketing-line);
+  border-radius: .8rem;
+  background: #e3eeed;
+}
+.project-screen-link img { display: block; width: 100%; height: auto; }
+.project-hero .project-screen-link { box-shadow: 0 16px 34px -26px #152f42; }
+.project-screen-expand {
+  position: absolute;
+  right: .55rem;
+  bottom: .55rem;
+  display: grid;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  color: var(--marketing-navy);
+  background: white;
+  border: 1px solid var(--marketing-line);
+  border-radius: .45rem;
+}
+.project-screen figcaption { margin-top: .65rem; color: var(--marketing-muted); font-size: .875rem; }
+.project-screen figcaption strong { color: var(--marketing-ink); }
+
+.project-facts { background: var(--marketing-navy); color: white; }
+.project-facts dl { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding-block: 1.5rem; }
+.project-facts dl > div { min-width: 0; padding-inline: clamp(.7rem, 2vw, 1.35rem); }
+.project-facts dl > div + div { border-left: 1px solid var(--marketing-line-on-dark); }
+.project-facts dl > div:first-child { padding-left: 0; }
+.project-facts dt {
+  margin-bottom: .25rem;
+  color: var(--marketing-mint);
+  font: 500 .75rem/1.5 'DM Mono', monospace;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+.project-facts dd { font-weight: 750; }
+.project-facts a {
+  display: inline-flex;
+  gap: .35rem;
+  align-items: center;
+  min-height: 44px;
+  color: white;
+  text-decoration: underline;
+  text-underline-offset: .22em;
+}
+.project-facts a svg { flex: none; }
+.project-facts a:focus-visible { outline-color: var(--marketing-mint); }
+
+.project-section { padding-block: clamp(2rem, 4vw, 3rem); }
+.project-outcomes { display: grid; grid-template-columns: minmax(0, .75fr) minmax(0, 1.25fr); gap: 1.5rem clamp(1.5rem, 5vw, 4.5rem); }
+.project-outcomes ul { display: grid; }
+.project-outcomes li {
+  display: flex;
+  gap: .65rem;
+  align-items: flex-start;
+  padding-block: .85rem;
+  border-top: 1px solid var(--marketing-line);
+  font-weight: 680;
+}
+.project-outcomes li:last-child { border-bottom: 1px solid var(--marketing-line); }
+.project-outcomes li svg { flex: none; margin-top: .12rem; color: var(--accent-detail); }
+
+.project-quote { margin-top: 1.3rem; padding-top: .75rem; border-top: 1px solid var(--marketing-line); }
+.project-quote blockquote { max-width: 33ch; font-weight: 750; }
+.project-quote figcaption { margin-top: .3rem; color: var(--marketing-muted); font-size: .875rem; }
+
+.project-gallery { background: var(--marketing-paper); }
+.project-screens {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 1.25rem clamp(1rem, 3vw, 1.75rem);
+  margin-top: clamp(1.2rem, 3vw, 1.8rem);
+}
+.project-screens [data-screen="marianas-calendar"],
+.project-screens [data-screen="payroll-employer"] { grid-column: 1 / -1; }
+.project-screens [data-screen="marianas-calendar"] .project-screen-link { background: #101012; }
+.project-screens [data-screen="marianas-calendar"] .project-screen-link img { max-height: 560px; object-fit: contain; }
+.project-screens-aire-services { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.project-screens-aire-services [data-screen] { grid-column: span 2; }
+.project-screens-aire-services .project-screen-link { aspect-ratio: 16 / 10; }
+.project-screens-aire-services .project-screen-link img { height: 100%; object-fit: contain; }
+.project-screens-aire-services [data-paired-phone] {
+  grid-column: span 1;
+  grid-row: span 2;
+  justify-self: center;
+  width: min(100%, 236px);
+}
+.project-screens-aire-services [data-paired-phone] .project-screen-link { aspect-ratio: 1120 / 2872; }
+.project-screen-demo { display: block; margin-top: .28rem; font-size: .8rem; }
+.project-screens-hafaloha-orders .project-screen-link,
+.project-screens-cornerstone-payroll :not([data-screen="payroll-employer"]) > .project-screen-link { height: clamp(360px, 43vw, 505px); }
+.project-screens-hafaloha-orders .project-screen-link img,
+.project-screens-cornerstone-payroll :not([data-screen="payroll-employer"]) > .project-screen-link img {
+  width: auto;
+  max-width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.project-more .story-grid { margin-top: 1rem; }
+.project-more .story-copy { padding: 1rem 1.2rem; }
+.project-more .story-copy h3 { font-size: 1.25rem; }
+
+.project-contact, .project-contact .marketing-heading { color: white; }
+.project-contact { background: var(--marketing-navy-raised); }
+.project-contact .project-container { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 2rem; }
+.project-contact p { margin-top: .65rem; color: var(--marketing-muted-on-dark); }
+.project-contact .button-primary { color: var(--marketing-navy); background: var(--marketing-mint); }
+.project-contact .button-primary:hover { background: var(--marketing-mint-hover); }
+.project-contact .button-primary:focus-visible { outline-color: var(--marketing-mint); }
+
+@media (max-width: 789px) {
+  .project-outcomes,
+  .project-screens { grid-template-columns: minmax(0, 1fr); }
+  .project-screens [data-screen] { grid-column: auto; grid-row: auto; }
+  .project-screens-aire-services { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .project-screens-aire-services [data-screen]:not([data-paired-phone]) { grid-column: 1 / -1; }
+  .project-screens-aire-services [data-paired-phone] { grid-row: auto; }
+  .project-screens-hafaloha-orders .project-screen-link,
+  .project-screens-cornerstone-payroll :not([data-screen="payroll-employer"]) > .project-screen-link { height: auto; }
+  .project-screens [data-screen="hafaloha-phone"] .project-screen-link,
+  .project-screens [data-screen="payroll-employee"] .project-screen-link,
+  .project-screens [data-screen="cornerstone-employee-sign-in"] .project-screen-link { width: min(100%, 315px); }
+  .project-screens-hafaloha-orders .project-screen-link img,
+  .project-screens-cornerstone-payroll :not([data-screen="payroll-employer"]) > .project-screen-link img {
+    width: 100%;
+    height: auto;
+  }
+}
+
+@media (max-width: 720px) {
+  .project-facts dl { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 1rem; padding-block: 1.15rem; }
+  .project-facts dl > div:nth-child(odd) { padding-left: 0; border-left: 0; }
+  .project-facts dl > div:nth-child(n+3) { padding-top: .85rem; border-top: 1px solid var(--marketing-line-on-dark); }
+}
+
+@media (max-width: 690px) {
+  .project-more .story-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
+  .project-more .story-card:last-child { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; }
+  .project-more .story-card:last-child .story-media { height: 100%; aspect-ratio: auto; }
+  .project-more .story-copy { padding: .75rem; }
+  .project-more .story-outcome { font-size: .85rem; }
+}

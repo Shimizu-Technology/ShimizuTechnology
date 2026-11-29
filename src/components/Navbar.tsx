@@ -10,16 +10,16 @@ const navItems = [
   { href: '/#about', label: 'About' },
 ];
 
-export default function Navbar({ topic = 'general' }: { topic?: ContactTopicSlug }) {
+export default function Navbar({ topic = 'general', pathname = typeof window === 'undefined' ? '/' : window.location.pathname }: { topic?: ContactTopicSlug; pathname?: string }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const menuRef = useRef<HTMLElement>(null);
   const desktopNavRef = useRef<HTMLDivElement>(null);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
-  const pathname = window.location.pathname.replace(/(?:\/index\.html)?\/?$/, '') + '/';
+  const canonicalPath = pathname.replace(/(?:\/index\.html)?\/?$/, '') + '/';
   const talkHref = contactLink(topic);
-  const currentState = (href: string) => pathname === href
+  const currentState = (href: string) => canonicalPath === href
     ? 'page' as const
-    : pathname.startsWith(href) ? 'location' as const : undefined;
+    : canonicalPath.startsWith(href) ? 'location' as const : undefined;
 
   useEffect(() => {
     if (!mobileMenuOpen) return;
@@ -70,7 +70,7 @@ export default function Navbar({ topic = 'general' }: { topic?: ContactTopicSlug
 
   const followLink = (href: string) => {
     setMobileMenuOpen(false);
-    if (href === '/#about' && pathname === '/') {
+    if (href === '/#about' && canonicalPath === '/') {
       requestAnimationFrame(() => document.getElementById('about-title')?.focus({ preventScroll: true }));
     }
   };

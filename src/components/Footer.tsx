@@ -10,7 +10,7 @@ const links = [
   ['/contact/', 'Contact'],
 ] as const;
 
-export default function Footer({ showCompanyOverview }: { showCompanyOverview?: boolean }) {
+export default function Footer() {
   return (
     <footer className="marketing-footer">
       <div className="site-container">
@@ -22,20 +22,18 @@ export default function Footer({ showCompanyOverview }: { showCompanyOverview?: 
             </a>
             <p>Built and supported in Guam.</p>
             <a className="marketing-footer-email" href="mailto:hello@shimizu-technology.com">hello@shimizu-technology.com</a>
-            {showCompanyOverview && (
-              <div>
-                <a className="marketing-footer-overview" href="/shimizu-technology-overview.pdf" download>
-                  <Download size={17} aria-hidden="true" /> Download the company overview (PDF)
-                </a>
-              </div>
-            )}
+            <div>
+              <a className="marketing-footer-overview" href="/shimizu-technology-overview.pdf" download>
+                <Download size={17} aria-hidden="true" /> Download the company overview (PDF)
+              </a>
+            </div>
           </div>
           <nav aria-label="Footer navigation">
             {links.map(([href, label]) => <a href={href} key={href}>{label}</a>)}
           </nav>
         </div>
         <div className="marketing-footer-bottom">
-          <small>© {new Date().getFullYear()} Shimizu Technology</small>
+          <small suppressHydrationWarning>© {new Date().getFullYear()} Shimizu Technology</small>
           <a href="https://codeschoolofguam.com">Code School of Guam ↗</a>
         </div>
       </div>

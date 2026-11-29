@@ -2,10 +2,11 @@ import { type FormEvent, useRef, useState } from "react";
 import { ArrowRight, CheckCircle2, Loader2 } from "lucide-react";
 import { trackInquirySent } from "../lib/analytics";
 import {
-  CONTACT_TOPICS,
   resolveContactTopic,
   type ContactTopic,
 } from "../lib/contactTopic";
+
+import ContactTopics from './ContactTopics';
 
 type SubmitState = "idle" | "submitting" | "success" | "error";
 
@@ -90,7 +91,7 @@ export default function Contact({ standalone = false }: { standalone?: boolean }
   return (
     <section id="contact" className="contact-band site-section">
       <div className="site-container">
-        <div className="grid gap-10 lg:grid-cols-[0.95fr_1.05fr] lg:items-start lg:gap-14">
+        <div className="grid gap-7 lg:grid-cols-[0.95fr_1.05fr] lg:items-start lg:gap-14">
           <div>
             <p className="font-mono-label text-xs text-[var(--accent-on-dark)]">
               Contact Shimizu Technology
@@ -99,9 +100,11 @@ export default function Contact({ standalone = false }: { standalone?: boolean }
               Tell us what you want to improve.
             </Heading>
             <p className="mt-5 max-w-md text-base leading-relaxed text-[#b8c4d4] sm:text-lg">
-              Send Leon a short note about what’s getting in the way. The first 20-minute call is free.
+              Send our team a short note about what’s getting in the way. The first 20-minute call is free.
             </p>
             <p className="mt-5 font-bold text-white">We reply within 2 Guam business days.</p>
+
+            {standalone && <a className="contact-form-jump" href="#inquiry-form">Jump to the contact form <ArrowRight size={16} aria-hidden="true" /></a>}
 
             <div className="mt-6 grid gap-3">
               <a
@@ -123,7 +126,7 @@ export default function Contact({ standalone = false }: { standalone?: boolean }
             </div>
           </div>
 
-          <div className="contact-form-card min-w-0 rounded-2xl border p-6 sm:p-8">
+          <div id="inquiry-form" tabIndex={-1} className="contact-form-card min-w-0 scroll-mt-24 rounded-2xl border p-5 sm:p-8">
             {submitState === "success" ? (
               <div
                 ref={statusRef}
@@ -170,31 +173,7 @@ export default function Contact({ standalone = false }: { standalone?: boolean }
                   </label>
                 </p>
 
-                <div>
-                  <p className="text-sm font-bold" id="contact-topic-label">
-                    Topic <span className="contact-form-muted font-normal">(optional)</span>
-                  </p>
-                  <div
-                    role="group"
-                    aria-labelledby="contact-topic-label"
-                    className="mt-2.5 flex flex-wrap gap-2"
-                  >
-                    {CONTACT_TOPICS.map((item) => {
-                      const active = topic === item;
-                      return (
-                        <button
-                          key={item}
-                          type="button"
-                          aria-pressed={active}
-                          onClick={() => setTopic(active ? "" : item)}
-                          className="topic-chip"
-                        >
-                          {item}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
+                <ContactTopics value={topic} onChange={setTopic} />
 
                 <div className="grid gap-4 sm:grid-cols-2">
                   <div>
@@ -237,7 +216,7 @@ export default function Contact({ standalone = false }: { standalone?: boolean }
                       autoComplete="email"
                       value={contactInfo}
                       onChange={(e) => setContactInfo(e.target.value)}
-                      placeholder="you@company.com or (671)..."
+                      placeholder="Email or (671) number"
                       className="mt-1.5 w-full contact-form-field rounded-lg border px-3.5 py-2.5 text-base"
                     />
                   </div>

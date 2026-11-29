@@ -4,12 +4,12 @@ import { contactLink } from '../lib/contactTopic';
 const steps = [
   {
     title: 'We talk it through',
-    description: 'On a free 20-minute call, tell Leon what’s slowing your team down and what would make the work easier.',
+    description: 'On a free 20-minute call, tell our team what’s slowing you down and what you want to improve.',
     icon: MessagesSquare,
   },
   {
-    title: 'Try a free working concept',
-    description: 'Test a small, clickable version of the main idea with your team before paying for a build.',
+    title: 'Try your working demo',
+    description: 'If there’s a clear starting point, we’ll build a free demo around the main thing you want to make. Your team can try it before deciding on the full build.',
     icon: PanelsTopLeft,
   },
   {
@@ -45,17 +45,17 @@ export default function Process() {
         <section id="free-concept" className="free-concept" aria-labelledby="free-concept-title">
           <div>
             <h3 id="free-concept-title">See it working before you commit.</h3>
-            <p>After a 20-minute call, if your project has a clear starting point, we build a small working concept at no charge. You get real screens you can click through on your phone or laptop.</p>
-            <a href={contactLink()} className="button-primary">Ask about a free concept <ArrowRight size={17} aria-hidden="true" /></a>
+            <p>After a free 20-minute call, we can build a working demo around the main part of your project. For projects with a clear starting point, we build the demo at no charge so your team can try it on a phone or laptop.</p>
+            <a href={contactLink()} className="button-primary">Ask our team about a free demo <ArrowRight size={17} aria-hidden="true" /></a>
           </div>
           <dl>
             <div>
-              <dt>Free working concept</dt>
-              <dd>Best for a website with a clear first step, like a public site and intake form, or a tool that handles one staff workflow.</dd>
+              <dt>Free working demo</dt>
+              <dd>A good fit for a focused idea, like a website with a working intake form or a tool for one staff workflow.</dd>
             </div>
             <div>
-              <dt>When we start with paid planning</dt>
-              <dd>Larger platforms, multiple user roles, or ideas that still need definition start with paid planning. You keep the written scope.</dd>
+              <dt>Paid planning</dt>
+              <dd>Larger platforms, projects with several user roles, and ideas that still need definition start with paid planning. You keep the written scope.</dd>
             </div>
           </dl>
         </section>
