@@ -1,44 +1,15 @@
-import SectionMark from "./SectionMark";
+import { ArrowUpRight } from 'lucide-react';
 
 export default function About() {
   return (
-    <section id="about" className="site-section">
-      <div className="site-container motion-about">
-        <div className="motion-portrait">
-          <img
-            src="/images/leon-shimizu.webp"
-            alt="Leon Shimizu"
-            width="640"
-            height="800"
-            loading="lazy"
-          />
-        </div>
+    <section id="about" className="site-section marketing-about" aria-labelledby="about-title">
+      <div className="site-container marketing-about-grid">
+        <img src="/images/leon-shimizu.webp" alt="Leon Shimizu with a basketball and medals" width="640" height="640" loading="lazy" />
         <div>
-          <h2 className="font-mono-label section-label marked-label">
-            <SectionMark />Built in Guam
-          </h2>
-          <blockquote>
-            “Local teams deserve software shaped around their real work.”
-          </blockquote>
-          <p className="mt-6 text-slate-600">
-            <strong className="text-slate-950">Leon Shimizu</strong>
-            <br />
-            Founder, Shimizu Technology &amp;{" "}
-            <a
-              href="https://codeschoolofguam.com"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-link inline-flex min-h-11 items-center font-semibold text-[var(--accent-detail)] underline underline-offset-4"
-            >
-              Code School of Guam ↗
-            </a>
-          </p>
-          <p className="mt-4 text-slate-600">
-            We help local teams with websites, business software, and the tools
-            behind their daily work. We start by understanding what needs to
-            improve, then configure, connect, or build a solution with the
-            people who will use it.
-          </p>
+          <p className="marketing-label">Meet the founder</p>
+          <h2 id="about-title" className="marketing-heading" tabIndex={-1}>You work directly with Leon.</h2>
+          <p className="marketing-lede">Leon Shimizu is based in Guam and works with you from the first call through launch. He also founded Code School of Guam, where he teaches people to build and use software.</p>
+          <a href="https://codeschoolofguam.com" className="marketing-link">Visit Code School of Guam <ArrowUpRight size={17} aria-hidden="true" /></a>
         </div>
       </div>
     </section>

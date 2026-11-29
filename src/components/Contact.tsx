@@ -1,9 +1,8 @@
-import { type FormEvent, useEffect, useRef, useState } from "react";
+import { type FormEvent, useRef, useState } from "react";
 import { ArrowRight, CheckCircle2, Loader2 } from "lucide-react";
 import { trackInquirySent } from "../lib/analytics";
 import {
   CONTACT_TOPICS,
-  onContactTopicSelected,
   resolveContactTopic,
   type ContactTopic,
 } from "../lib/contactTopic";
@@ -12,7 +11,9 @@ type SubmitState = "idle" | "submitting" | "success" | "error";
 
 type Field = "name" | "contact" | "message";
 
-export default function Contact() {
+export default function Contact({ standalone = false }: { standalone?: boolean }) {
+  const Heading = standalone ? 'h1' : 'h2';
+  const ConfirmationHeading = standalone ? 'h2' : 'h3';
   const [topic, setTopic] = useState<ContactTopic | "">(() => {
     if (typeof window === "undefined") return "";
     const params = new URLSearchParams(window.location.search);
@@ -30,15 +31,6 @@ export default function Contact() {
   };
   const [submitState, setSubmitState] = useState<SubmitState>("idle");
   const statusRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    return onContactTopicSelected((selected) => {
-      setTopic(selected);
-      if (submitState === "success") {
-        setSubmitState("idle");
-      }
-    });
-  }, [submitState]);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -101,25 +93,15 @@ export default function Contact() {
         <div className="grid gap-10 lg:grid-cols-[0.95fr_1.05fr] lg:items-start lg:gap-14">
           <div>
             <p className="font-mono-label text-xs text-[var(--accent-on-dark)]">
-              Next step
+              Contact Shimizu Technology
             </p>
-            <h2 className="mt-3 text-4xl font-extrabold leading-[1.03] tracking-[-0.045em] text-white sm:text-5xl lg:text-6xl">
+            <Heading className="mt-3 text-4xl font-extrabold leading-[1.03] tracking-[-0.045em] text-white sm:text-5xl lg:text-6xl">
               Tell us what you want to improve.
-            </h2>
+            </Heading>
             <p className="mt-5 max-w-md text-base leading-relaxed text-[#b8c4d4] sm:text-lg">
-              Start with a short note or a 20–30-minute call. Whether you need a
-              clearer website, a custom tool, or steady ongoing support, we will
-              talk through your current setup first.
+              Send Leon a short note about what’s getting in the way. The first 20-minute call is free.
             </p>
-
-            <div className="mt-6 rounded-xl border border-[#263244] bg-[#131a27] p-4 text-sm leading-relaxed text-[#b8c4d4]">
-              <p className="font-bold text-white">What happens next</p>
-              <p className="mt-1">
-                Leon replies within 1 business day (Guam time) to suggest a
-                quick call or meeting. There is no charge for the first
-                conversation or a concise proposal.
-              </p>
-            </div>
+            <p className="mt-5 font-bold text-white">We reply within 2 Guam business days.</p>
 
             <div className="mt-6 grid gap-3">
               <a
@@ -141,7 +123,7 @@ export default function Contact() {
             </div>
           </div>
 
-          <div className="contact-form-card rounded-2xl border border-[#dce1e8] bg-white p-6 text-[#171d27] shadow-xl sm:p-8">
+          <div className="contact-form-card min-w-0 rounded-2xl border border-[#dce1e8] bg-white p-6 text-[#171d27] shadow-xl sm:p-8">
             {submitState === "success" ? (
               <div
                 ref={statusRef}
@@ -154,12 +136,11 @@ export default function Contact() {
                   className="mx-auto h-11 w-11 text-[var(--action-primary)]"
                   aria-hidden="true"
                 />
-                <h3 className="mt-4 text-2xl font-bold text-slate-950">
+                <ConfirmationHeading className="mt-4 text-2xl font-bold text-slate-950">
                   Note received.
-                </h3>
+                </ConfirmationHeading>
                 <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-slate-600">
-                  Thanks for reaching out. Leon will reply within 1 business day
-                  (Guam time) to suggest a time to talk.
+                  Thanks for reaching out. We reply within 2 Guam business days.
                 </p>
                 <button
                   type="button"

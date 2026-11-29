@@ -1,68 +1,58 @@
-import { useState, useEffect } from 'react';
-import { ArrowRight } from 'lucide-react';
-import Navbar from './components/Navbar';
-import Hero from './components/Hero';
-import Services from './components/Services';
-import HomeWork, { ClientLogos, Statement } from './components/HomeWork';
-import Testimonials from './components/Testimonials';
-import useHomeMotion from './hooks/useHomeMotion';
-import './home-motion.css';
-import Process from './components/Process';
+import { ArrowRight, CalendarDays, Download, ReceiptText, ShieldCheck } from 'lucide-react';
 import About from './components/About';
 import Contact from './components/Contact';
-import Footer from './components/Footer';
+import Hero from './components/Hero';
+import HomeWork, { ClientProof } from './components/HomeWork';
+import Process from './components/Process';
+import Services from './components/Services';
+import SiteFrame from './components/marketing/SiteFrame';
 import useInitialHashScroll from './hooks/useInitialHashScroll';
 
-function App() {
-  const [showBackToTop, setShowBackToTop] = useState(false);
-
+export default function App() {
   useInitialHashScroll();
-  useHomeMotion();
-
-  // Detect scroll position for back-to-top button
-  useEffect(() => {
-    const handleScroll = () => {
-      setShowBackToTop(window.scrollY > 300);
-    };
-    handleScroll();
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
-
-  const scrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
-  };
 
   return (
-    <div className="motion-home min-h-screen">
-      <a href="#main-content" className="skip-link">Skip to content</a>
-      <Navbar />
-      <main id="main-content" tabIndex={-1}>
-        <Hero />
-        <ClientLogos />
-        <HomeWork />
-        <Testimonials />
-        <Statement />
-        <Services />
-        <Process />
-        <About />
-        <Contact />
-      </main>
-      <Footer />
-
-      {/* Back to Top Button (desktop/tablet only so it never covers content on phones) */}
-      {showBackToTop && (
-        <button
-          type="button"
-          onClick={scrollToTop}
-          className="button-primary fixed bottom-6 right-6 z-40 hidden !min-h-11 !min-w-11 !rounded-full !p-3 shadow-lg md:inline-flex"
-          aria-label="Back to top"
-        >
-          <ArrowRight className="w-5 h-5 -rotate-90" aria-hidden="true" />
-        </button>
-      )}
-    </div>
+    <SiteFrame>
+      <Hero />
+      <ClientProof />
+      <Process />
+      <Services />
+      <HomeWork />
+      <section className="site-section marketing-products" aria-label="Payroll and event tools">
+        <div className="site-container marketing-products-grid">
+          <article>
+            <ReceiptText size={26} strokeWidth={1.7} aria-hidden="true" />
+            <h2>Guam payroll with Cornerstone Accounting</h2>
+            <p>Cornerstone runs Guam payroll using software built by Shimizu Technology.</p>
+            <a className="marketing-link" href="/payroll/">Explore Guam payroll <ArrowRight size={17} aria-hidden="true" /></a>
+          </article>
+          <article>
+            <CalendarDays size={26} strokeWidth={1.7} aria-hidden="true" />
+            <h2>Tickets, check-in, and golf registration</h2>
+            <p>Ask about HafaPass for ticketed events or HafaGolf for your next golf tournament.</p>
+            <a className="marketing-link" href="/events/">Explore event tools <ArrowRight size={17} aria-hidden="true" /></a>
+          </article>
+        </div>
+      </section>
+      <section className="site-section home-care" aria-labelledby="home-care-title">
+        <div className="site-container home-care-grid">
+          <ShieldCheck size={42} strokeWidth={1.5} aria-hidden="true" />
+          <div>
+            <h2 id="home-care-title" className="marketing-heading">Someone to call after launch.</h2>
+            <p>Every care plan covers hosting, backups, security updates, and monitoring. Choose the change time and reply window you need, whether that means updating holiday hours or posting a new event.</p>
+          </div>
+          <a className="button-secondary" href="/services/care/">See what’s included <ArrowRight size={17} aria-hidden="true" /></a>
+        </div>
+      </section>
+      <About />
+      <Contact />
+      <div className="overview-link">
+        <div className="site-container">
+          <a className="marketing-link" href="/shimizu-technology-overview.pdf" download>
+            <Download size={17} aria-hidden="true" /> Download the company overview (PDF)
+          </a>
+        </div>
+      </div>
+    </SiteFrame>
   );
 }
-
-export default App;

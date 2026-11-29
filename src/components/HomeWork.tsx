@@ -1,94 +1,68 @@
-import SectionMark from "./SectionMark";
-import type { CSSProperties } from "react";
-import { ArrowRight, ArrowUpRight } from "lucide-react";
-import { portfolioCounts, projects } from "../data";
-import { selectContactTopic } from "../lib/contactTopic";
+import { ArrowRight } from 'lucide-react';
 
-interface SelectedCard {
-  title: string;
-  media?: {
-    image: string;
-    image800: string;
-    alt: string;
-    width: number;
-    height: number;
-  };
-  caseStudyPath: string;
-  problem: string;
-  outcome: string;
-  dark?: boolean;
-}
-
-const selection: SelectedCard[] = [
+const stories = [
   {
-    title: "Cornerstone Payroll",
-    caseStudyPath: "/work/cornerstone-payroll/",
-    problem: "Cornerstone needed one place to review hours from POS reports, time clocks, and spreadsheets.",
-    outcome: "Cornerstone Accounting runs payroll in production, from tax calculations to check printing and filing preparation.",
+    title: 'Marianas Open',
+    category: 'Sports & events',
+    image: '/images/case-studies/marianas-open-calendar-900.webp',
+    width: 900,
+    height: 563,
+    alt: 'Public Marianas Open website showing the event calendar',
+    problem: 'Competitors and fans needed one place to find tournaments, registration, and results.',
+    built: 'A multilingual website with an event calendar, athlete rankings, and a staff publishing dashboard.',
+    result: 'The team can post updates in one place for audiences across Guam, Korea, and Japan.',
+    href: '/work/marianas-open/',
+    link: 'Read the Marianas Open case study',
   },
   {
-    title: "Marianas Open",
-    media: {
-      image: "marianasopen-rankings-1600.webp",
-      image800: "marianasopen-rankings-800.webp",
-      alt: "Marianas Open rankings interface showing division filters, Gi and No-Gi toggles, and live ASJJF standings",
-      width: 1600,
-      height: 1000,
-    },
-    caseStudyPath: "/work/marianas-open/",
-    problem: "Competitors and fans across Guam, Korea, and Japan needed one place for live tournament data.",
-    outcome: "Live multilingual platform for event schedules, competitor profiles, rankings, and results.",
-    dark: true,
+    title: 'AIRE Services',
+    category: 'Workforce operations',
+    image: '/images/aire-logo.png',
+    width: 312,
+    height: 156,
+    alt: 'AIRE Services Guam logo',
+    problem: 'Staff needed an easy way to record their time, and managers needed to review it before payroll.',
+    built: 'Phone and kiosk clock-ins, manager approvals, and a connection to payroll.',
+    result: 'Staff clock in daily, and managers approve hours that are sent to payroll.',
+    href: '/work/#aire-services',
+    link: 'Find AIRE Services in our work',
   },
   {
-    title: "Hafaloha Orders",
-    media: {
-      image: "hafaloha-orders-hero.webp",
-      image800: "hafaloha-orders-hero-800.webp",
-      alt: "Hafaloha Orders desktop interface for online ordering and VIP event fulfillment",
-      width: 1600,
-      height: 903,
-    },
-    caseStudyPath: "/work/hafaloha-orders/",
-    problem: "High-volume concert VIP ordering and shipping had to run without bottlenecks or missed orders.",
-    outcome: "850+ VIP orders processed, 100% fulfilled, and zero event-day downtime.",
+    title: 'Hafaloha Orders',
+    category: 'Event ordering',
+    image: '/images/motion/hafaloha-orders-hero-800.webp',
+    width: 800,
+    height: 452,
+    alt: 'Hafaloha’s public storefront with food and menu links',
+    problem: 'VIP guests needed a way to order during the concert and staff needed to keep those orders straight.',
+    built: 'An online ordering site for VIP guests and a fulfillment dashboard for the crew.',
+    result: '850+ VIP orders and 100% fulfillment at the June 2026 event.',
+    href: '/work/hafaloha-orders/',
+    link: 'Read the Hafaloha case study',
   },
-];
+] as const;
 
-const logos = [
-  { src: "clients/cornerstone-white.webp", alt: "Cornerstone Accounting", role: "Payroll & tax" },
-  { src: "clients/aire-white.webp", alt: "AIRE Services", role: "Time & ops" },
-  { src: "clients/marianas-open-white.webp", alt: "Marianas Open", role: "Tournaments" },
-  { src: "clients/make-a-wish-white.webp", alt: "Make-A-Wish Guam and CNMI", role: "Charity events" },
-  { src: "clients/giaa-white.webp", alt: "A.B. Won Pat International Airport Guam", role: "Airport events" },
-  { src: "clients/csg-white.webp", alt: "Code School of Guam", role: "Coding school" },
-];
+const clientLogos = [
+  ['Marianas Open', '/images/clients/marianas-open-white.webp'],
+  ['AIRE Services', '/images/clients/aire-white.webp'],
+  ['Cornerstone Accounting', '/images/clients/cornerstone-white.webp'],
+  ['Make-A-Wish Guam and CNMI', '/images/clients/make-a-wish-white.webp'],
+] as const;
 
-export function ClientLogos() {
+export function ClientProof() {
   return (
-    <section
-      className="motion-logos"
-      aria-label="Organizations we have built for"
-    >
+    <section className="client-proof" aria-label="Guam client proof">
       <div className="site-container">
-        <p className="font-mono-label logo-band-label">
-          <SectionMark />Built with teams across Guam
-        </p>
-        <ul>
-          {logos.map(({ src, alt, role }) => (
-            <li key={src}>
-              <img
-                src={`/images/${src}`}
-                alt={alt}
-                width="160"
-                height="46"
-                loading="lazy"
-                decoding="async"
-              />
-              <span className="logo-role">{role}</span>
-            </li>
-          ))}
-        </ul>
+        <div>
+          <p className="marketing-label">Built with Guam teams</p>
+          <ul className="client-proof-logos" role="list">
+            {clientLogos.map(([name, src]) => <li key={name}><img src={src} alt={name} width="120" height="44" loading="lazy" /></li>)}
+          </ul>
+        </div>
+        <figure>
+          <blockquote>“The online ordering option is a valuable perk and adds to the VIP experience.”</blockquote>
+          <figcaption>Hafaloha · June 2026 concert</figcaption>
+        </figure>
       </div>
     </section>
   );
@@ -96,155 +70,31 @@ export function ClientLogos() {
 
 export default function HomeWork() {
   return (
-    <section id="projects" className="site-section">
-      <span id="work" className="motion-anchor" />
+    <section id="projects" className="site-section marketing-work" aria-labelledby="selected-work-title">
       <div className="site-container">
-        <div className="motion-head">
-          <div>
-            <p className="font-mono-label section-label marked-label">
-              <SectionMark />Selected work
-            </p>
-            <h2 className="section-title mt-4">
-              Products with real users and real stakes.
-            </h2>
-          </div>
-          <p>
-            From Guam payroll to international events and live commerce, our
-            work turns complicated rules and workflows into software people can
-            use.
-          </p>
+        <div className="marketing-section-top">
+          <h2 id="selected-work-title" className="marketing-heading">Selected work</h2>
+          <a className="marketing-link" href="/work/">Explore all work <ArrowRight size={17} aria-hidden="true" /></a>
         </div>
-        <div className="motion-stack">
-          {selection.map((item, index) => {
-            const project = projects.find((p) => p.title === item.title)!;
-            const media = item.media;
-            const linkColor = item.dark
-              ? "text-[var(--accent-on-dark)] hover:text-white"
-              : "text-[var(--accent-detail)] hover:text-[var(--action-hover)]";
-            const secondaryLinkColor = item.dark
-              ? "text-slate-300 hover:text-white"
-              : "text-slate-600 hover:text-slate-950";
-
-            return (
-              <article
-                key={item.title}
-                className={`motion-card ${item.dark ? "dark" : ""}`}
-                style={{ "--card-index": index } as CSSProperties}
-              >
-                <div className="motion-card-copy">
-                  <div>
-                    <span className="motion-status">{project.status}</span>
-                    <h3>{item.title}</h3>
-                    <p>{project.description}</p>
-                    <dl className="motion-outcome-list">
-                      <div>
-                        <dt className="inline font-bold">Problem: </dt>
-                        <dd className="inline">{item.problem}</dd>
-                      </div>
-                      <div>
-                        <dt className="inline font-bold">Outcome: </dt>
-                        <dd className="inline">{item.outcome}</dd>
-                      </div>
-                    </dl>
-                  </div>
-
-                  <div className="space-y-4">
-                    {index === 1 && (
-                      <div className="motion-metrics">
-                        <p>
-                          <strong>Multilingual</strong>Event pages
-                        </p>
-                        <p>
-                          <strong>Results</strong>&amp; rankings
-                        </p>
-                      </div>
-                    )}
-                    {index === 2 && (
-                      <div className="motion-metrics">
-                        <p>
-                          <strong>850+</strong>orders at a live event
-                        </p>
-                        <p>
-                          <strong>Zero</strong>downtime
-                        </p>
-                      </div>
-                    )}
-                    <div className="motion-card-actions">
-                      <a href={item.caseStudyPath} className={linkColor}>
-                        {item.title === "Hafaloha Orders" ? "Read the case study" : "Read case study"} <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                      </a>
-                      {index === 0 ? (
-                        <a
-                          href="#contact"
-                          onClick={() => selectContactTopic("Business Software")}
-                          className={secondaryLinkColor}
-                        >
-                          Talk about payroll →
-                        </a>
-                      ) : project.link ? (
-                        <a
-                          href={project.link}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className={secondaryLinkColor}
-                        >
-                          Visit product <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-                        </a>
-                      ) : null}
-                    </div>
-                  </div>
-                </div>
-                <div className="motion-card-media">
-                  {media ? (
-                    <img
-                      src={`/images/motion/${media.image}`}
-                      srcSet={`/images/motion/${media.image800} 800w, /images/motion/${media.image} ${media.width}w`}
-                      sizes="(min-width: 821px) 52vw, 92vw"
-                      alt={media.alt}
-                      width={media.width}
-                      height={media.height}
-                      loading="lazy"
-                      decoding="async"
-                    />
-                  ) : project.image && (
-                    <img
-                      src={project.image}
-                      alt={`${project.title} logo`}
-                      width={512}
-                      height={512}
-                      loading="lazy"
-                      decoding="async"
-                      className="motion-card-logo"
-                    />
-                  )}
-                </div>
-              </article>
-            );
-          })}
-        </div>
-        <a href="/work/" className="button-secondary mt-8">
-          Explore all {portfolioCounts.total} projects →
-        </a>
-      </div>
-    </section>
-  );
-}
-
-export function Statement() {
-  const words =
-    "Most businesses don't need more software. They need the tools they already have to work together, and a local team that understands how the work actually gets done.".split(
-      " ",
-    );
-  return (
-    <section className="motion-statement">
-      <div className="site-container">
-        <p>
-          {words.map((word, i) => (
-            <span data-fill-word key={i}>
-              {word}{" "}
-            </span>
+        <div className="story-grid">
+          {stories.map((story) => (
+            <article key={story.title} className="story-card">
+              <div className={story.title === 'AIRE Services' ? 'story-media story-media-logo' : 'story-media'}>
+                <img src={story.image} alt={story.alt} loading="lazy" decoding="async" width={story.width} height={story.height} />
+              </div>
+              <div className="story-copy">
+                <p className="marketing-label">{story.category}</p>
+                <h3>{story.title}</h3>
+                <dl>
+                  <div><dt>Problem</dt><dd>{story.problem}</dd></div>
+                  <div><dt>What we built</dt><dd>{story.built}</dd></div>
+                  <div><dt>Result</dt><dd>{story.result}</dd></div>
+                </dl>
+                <a className="marketing-link" href={story.href}>{story.link} <ArrowRight size={16} aria-hidden="true" /></a>
+              </div>
+            </article>
           ))}
-        </p>
+        </div>
       </div>
     </section>
   );

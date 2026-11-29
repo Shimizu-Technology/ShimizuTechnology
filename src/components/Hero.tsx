@@ -1,52 +1,32 @@
-import { ArrowRight } from "lucide-react";
-import { Fragment } from "react";
+import { ArrowDown, ArrowRight, MapPin } from 'lucide-react';
+import { contactLink } from '../lib/contactTopic';
 
 export default function Hero() {
   return (
-    <section className="motion-hero" id="top">
-      <div className="motion-grid" aria-hidden="true" />
-      <div className="motion-grid-spot" aria-hidden="true" />
-      <div className="site-container">
-        <p className="font-mono-label section-label">
-          Guam-built software studio
-        </p>
-        <h1>
-          {"Technology built for how your business"
-            .split(" ")
-            .map((word, i) => (
-              <Fragment key={i}>
-                <span className="motion-word">
-                  <span style={{ animationDelay: `${i * 30}ms` }}>
-                    {word}
-                  </span>
-                </span>{" "}
-              </Fragment>
-            ))}
-          <span className="motion-accent motion-word">
-            <span style={{ animationDelay: "210ms" }}>actually works.</span>
-          </span>
-        </h1>
-        <div className="motion-hero-row">
-          <p>
-            Improve your online presence and make everyday work easier through
-            websites, software, and automation. We start with your needs, then
-            improve the tools you have or build something new.
-          </p>
-          <div>
-            <div className="flex flex-wrap gap-3">
-              <a href="#contact" className="button-primary">
-                Start a conversation{" "}
-                <ArrowRight size={16} aria-hidden="true" />
-              </a>
-              <a href="#projects" className="button-secondary">
-                See the work
-              </a>
-            </div>
-            <p className="mt-4 text-sm text-slate-600">
-              A 20–30-minute call or meeting to explore where we can help.
-            </p>
+    <section className="marketing-hero" aria-labelledby="home-title">
+      <div className="site-container marketing-hero-grid">
+        <div>
+          <p className="marketing-label hero-location"><MapPin size={16} aria-hidden="true" /> Guam</p>
+          <h1 id="home-title">Tell us what’s slowing your business down. <em>We’ll build what fixes it.</em></h1>
+          <p className="marketing-lede">Websites, apps, automation, payroll, and event tools, built and supported in Guam.</p>
+          <div className="marketing-actions">
+            <a href={contactLink()} className="button-primary hero-primary">Tell Leon about your project <ArrowRight size={18} aria-hidden="true" /></a>
+            <a href="#projects" className="hero-text-link">See our work <ArrowDown size={16} aria-hidden="true" /></a>
           </div>
         </div>
+        <figure className="hero-project">
+          <div className="hero-project-frame">
+            <div className="hero-project-bar" aria-hidden="true"><i /><i /><i /></div>
+            <img
+              src="/images/motion/marianasopen-rankings-800.webp"
+              srcSet="/images/motion/marianasopen-rankings-800.webp 800w, /images/motion/marianasopen-rankings-1600.webp 1600w"
+              sizes="(min-width: 1024px) 540px, (min-width: 650px) 620px, 90vw"
+              width="800" height="500" alt="The Marianas Open website showing athlete rankings"
+              fetchPriority="high"
+            />
+          </div>
+          <figcaption><a href="/work/marianas-open/">Marianas Open <ArrowRight size={15} aria-hidden="true" /></a><span>Event website &amp; rankings</span></figcaption>
+        </figure>
       </div>
     </section>
   );

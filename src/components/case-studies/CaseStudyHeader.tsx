@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowRight, Menu as MenuIcon, X as CloseIcon } from 'lucide-react';
-import shimizuLogo from '../../assets/ShimizuTechnologyLogo.jpg';
 
 const navItems = [
+  { href: '/services/', label: 'Services', isCurrent: false },
   { href: '/work/', label: 'Work', isCurrent: true },
-  { href: '/#services', label: 'Services', isCurrent: false },
-  { href: '/#process', label: 'Process', isCurrent: false },
+  { href: '/payroll/', label: 'Payroll', isCurrent: false },
+  { href: '/events/', label: 'Events', isCurrent: false },
   { href: '/#about', label: 'About', isCurrent: false },
 ] as const;
 
@@ -74,11 +74,11 @@ export default function CaseStudyHeader({ contactHref }: { contactHref: string }
           <div className="cs-header-inner">
             <a href="/" aria-label="Shimizu Technology home" className="cs-brand">
               <img
-                src={shimizuLogo}
+                src="/images/shimizu-mark.svg"
                 alt=""
                 width="36"
                 height="36"
-                className="h-9 w-9 rounded-full object-contain"
+                className="h-9 w-9 rounded-lg object-contain"
               />
               <span className="truncate text-sm font-bold tracking-tight sm:text-lg">
                 Shimizu Technology
