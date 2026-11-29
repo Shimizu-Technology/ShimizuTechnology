@@ -1,56 +1,42 @@
 import { projects, type Project } from '.';
+import { projectPages, type ProjectImage } from './projectPages';
 
 interface WorkCardDetails {
   category: string;
   outcome: string;
-  cardImage: string | { src: string; width: number; height: number };
-  alt: string;
+  cardImage: string | ProjectImage | { src: string; width: number; height: number };
+  alt?: string;
   linkLabel: string;
   statusLabel?: string;
-  imageLabel?: string;
 }
 
 export type WorkCardData = Project & WorkCardDetails;
 
 const cardDetails = {
   'marianas-open': {
-    category: 'Sports & events',
+    category: projectPages['marianas-open'].category,
     outcome: 'Competitors find events, registration, and rankings in seven languages.',
-    cardImage: 'marianas-calendar',
-    alt: 'Marianas Open event calendar with its seven-language menu open',
-    linkLabel: 'Read the Marianas Open case study',
+    cardImage: projectPages['marianas-open'].hero,
+    linkLabel: 'See the project',
   },
   'cornerstone-payroll': {
-    category: 'Business software',
+    category: projectPages['cornerstone-payroll'].category,
     outcome: 'Cornerstone Accounting runs Guam payroll, with a client portal and employee app rolling out.',
-    cardImage: { src: '/images/cornerstone-payroll-cp.svg', width: 160, height: 160 },
-    alt: 'Cornerstone Payroll CP logo',
-    linkLabel: 'Read the Cornerstone Payroll case study',
+    cardImage: projectPages['cornerstone-payroll'].hero,
+    linkLabel: 'See the project',
   },
   'hafaloha-orders': {
-    category: 'Event ordering',
-    outcome: '850+ VIP orders, 100% fulfillment, and zero event-day downtime at Hafaloha’s June 2026 concert.',
-    cardImage: 'hafaloha-orders',
-    alt: 'Fictional Hafaloha concert demo showing a VIP menu with items in an order bag',
-    linkLabel: 'Read the Hafaloha case study',
-    statusLabel: 'Seasonal',
-    imageLabel: 'Fictional demo data',
+    category: projectPages['hafaloha-orders'].category,
+    outcome: 'Hafaloha handled 850+ VIP orders with 100% fulfillment and zero downtime at its March 29, 2025 concert.',
+    cardImage: projectPages['hafaloha-orders'].hero,
+    linkLabel: 'See the project',
+    statusLabel: 'Past event',
   },
   'aire-services': {
-    category: 'Workforce operations',
-    outcome: 'Staff clock in on phones and kiosks, and managers review hours before payroll.',
-    cardImage: 'aire-workforce',
-    alt: 'Fictional AIRE workforce demo with a manager’s time review and the kiosk clock-in screen',
-    linkLabel: 'Read the AIRE Services case study',
-    imageLabel: 'Fictional demo data',
-    statusLabel: 'Private production',
-  },
-  'aire-aviation': {
-    category: 'Aviation website',
-    outcome: 'Visitors can explore flight training, scenic tours, and aviation media services in one place.',
-    cardImage: 'aire-aviation',
-    alt: 'AIRE Services’ live aviation website showing options for pilot training, scenic tours, and media services',
-    linkLabel: 'Visit the AIRE aviation website',
+    category: projectPages['aire-services'].category,
+    outcome: 'Visitors can find flight training and tours. Staff clock in and managers review hours before payroll.',
+    cardImage: projectPages['aire-services'].hero,
+    linkLabel: 'See the project',
   },
   hafagolf: {
     category: 'Our product · Golf tournaments',
@@ -68,7 +54,7 @@ const cardDetails = {
   },
   hafapass: {
     category: 'Our product · Ticketing',
-    outcome: 'Organizers can sell tickets online and check guests in at the door. The public marketplace has no upcoming events listed.',
+    outcome: 'Organizers can sell tickets online and check guests in at the door.',
     cardImage: 'hafapass',
     alt: 'HafaPass marketplace showing its ticket and event discovery interface',
     linkLabel: 'Visit HafaPass',
@@ -91,13 +77,4 @@ function workCard(id: keyof typeof cardDetails): WorkCardData {
 }
 
 export const selectedWork = selectedIds.map(workCard);
-// Put AIRE’s two projects side by side on the desktop gallery.
-export const galleryWork = [
-  ...selectedWork.slice(0, 3),
-  workCard('hafagolf'),
-  workCard('aire-services'),
-  workCard('aire-aviation'),
-  workCard('hafa-code'),
-  workCard('hafapass'),
-  workCard('tracebuddy'),
-];
+export const galleryWork = [...selectedWork, workCard('hafapass'), workCard('tracebuddy')];

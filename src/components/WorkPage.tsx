@@ -49,9 +49,6 @@ export default function WorkPage() {
   const more = projects.filter((project) =>
     !galleryIds.has(project.id) && project.status && IN_USE_STATUSES.includes(project.status) && matches(project, filter),
   );
-  const archive = projects.filter((project) =>
-    project.status && !IN_USE_STATUSES.includes(project.status) && matches(project, filter),
-  );
   const count = gallery.length + more.length;
 
   return (
@@ -78,11 +75,11 @@ export default function WorkPage() {
           <div className="story-grid work-grid">
             {gallery.map((project) => <WorkCard key={project.id} project={project} />)}
           </div>
-          <Projects more={more} archive={archive} showTools={filter === 'all' || filter === 'our-products'} />
+          <Projects more={more} showTools={filter === 'all' || filter === 'our-products'} />
         </div>
       </section>
 
-      <div id="contact" className="scroll-mt-20"><InquiryBand title="What are you working on?" topic="general" label="Tell Leon about your project" /></div>
+      <div id="contact" className="scroll-mt-20"><InquiryBand title="What are you working on?" topic="general" label="Tell our team about your project" /></div>
     </SiteFrame>
   );
 }

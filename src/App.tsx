@@ -12,7 +12,7 @@ export default function App() {
   useInitialHashScroll();
 
   return (
-    <SiteFrame showCompanyOverview>
+    <SiteFrame>
       <Hero />
       <ClientProof />
       <Process />

@@ -31,7 +31,7 @@ test('inline Netlify contact form validates, submits via mocked POST, and handle
 
   // Clicking a service row prefills the matching topic chip in the form.
   await page.getByRole('link', { name: 'Talk about custom software' }).click();
-  const businessChip = page.locator('#contact').getByRole('button', { name: 'Business Software', exact: true });
+  const businessChip = page.locator('#contact').getByRole('button', { name: 'Custom software', exact: true });
   await expect(businessChip).toHaveAttribute('aria-pressed', 'true');
 
   const form = page.getByRole('form', { name: 'Send a project note' });
@@ -75,14 +75,12 @@ test('inline Netlify contact form validates, submits via mocked POST, and handle
   expect(submitted.get('bot-field')).toBe('');
 });
 
-test('/work/ lists archived projects behind a disclosure with no paused links', async ({ page }) => {
+test('/work/ omits the paused archive and a duplicate AIRE card', async ({ page }) => {
   await page.goto('/work/');
-  const archive = page.locator('.work-archive');
-  await expect(archive).not.toHaveAttribute('open', '');
-  await archive.getByText(/Project archive/).click();
-  await expect(archive.getByRole('heading', { name: 'Three Squares Grill' })).toBeVisible();
-  await expect(archive.getByText('Paused', { exact: true })).toHaveCount(3);
-  await expect(archive.getByRole('link')).toHaveCount(0);
+  await expect(page.getByText('Project archive')).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: 'Three Squares Grill' })).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: /^AIRE Services/ })).toHaveCount(1);
+  await expect(page.getByRole('heading', { name: 'TraceBuddy' })).toBeVisible();
 });
 
 test('mobile header CTA, brand touch target, and zero overflow on phone', async ({ page }) => {
@@ -106,7 +104,7 @@ test('mobile header CTA, brand touch target, and zero overflow on phone', async 
   }
 });
 
-test('homepage shows client testimonials, ways we work together, case study links, and Guam SEO metadata', async ({ page }) => {
+test('homepage shows client testimonials, ways we work together, project links, and Guam SEO metadata', async ({ page }) => {
   await page.goto('/');
 
   // Uniform client logos load cleanly.
@@ -124,7 +122,7 @@ test('homepage shows client testimonials, ways we work together, case study link
 
   await expect(page.getByText('The online ordering option is a valuable perk and adds to the VIP experience.', { exact: false })).toBeVisible();
   await expect(page.locator('#process ol > li')).toHaveCount(4);
-  await expect(page.locator('#process')).toContainText('Try a free working concept');
+  await expect(page.locator('#process')).toContainText('Try your working demo');
   await expect(page.locator('#process')).toContainText('We stay on for monthly care');
   await expect(page.locator('#process')).not.toContainText(/\$\d/);
 
@@ -139,7 +137,7 @@ test('homepage shows client testimonials, ways we work together, case study link
   expect(ldJson.email).toBe('hello@shimizu-technology.com');
   expect(ldJson.areaServed?.name).toBe('Guam');
 
-  // Security headers and refreshed sitemap include the new case-study URLs.
+  // Security headers and refreshed sitemap include the project URLs.
   if (!isDeploymentTest) {
     const headers = readFileSync('dist/_headers', 'utf8');
     expect(headers).toContain('X-Content-Type-Options: nosniff');

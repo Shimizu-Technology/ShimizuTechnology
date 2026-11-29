@@ -1,4 +1,4 @@
-import { ArrowRight, ArrowUpRight } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Check } from 'lucide-react';
 import { contactLink } from '../../lib/contactTopic';
 import SiteFrame from './SiteFrame';
 import PageIntro from './PageIntro';
@@ -10,7 +10,7 @@ export default function PayrollPage() {
       <PageIntro label="Payroll" title="Guam payroll with Cornerstone Accounting" actions={
         <>
           <a className="button-primary" href={contactLink('payroll')}>Request a payroll demo <ArrowRight size={17} aria-hidden="true" /></a>
-          <a className="button-secondary" href="https://payroll.shimizu-technology.com">Existing client sign-in <ArrowUpRight size={17} aria-hidden="true" /></a>
+          <a className="button-secondary" href="https://payroll.shimizu-technology.com/login">Existing client sign-in <ArrowUpRight size={17} aria-hidden="true" /></a>
         </>
       }>
         Guam payroll software built by Shimizu Technology, run by Cornerstone Accounting.
@@ -26,7 +26,7 @@ export default function PayrollPage() {
           </div>
           <div className="payroll-demo">
             <div className="marketing-section-top">
-              <h2 className="marketing-heading">A look at the rollout</h2>
+              <h2 className="marketing-heading">Employer portal and employee app</h2>
               <p>Both screens show fictional demo data.</p>
             </div>
             <div className="payroll-demo-grid">
@@ -38,6 +38,11 @@ export default function PayrollPage() {
                   </picture>
                 </div>
                 <figcaption><strong>Employer portal · Rolling out</strong><p>Send hours and review payroll totals before payday.</p></figcaption>
+                <ul className="marketing-checklist payroll-employer-points" role="list">
+                  <li><Check size={17} aria-hidden="true" /> Submit hours for the pay period.</li>
+                  <li><Check size={17} aria-hidden="true" /> Review the payroll summary before approval.</li>
+                  <li><Check size={17} aria-hidden="true" /> Keep the approval record with the pay run.</li>
+                </ul>
               </figure>
               <figure>
                 <div className="payroll-image payroll-image-employee">
@@ -47,7 +52,7 @@ export default function PayrollPage() {
               </figure>
             </div>
           </div>
-          <a className="marketing-link" href="/work/cornerstone-payroll/">Read the Cornerstone Payroll case study <ArrowRight size={17} aria-hidden="true" /></a>
+          <a className="marketing-link" href="/work/cornerstone-payroll/">See the project<span className="sr-only"> for Cornerstone Payroll</span> <ArrowRight size={17} aria-hidden="true" /></a>
         </div>
       </section>
       <InquiryBand title="See how the payroll review works." topic="payroll" label="Request a payroll demo" />

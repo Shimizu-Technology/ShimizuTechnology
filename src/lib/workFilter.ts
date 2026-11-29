@@ -13,3 +13,19 @@ export const workFilters: ReadonlyArray<{ id: WorkFilter; label: string }> = [
 export function resolveWorkFilter(value: string | null): WorkFilter {
   return workFilters.find(({ id }) => id === value)?.id ?? 'all';
 }
+
+export const workFilterIds = workFilters.map(({ id }) => id).filter((id) => id !== 'all');
+
+export function previousWorkUrl(referrer: string, origin: string, filters: readonly string[]) {
+  if (!referrer) return '/work/';
+  try {
+    const ref = new URL(referrer);
+    const filter = ref.searchParams.get('type');
+    if (ref.origin === origin && /^\/work(?:\/index\.html|\/)?$/.test(ref.pathname) && filter && filters.includes(filter)) {
+      return '/work/?type=' + filter;
+    }
+  } catch {
+    // A missing or invalid referrer defaults to all projects.
+  }
+  return '/work/';
+}
