@@ -123,7 +123,7 @@ export default function Contact({ standalone = false }: { standalone?: boolean }
             </div>
           </div>
 
-          <div className="contact-form-card min-w-0 rounded-2xl border border-[#dce1e8] bg-white p-6 text-[#171d27] shadow-xl sm:p-8">
+          <div className="contact-form-card min-w-0 rounded-2xl border p-6 sm:p-8">
             {submitState === "success" ? (
               <div
                 ref={statusRef}
@@ -136,10 +136,10 @@ export default function Contact({ standalone = false }: { standalone?: boolean }
                   className="mx-auto h-11 w-11 text-[var(--action-primary)]"
                   aria-hidden="true"
                 />
-                <ConfirmationHeading className="mt-4 text-2xl font-bold text-slate-950">
+                <ConfirmationHeading className="mt-4 text-2xl font-bold">
                   Note received.
                 </ConfirmationHeading>
-                <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-slate-600">
+                <p className="contact-form-muted mx-auto mt-3 max-w-md text-sm leading-relaxed">
                   Thanks for reaching out. We reply within 2 Guam business days.
                 </p>
                 <button
@@ -171,8 +171,8 @@ export default function Contact({ standalone = false }: { standalone?: boolean }
                 </p>
 
                 <div>
-                  <p className="text-sm font-bold text-slate-900" id="contact-topic-label">
-                    Topic <span className="font-normal text-slate-500">(optional)</span>
+                  <p className="text-sm font-bold" id="contact-topic-label">
+                    Topic <span className="contact-form-muted font-normal">(optional)</span>
                   </p>
                   <div
                     role="group"
@@ -200,7 +200,7 @@ export default function Contact({ standalone = false }: { standalone?: boolean }
                   <div>
                     <label
                       htmlFor="contact-name"
-                      className="block text-sm font-bold text-slate-900"
+                      className="block text-sm font-bold"
                     >
                       Your name
                     </label>
@@ -216,13 +216,13 @@ export default function Contact({ standalone = false }: { standalone?: boolean }
                       value={name}
                       onChange={(e) => setName(e.target.value)}
                       placeholder="First and last name"
-                      className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-base text-slate-950 placeholder:text-slate-500"
+                      className="mt-1.5 w-full contact-form-field rounded-lg border px-3.5 py-2.5 text-base"
                     />
                   </div>
                   <div>
                     <label
                       htmlFor="contact-info"
-                      className="block text-sm font-bold text-slate-900"
+                      className="block text-sm font-bold"
                     >
                       Email or phone
                     </label>
@@ -238,7 +238,7 @@ export default function Contact({ standalone = false }: { standalone?: boolean }
                       value={contactInfo}
                       onChange={(e) => setContactInfo(e.target.value)}
                       placeholder="you@company.com or (671)..."
-                      className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-base text-slate-950 placeholder:text-slate-500"
+                      className="mt-1.5 w-full contact-form-field rounded-lg border px-3.5 py-2.5 text-base"
                     />
                   </div>
                 </div>
@@ -246,7 +246,7 @@ export default function Contact({ standalone = false }: { standalone?: boolean }
                 <div>
                   <label
                     htmlFor="contact-message"
-                    className="block text-sm font-bold text-slate-900"
+                    className="block text-sm font-bold"
                   >
                     What would you like to improve?
                   </label>
@@ -261,7 +261,7 @@ export default function Contact({ standalone = false }: { standalone?: boolean }
                     value={message}
                     onChange={(e) => setMessage(e.target.value)}
                     placeholder="For example: updating our website, replacing spreadsheet tracking, or connecting tools we already use."
-                    className="mt-1.5 w-full resize-y rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-base text-slate-950 placeholder:text-slate-500"
+                    className="mt-1.5 w-full resize-y contact-form-field rounded-lg border px-3.5 py-2.5 text-base"
                   />
                 </div>
 
@@ -313,7 +313,7 @@ export default function Contact({ standalone = false }: { standalone?: boolean }
                   )}
                 </button>
 
-                <p className="text-xs leading-relaxed text-slate-600">
+                <p className="contact-form-muted text-xs leading-relaxed">
                   No finished specification needed. Please leave sensitive
                   account or customer data out of your first note.
                 </p>

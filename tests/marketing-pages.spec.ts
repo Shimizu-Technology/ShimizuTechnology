@@ -35,6 +35,15 @@ test('marketing pages have distinct static metadata and sitemap entries', async 
   expect(overview.headers()['content-type']).toContain('application/pdf');
 });
 
+test('the company overview download lives in the homepage footer', async ({ page }) => {
+  await page.goto('/');
+  const label = 'Download the company overview (PDF)';
+  await expect(page.getByRole('main').getByRole('link', { name: label })).toHaveCount(0);
+  const link = page.getByRole('contentinfo').getByRole('link', { name: label });
+  await expect(link).toHaveAttribute('href', '/shimizu-technology-overview.pdf');
+  await expect(link).toHaveAttribute('download', '');
+});
+
 test('explicit marketing index files show their own pages', async ({ page }) => {
   for (const { path, title } of pages) {
     await page.goto(path + 'index.html');

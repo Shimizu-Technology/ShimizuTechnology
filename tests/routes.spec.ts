@@ -200,7 +200,7 @@ test('primary action is visible in the desktop opening and has readable hover co
   });
   expect(await contrast()).toBeGreaterThanOrEqual(4.5);
   await action.hover();
-  await expect(action).toHaveCSS('background-color', 'rgb(199, 242, 237)');
+  await expect(action).toHaveCSS('background-color', 'rgb(32, 74, 83)');
   await expect.poll(contrast).toBeGreaterThanOrEqual(4.5);
 });
 
@@ -440,13 +440,17 @@ test('linked portfolio cards animate transform and border only, gated to fine po
   await expect.poll(() => card.evaluate((element) => getComputedStyle(element).transform)).not.toBe('none');
 });
 
-test('contact band focus ring is visible on dark navy and white form card', async ({ page }) => {
+test('contact band and its dark form card show keyboard focus', async ({ page }) => {
   await page.goto('/#contact');
   await page.keyboard.press('Tab');
   const link = page.getByRole('link', { name: /Email us hello@shimizu-technology\.com/ });
   await link.focus();
   await expect(link).toHaveCSS('outline-color', 'rgb(184, 223, 229)');
   await expect(link).toHaveCSS('outline-width', '3px');
+  const nameField = page.getByLabel('Your name');
+  await nameField.focus();
+  await expect(nameField).toHaveCSS('outline-color', 'rgb(164, 231, 223)');
+  await expect(nameField).toHaveCSS('outline-width', '3px');
 });
 
 test('theme colors match each page header', async ({ page }) => {
@@ -485,7 +489,7 @@ test('buttons give press feedback with transform and color only', async ({ page 
   const box = await action.boundingBox();
   await page.mouse.move((box?.x ?? 0) + 10, (box?.y ?? 0) + 10);
   await page.mouse.down();
-  await expect.poll(() => action.evaluate((element) => getComputedStyle(element).backgroundColor)).toBe('rgb(141, 219, 210)');
+  await expect.poll(() => action.evaluate((element) => getComputedStyle(element).backgroundColor)).toBe('rgb(20, 35, 49)');
   await page.mouse.up();
 });
 

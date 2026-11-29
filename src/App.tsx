@@ -1,4 +1,4 @@
-import { ArrowRight, CalendarDays, Download, ReceiptText, ShieldCheck } from 'lucide-react';
+import { ArrowRight, CalendarDays, ReceiptText, ShieldCheck } from 'lucide-react';
 import About from './components/About';
 import Contact from './components/Contact';
 import Hero from './components/Hero';
@@ -12,7 +12,7 @@ export default function App() {
   useInitialHashScroll();
 
   return (
-    <SiteFrame>
+    <SiteFrame showCompanyOverview>
       <Hero />
       <ClientProof />
       <Process />
@@ -46,13 +46,6 @@ export default function App() {
       </section>
       <About />
       <Contact />
-      <div className="overview-link">
-        <div className="site-container">
-          <a className="marketing-link" href="/shimizu-technology-overview.pdf" download>
-            <Download size={17} aria-hidden="true" /> Download the company overview (PDF)
-          </a>
-        </div>
-      </div>
     </SiteFrame>
   );
 }

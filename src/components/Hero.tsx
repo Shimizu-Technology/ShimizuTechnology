@@ -10,7 +10,7 @@ export default function Hero() {
           <h1 id="home-title">Tell us what’s slowing your business down. <em>We’ll build what fixes it.</em></h1>
           <p className="marketing-lede">Websites, apps, automation, payroll, and event tools, built and supported in Guam.</p>
           <div className="marketing-actions">
-            <a href={contactLink()} className="button-primary hero-primary">Tell Leon about your project <ArrowRight size={18} aria-hidden="true" /></a>
+            <a href={contactLink()} className="button-primary">Tell Leon about your project <ArrowRight size={18} aria-hidden="true" /></a>
             <a href="#projects" className="hero-text-link">See our work <ArrowDown size={16} aria-hidden="true" /></a>
           </div>
         </div>
