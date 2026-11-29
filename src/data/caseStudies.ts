@@ -1,7 +1,8 @@
-import { hafalohaMedia, marianasMedia, payrollMedia, type CaseStudyMedia } from './caseStudyMedia';
+import { aireMedia, hafalohaMedia, marianasMedia, payrollMedia, type CaseStudyMedia } from './caseStudyMedia';
 import type { ContactTopicSlug } from '../lib/contactTopic';
 
 export type CaseStudySlug =
+  | 'aire-services'
   | 'cornerstone-payroll'
   | 'hafaloha-orders'
   | 'marianas-open';
@@ -33,8 +34,9 @@ export interface CaseStudyData {
     status: string;
   };
   liveLink?: { url: string; label: string };
-  hero: CaseStudyMedia;
-  gallery: CaseStudyMedia[];
+  brand?: { src: string; alt: string; width: number; height: number };
+  hero?: CaseStudyMedia;
+  gallery?: CaseStudyMedia[];
   builtWith: string;
   contactTopic: ContactTopicSlug;
   contactEmail?: boolean;
@@ -74,6 +76,87 @@ export interface CaseStudyData {
 }
 
 export const caseStudies: Record<CaseStudySlug, CaseStudyData> = {
+  'aire-services': {
+    slug: 'aire-services',
+    path: '/work/aire-services/',
+    title: 'AIRE Services',
+    subtitle: 'Aviation Website & Workforce Software',
+    category: 'Aviation & workforce operations',
+    status: 'Live',
+    headline: 'A public aviation website and timekeeping for the AIRE team.',
+    summary: 'Visitors can explore flight training, scenic tours, and aviation media services. AIRE staff clock in on phones or a kiosk, and managers review hours before payroll.',
+    facts: {
+      client: 'AIRE Services',
+      sector: 'Aviation',
+      delivered: 'Public aviation website and staff timekeeping',
+      status: 'Public site live · Staff software in use',
+    },
+    liveLink: { url: 'https://aire-services-guam.netlify.app/', label: 'Visit AIRE’s aviation website' },
+    hero: aireMedia.hero,
+    gallery: aireMedia.gallery,
+    builtWith: 'React, with Ruby on Rails for workforce operations.',
+    contactTopic: 'software',
+    proofItems: [
+      { value: 'Public aviation site', label: 'Flight training, scenic tours, and media services' },
+      { value: 'Phone and kiosk', label: 'Clock-in and clock-out for staff' },
+      { value: 'Manager review', label: 'Hours checked before payroll' },
+    ],
+    challenge: {
+      heading: 'Visitors and staff needed different things from AIRE’s software.',
+      lead: 'People considering a flight or training program had to find the right information and know how to reach AIRE. Staff needed an everyday way to record shifts, and managers needed to check hours before payroll.',
+      points: [
+        'Explain flight training, scenic tours, and media options on the public site.',
+        'Make shift clock-ins available on personal phones and a shared kiosk.',
+        'Give managers a place to review time before payroll.',
+      ],
+    },
+    whatWeBuilt: {
+      heading: 'An aviation website and a timekeeping workflow.',
+      lead: 'The website gives visitors the information they need to contact AIRE. The staff tools cover clock-ins and manager review.',
+      capabilities: [
+        {
+          title: 'Aviation website',
+          detail: 'Visitors can browse programs and tours, learn about media packages, and contact AIRE about scheduling.',
+          media: aireMedia.programs,
+        },
+        {
+          title: 'Staff clock-in on phones and kiosks',
+          detail: 'Staff record the start and end of a shift from a phone or a shared kiosk.',
+          media: aireMedia.clock,
+        },
+        {
+          title: 'Manager review before payroll',
+          detail: 'Managers review staff hours and resolve time-entry issues before the approved hours go to payroll.',
+          media: aireMedia.manager,
+        },
+      ],
+    },
+    result: {
+      heading: 'The website is live and the team uses the timekeeping tools.',
+      lead: 'Visitors can find AIRE’s aviation options and get in touch. Staff record their hours, and managers check them before payroll.',
+      outcomes: [
+        'A public place to learn about AIRE’s flight training, scenic tours, and aviation media.',
+        'A phone or kiosk clock-in for AIRE staff.',
+        'A manager review step before payroll.',
+      ],
+    },
+    whoThisIsFor: {
+      heading: 'For teams serving customers and running daily operations.',
+      lead: 'AIRE’s project covers both the information visitors need and the tools staff use every day.',
+      audiences: [
+        { title: 'Aviation and tour operators', detail: 'Present programs and services clearly and give visitors a way to inquire.' },
+        { title: 'Teams that work shifts', detail: 'Give staff a practical way to clock in from their phone or a shared device.' },
+        { title: 'Managers reviewing time', detail: 'Review staff hours before sending them to payroll.' },
+      ],
+    },
+    cta: {
+      kicker: 'Get in touch',
+      heading: 'Need staff software that fits the way your team works?',
+      body: 'Tell Leon how your team records time and what managers need to review.',
+      primaryLabel: 'Talk about staff software',
+    },
+  },
+
   'cornerstone-payroll': {
     slug: 'cornerstone-payroll',
     path: '/work/cornerstone-payroll/',
@@ -91,8 +174,7 @@ export const caseStudies: Record<CaseStudySlug, CaseStudyData> = {
       status: 'Payroll in production · Portal and app rolling out',
     },
     liveLink: { url: '/payroll/', label: 'Payroll product overview' },
-    hero: payrollMedia.hero,
-    gallery: payrollMedia.gallery,
+    brand: { src: '/images/cornerstone-payroll-cp.svg', alt: 'Cornerstone Payroll CP logo', width: 48, height: 48 },
     builtWith: 'React and Ruby on Rails.',
     contactTopic: 'payroll',
     contactEmail: true,
@@ -398,18 +480,12 @@ export const caseStudyOrder: readonly CaseStudySlug[] = [
   'cornerstone-payroll',
   'hafaloha-orders',
   'marianas-open',
+  'aire-services',
 ] as const;
 
 export function resolveCaseStudySlug(pathname: string, datasetSlug?: string): CaseStudySlug {
-  if (
-    datasetSlug === 'cornerstone-payroll' ||
-    datasetSlug === 'hafaloha-orders' ||
-    datasetSlug === 'marianas-open'
-  ) {
-    return datasetSlug;
-  }
-  const normalized = pathname.replace(/\/+$/, '');
-  if (normalized.endsWith('/hafaloha-orders')) return 'hafaloha-orders';
-  if (normalized.endsWith('/marianas-open')) return 'marianas-open';
-  return 'cornerstone-payroll';
+  const normalized = pathname.replace(/(?:\/index\.html)?\/?$/, '');
+  return caseStudyOrder.find((slug) => slug === datasetSlug)
+    ?? caseStudyOrder.find((slug) => normalized === '/work/' + slug)
+    ?? 'cornerstone-payroll';
 }

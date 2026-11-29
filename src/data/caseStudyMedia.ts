@@ -21,14 +21,6 @@ const payroll = '/images/payroll';
 const demo = 'Fictional demo data · illustrative recreation';
 
 export const payrollMedia = {
-  hero: {
-    title: 'Guam payroll product page',
-    src: '/images/work/cornerstone-payroll-1120.webp',
-    srcSet: '/images/work/cornerstone-payroll-560.webp 560w, /images/work/cornerstone-payroll-1120.webp 1120w',
-    width: 1120, height: 700,
-    alt: 'Cornerstone Payroll’s public product page introducing Guam payroll for businesses',
-    caption: 'The public product page introduces payroll run by Cornerstone Accounting.',
-  },
   review: {
     title: 'Client portal',
     src: payroll + '/employer-review.webp',
@@ -47,14 +39,6 @@ export const payrollMedia = {
     label: 'Demo data · all names fictional',
     portrait: true,
   },
-  gallery: [{
-    title: 'Public product overview on a phone',
-    src: cases + '/payroll-product-phone.webp',
-    width: 390, height: 735,
-    alt: 'Mobile Cornerstone Payroll product page showing Guam payroll forms and checks',
-    caption: 'The payroll overview lists forms and records the platform helps prepare.',
-    portrait: true,
-  }],
 } satisfies Record<string, CaseStudyMedia | CaseStudyMedia[]>;
 
 export const hafalohaMedia = {
@@ -86,6 +70,14 @@ export const hafalohaMedia = {
     label: demo,
   },
   gallery: [{
+    title: 'Guest pickup status',
+    src: cases + '/hafaloha-pickup-phone.webp',
+    width: 390, height: 500,
+    alt: 'Fictional guest order status showing two items ready for VIP pickup',
+    caption: 'Guests can check when their order is ready for pickup.',
+    label: demo,
+    portrait: true,
+  }, {
     title: 'Pickup queue on a phone',
     src: cases + '/hafaloha-fulfillment-phone.webp',
     width: 390, height: 720,
@@ -142,5 +134,60 @@ export const marianasMedia = {
     caption: 'Competitors can see the date, venue, and next step from a phone.',
     portrait: true,
     dark: true,
+  }],
+} satisfies Record<string, CaseStudyMedia | CaseStudyMedia[]>;
+
+export const aireMedia = {
+  hero: {
+    title: 'AIRE Services’ live aviation website',
+    src: cases + '/aire-aviation-1440.webp',
+    srcSet: cases + '/aire-aviation-800.webp 800w, ' + cases + '/aire-aviation-1440.webp 1440w',
+    width: 1440, height: 828,
+    alt: 'AIRE aviation homepage introducing pilot training, scenic aerial tours, and media packages',
+    caption: 'The live aviation homepage gives visitors a starting point for exploring services or contacting AIRE.',
+    dark: true,
+  },
+  programs: {
+    title: 'Public programs and services page',
+    src: cases + '/aire-aviation-programs.webp',
+    width: 680, height: 658,
+    alt: 'AIRE programs page with links to ask about scheduling or a discovery flight',
+    caption: 'Visitors can see what AIRE offers and follow the links to ask about scheduling.',
+    dark: true,
+  },
+  clock: {
+    title: 'Staff time clock on a phone',
+    src: cases + '/aire-clock-phone.webp',
+    width: 390, height: 560,
+    alt: 'Fictional staff time clock showing that a demo worker is ready to clock in',
+    caption: 'Staff can start and end a shift from their phones or the shared kiosk.',
+    label: demo,
+    portrait: true,
+  },
+  manager: {
+    title: 'Manager time review',
+    src: cases + '/aire-manager-1440.webp',
+    srcSet: cases + '/aire-manager-800.webp 800w, ' + cases + '/aire-manager-1440.webp 1440w',
+    width: 1440, height: 720,
+    alt: 'Fictional manager review showing demo hours grouped by ready, needs attention, and approved',
+    caption: 'Managers can review hours and resolve exceptions before handing approved time to payroll.',
+    label: demo,
+  },
+  gallery: [{
+    title: 'Public aviation site on a phone',
+    src: cases + '/aire-aviation-phone.webp',
+    width: 390, height: 475,
+    alt: 'AIRE aviation website on a phone with Explore services and Contact AIRE links',
+    caption: 'Visitors can find aviation services and reach AIRE on a smaller screen.',
+    portrait: true,
+    dark: true,
+  }, {
+    title: 'Shared staff kiosk',
+    src: cases + '/aire-kiosk.webp',
+    width: 390, height: 500,
+    alt: 'Fictional kiosk view showing a demo worker clocked in and ready to end a shift',
+    caption: 'The shared kiosk gives staff another way to record a shift.',
+    label: demo,
+    portrait: true,
   }],
 } satisfies Record<string, CaseStudyMedia | CaseStudyMedia[]>;

@@ -5,7 +5,8 @@ import SiteFrame from './marketing/SiteFrame';
 import InquiryBand from './marketing/InquiryBand';
 import useInitialHashScroll from '../hooks/useInitialHashScroll';
 import { IN_USE_STATUSES, projects, type Project } from '../data';
-import { galleryWork, workFilters, type WorkFilter } from '../data/work';
+import { galleryWork } from '../data/work';
+import { resolveWorkFilter, workFilters, type WorkFilter } from '../lib/workFilter';
 
 const galleryIds = new Set(galleryWork.map(({ id }) => id));
 
@@ -16,7 +17,7 @@ function matches(project: Project, filter: WorkFilter) {
 function readFilter(): WorkFilter {
   const { search, hash } = window.location;
   const type = new URLSearchParams(search).get('type');
-  const filter = workFilters.find(({ id }) => id === type)?.id ?? 'all';
+  const filter = resolveWorkFilter(type);
   const anchored = projects.find(({ id }) => '#' + id === hash);
   return anchored && !matches(anchored, filter) ? 'all' : filter;
 }
@@ -63,8 +64,9 @@ export default function WorkPage() {
         </div>
       </section>
 
-      <section id="projects" className="site-section work-gallery" aria-label="Browse projects">
+      <section id="projects" className="site-section work-gallery" aria-labelledby="work-gallery-title">
         <div className="site-container">
+          <h2 id="work-gallery-title" className="sr-only">Browse projects</h2>
           <div className="work-controls">
             <div className="work-filters" role="group" aria-label="Filter projects by type">
               {workFilters.map(({ id, label }) => (

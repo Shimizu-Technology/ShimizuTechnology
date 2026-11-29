@@ -1,5 +1,6 @@
 import { ArrowLeft, ArrowRight, ArrowUpRight, CheckCircle2, Phone } from 'lucide-react';
 import { contactLink } from '../../lib/contactTopic';
+import { resolveWorkFilter } from '../../lib/workFilter';
 import { caseStudies, caseStudyOrder, type CaseStudyData, type CaseStudySlug } from '../../data/caseStudies';
 import type { CaseStudyMedia } from '../../data/caseStudyMedia';
 import CaseStudyHeader from './CaseStudyHeader';
@@ -16,7 +17,7 @@ function MediaFigure({ media, eager = false }: { media: CaseStudyMedia; eager?: 
           {media.label && <span>{media.label}</span>}
         </div>
         <picture>
-          {media.mobile && <source media="(max-width: 580px)" srcSet={media.mobile.srcSet ?? media.mobile.src} width={media.mobile.width} height={media.mobile.height} sizes={sizes} />}
+          {media.mobile && <source media="(max-width: 580px)" srcSet={media.mobile.srcSet ?? media.mobile.src} width={media.mobile.width} height={media.mobile.height} sizes={media.mobile.srcSet ? sizes : undefined} />}
           <img
             src={media.src} srcSet={media.srcSet} sizes={media.srcSet ? sizes : undefined} alt={media.alt}
             width={media.width} height={media.height}
@@ -88,11 +89,14 @@ function SectionTitle({ id, label, title }: { id: string; label: string; title: 
 
 function previousWorkUrl() {
   if (typeof document === 'undefined' || !document.referrer) return '/work/';
-  const referrer = new URL(document.referrer);
-  if (referrer.origin === window.location.origin && referrer.pathname.replace(/\/$/, '') === '/work') {
-    return '/work/' + referrer.search;
+  try {
+    const { origin, pathname, searchParams } = new URL(document.referrer);
+    if (origin !== window.location.origin || pathname.replace(/(?:\/index\.html)?\/?$/, '') !== '/work') return '/work/';
+    const filter = resolveWorkFilter(searchParams.get('type'));
+    return filter === 'all' ? '/work/' : '/work/?type=' + filter;
+  } catch {
+    return '/work/';
   }
-  return '/work/';
 }
 
 export function CaseStudyContent({ study }: { study: CaseStudyData }) {
@@ -111,13 +115,18 @@ export function CaseStudyContent({ study }: { study: CaseStudyData }) {
             <span aria-hidden="true">/</span>
             <span aria-current="page">{study.title}</span>
           </nav>
-          <p className="mt-4 font-mono-label section-label">{study.category}</p>
+          <div className="mt-4 flex flex-wrap items-center gap-3">
+            {study.brand && (
+              <img src={study.brand.src} alt={study.brand.alt} width={study.brand.width} height={study.brand.height} />
+            )}
+            <p className="font-mono-label section-label">{study.category}</p>
+          </div>
           <h1 className="cs-hero-title">{study.headline}</h1>
           <p className="cs-hero-summary">{study.summary}</p>
           <div className="mt-6">
             <a href={contactHref} className="cs-btn cs-btn-primary">{study.cta.primaryLabel} <ArrowRight size={16} aria-hidden="true" /></a>
           </div>
-          <div className="cs-hero-media"><MediaFigure media={study.hero} eager /></div>
+          {study.hero && <div className="cs-hero-media"><MediaFigure media={study.hero} eager /></div>}
         </div>
       </section>
 
@@ -156,7 +165,7 @@ export function CaseStudyContent({ study }: { study: CaseStudyData }) {
         </div>
       </section>
 
-      {study.gallery.length > 0 && (
+      {study.gallery && study.gallery.length > 0 && (
         <section className="cs-section cs-section-white" aria-labelledby="gallery-heading">
           <div className="site-container">
             <h2 id="gallery-heading" className="cs-section-heading">Project gallery</h2>

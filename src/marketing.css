@@ -250,6 +250,8 @@
 .story-card:focus-within { outline: 3px solid var(--accent-detail); outline-offset: 4px; }
 .story-media { aspect-ratio: 16 / 10; overflow: hidden; background: var(--marketing-paper); border-bottom: 1px solid var(--marketing-line); }
 .story-media img { display: block; width: 100%; height: auto; }
+.story-media-mark { display: grid; place-items: center; background: var(--marketing-paper); }
+.story-media-mark img { width: clamp(86px, 37%, 152px); }
 .story-copy { display: flex; flex: 1; flex-direction: column; align-items: flex-start; padding: clamp(1.1rem, 2vw, 1.5rem); }
 .story-copy h3 { margin-top: .35rem; }
 .story-meta { width: 100%; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: .15rem .5rem; }
@@ -274,8 +276,8 @@
 .work-more { margin-top: clamp(2.5rem, 6vw, 5rem); }
 .work-more > h2:not(.marketing-heading) { font-size: 1.5rem; font-weight: 800; }
 .project-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: clamp(1.5rem, 5vw, 4rem); margin-top: .9rem; }
-.project-entry { display: flex; flex-wrap: wrap; align-items: flex-start; gap: .55rem 1rem; padding-block: .95rem; border-top: 1px solid var(--marketing-line); scroll-margin-top: 6rem; }
-.work-tool { position: relative; }
+.project-entry { position: relative; display: flex; flex-wrap: wrap; align-items: flex-start; gap: .55rem 1rem; padding-block: .95rem; border-top: 1px solid var(--marketing-line); scroll-margin-top: 6rem; }
+.project-secondary-link { position: relative; z-index: 1; }
 .project-entry > div { flex: 1 1 16rem; }
 .project-entry h3 { font-weight: 800; }
 .project-entry h3 a, .project-entry h3 svg { display: inline; }

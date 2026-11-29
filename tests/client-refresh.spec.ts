@@ -118,7 +118,7 @@ test('homepage shows client testimonials, ways we work together, case study link
   }
 
   // Homepage stories point to the relevant Work entries.
-  await expect(page.locator('#projects a[href="/work/#aire-services"]')).toBeVisible();
+  await expect(page.locator('#projects a[href="/work/aire-services/"]')).toBeVisible();
   await expect(page.locator('#projects a[href="/work/marianas-open/"]')).toBeVisible();
   await expect(page.locator('#projects a[href="/work/hafaloha-orders/"]')).toBeVisible();
 
@@ -150,5 +150,6 @@ test('homepage shows client testimonials, ways we work together, case study link
     expect(sitemap).toContain('https://shimizu-technology.com/work/cornerstone-payroll/');
     expect(sitemap).toContain('https://shimizu-technology.com/work/hafaloha-orders/');
     expect(sitemap).toContain('https://shimizu-technology.com/work/marianas-open/');
+    expect(sitemap).toContain('https://shimizu-technology.com/work/aire-services/');
   }
 });

@@ -17,9 +17,9 @@ function ProjectEntry({ project, archive = false }: { project: Project; archive?
   return (
     <article id={project.id} className="project-entry">
       <div>
-        <h3>{href ? <a href={href}>{project.title} <ArrowUpRight size={14} aria-hidden="true" /></a> : project.title}</h3>
+        <h3>{href ? <a className="card-link" href={href}>{project.title} <ArrowUpRight size={14} aria-hidden="true" /></a> : project.title}</h3>
         <p>{project.description}</p>
-        {!archive && project.appStoreLink && <a className="marketing-link" href={project.appStoreLink}>App Store <span className="sr-only">for {project.title}</span></a>}
+        {!archive && project.appStoreLink && <a className="marketing-link project-secondary-link" href={project.appStoreLink}>App Store <span className="sr-only">for {project.title}</span></a>}
       </div>
       {project.status && project.status !== 'Live' && <span className="project-status">{project.status}</span>}
     </article>
@@ -39,12 +39,15 @@ export default function Projects({ more, archive, showTools }: { more: Project[]
         </section>
       )}
       {archive.length > 0 && (
-        <details className="work-archive" open={archive.some(({ id }) => '#' + id === window.location.hash) || undefined}>
-          <summary>Project archive <span>({archive.length})</span></summary>
-          <div className="project-list">
-            {archive.map((project) => <ProjectEntry key={project.id} project={project} archive />)}
-          </div>
-        </details>
+        <section aria-labelledby="work-archive-title">
+          <h2 id="work-archive-title" className="sr-only">Project archive</h2>
+          <details className="work-archive" open={archive.some(({ id }) => '#' + id === window.location.hash) || undefined}>
+            <summary>Project archive <span>({archive.length})</span></summary>
+            <div className="project-list">
+              {archive.map((project) => <ProjectEntry key={project.id} project={project} archive />)}
+            </div>
+          </details>
+        </section>
       )}
       {showTools && (
         <section className="work-more" aria-labelledby="work-tools">

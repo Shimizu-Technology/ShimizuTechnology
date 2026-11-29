@@ -136,7 +136,7 @@ test('care plans and website pricing describe the public offer', async ({ page }
   await expect(page.locator('main')).not.toContainText(/\$(115|450|850|12,000)|Ambros|GBC|App Store launches/);
 });
 
-test('mobile About link focuses its heading and the AIRE story jumps to its gallery entry', async ({ page }) => {
+test('mobile About link focuses its heading and the AIRE story opens its case study', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
   await page.getByRole('button', { name: 'Toggle menu' }).press('Enter');
@@ -145,8 +145,10 @@ test('mobile About link focuses its heading and the AIRE story jumps to its gall
   await expect(page.locator('#about h2')).toBeInViewport();
   await expect(page.getByRole('navigation', { name: 'Mobile navigation' })).toBeHidden();
   await expect.poll(() => page.locator('body').evaluate(el => el.style.overflow)).not.toBe('hidden');
-  await page.getByRole('link', { name: 'See AIRE Services in our work' }).click();
-  await expect(page).toHaveURL(/\/work\/#aire-services$/);
+  await page.getByRole('link', { name: 'Read the AIRE Services case study' }).click();
+  await expect(page).toHaveURL(/\/work\/aire-services\/$/);
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('timekeeping for the AIRE team');
+  await page.goto('/work/#aire-services');
   await expect(page.locator('#aire-services')).toBeInViewport();
 });
 
@@ -206,6 +208,8 @@ test('contact sends no analytics while a visitor fills in the form', async ({ pa
 test('selected work keeps the six approved projects in order and the concept links work', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('header img.company-logo')).toHaveAttribute('src', '/images/shimizu-logo.png');
+  const payroll = page.locator('#projects .story-card').filter({ has: page.getByRole('heading', { name: 'Cornerstone Payroll', exact: true }) });
+  await expect(payroll.getByRole('img')).toHaveAttribute('src', '/images/cornerstone-payroll-cp.svg');
   await expect(page.locator('#projects .story-card h3')).toHaveText([
     'Marianas Open', 'Cornerstone Payroll', 'Hafaloha Orders', 'AIRE Services', 'HafaGolf', 'Hafa Code',
   ]);
@@ -225,6 +229,8 @@ test('selected work keeps the six approved projects in order and the concept lin
 
 test('Work filters survive reload, history, and returning from a case study', async ({ page }) => {
   await page.goto('/work/');
+  await expect(page.getByRole('heading', { name: 'Browse projects', level: 2 })).toBeAttached();
+  await expect(page.getByRole('heading', { name: 'Project archive', level: 2 })).toBeAttached();
   const filters = page.getByRole('group', { name: 'Filter projects by type' });
   await expect(filters.getByRole('button')).toHaveText(['All work', 'Websites', 'Business software', 'Events & commerce', 'Our products']);
   await filters.getByRole('button', { name: 'Websites' }).press('Enter');
@@ -243,4 +249,9 @@ test('Work filters survive reload, history, and returning from a case study', as
   await page.getByRole('navigation', { name: 'Breadcrumb' }).getByRole('link').click();
   await expect(page).toHaveURL(/\?type=websites$/);
   await expect(filters.getByRole('button', { name: 'Websites' })).toHaveAttribute('aria-pressed', 'true');
+
+  await page.goto('/work/index.html?type=websites&utm_source=qa');
+  await page.getByRole('link', { name: 'Read the Marianas Open case study' }).click();
+  await expect(page.getByRole('navigation', { name: 'Breadcrumb' }).getByRole('link'))
+    .toHaveAttribute('href', '/work/?type=websites');
 });

@@ -333,6 +333,8 @@ test('small links and disclosures keep 44px touch targets', async ({ page }) => 
   for (const target of targets) expect((await target.boundingBox())?.height).toBeGreaterThanOrEqual(44);
 
   await page.goto('/work/');
+  const traceBuddy = page.locator('#tracebuddy');
+  await expect(traceBuddy.getByRole('heading').getByRole('link')).toHaveClass(/card-link/);
   const appStore = page.getByRole('link', { name: /App Store for TraceBuddy/ });
   await expect(appStore).toHaveAttribute('href', 'https://apps.apple.com/us/app/tracebuddy-gu/id6779658138');
   expect((await appStore.boundingBox())?.height).toBeGreaterThanOrEqual(44);
@@ -390,7 +392,7 @@ test('portfolio statuses, links, and counts reflect the current inventory', asyn
   await expect(page.locator('.work-tool').filter({ hasText: 'Hafa Remote' })).toContainText('compatible smart TVs, now in private testing');
   await expect(card('aire-services')).toContainText('Private production');
   await expect(card('aire-services')).toContainText('Fictional demo data');
-  await expect(card('aire-services').getByRole('link')).toHaveAttribute('href', '/contact/?topic=software');
+  await expect(card('aire-services').getByRole('link')).toHaveAttribute('href', '/work/aire-services/');
   await expect(card('aire-aviation').getByRole('link')).toHaveAttribute('href', 'https://aire-services-guam.netlify.app/');
 });
 
