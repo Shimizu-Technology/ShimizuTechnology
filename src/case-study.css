@@ -167,14 +167,9 @@ html[data-case-study] :is(button, [role='tab'], .cs-btn, .cs-nav-link) {
     transform: translateY(-2px);
     border-color: var(--accent-detail);
   }
-  .cs-step-btn:hover {
-    border-color: rgba(184, 223, 229, 0.55);
-    background: rgba(255, 255, 255, 0.06);
-  }
 }
 
-.cs-btn:active,
-.cs-step-btn:active {
+.cs-btn:active {
   transform: scale(0.97);
 }
 
@@ -319,18 +314,6 @@ html[data-case-study] :is(button, [role='tab'], .cs-btn, .cs-nav-link) {
   color: var(--cs-dark-muted);
 }
 
-.cs-demo-badge {
-  display: inline-flex;
-  align-items: center;
-  border-radius: 4px;
-  background: var(--surface-alt);
-  border: 1px solid var(--border-subtle);
-  padding: 3px 9px;
-  font-size: 0.75rem;
-  font-weight: 700;
-  color: var(--text-primary);
-}
-
 .cs-media-caption {
   display: flex;
   flex-wrap: wrap;
@@ -448,200 +431,6 @@ html[data-case-study] :is(button, [role='tab'], .cs-btn, .cs-nav-link) {
   color: var(--text-muted);
 }
 
-/* Interactive Payroll Workflow Explorer (Audit item 11) */
-.cs-workflow-shell {
-  margin-top: 32px;
-  border-radius: 16px;
-  border: 1px solid var(--cs-dark-border);
-  background: var(--cs-dark-card);
-  padding: clamp(20px, 3vw, 32px);
-}
-
-.cs-workflow-track-wrap {
-  position: relative;
-}
-
-.cs-workflow-rail {
-  position: absolute;
-  top: 26px;
-  left: 40px;
-  right: 40px;
-  height: 2px;
-  background: var(--cs-dark-border);
-  pointer-events: none;
-}
-
-.cs-workflow-rail-fill {
-  height: 100%;
-  width: 100%;
-  background: var(--cs-dark-accent);
-  transform-origin: left center;
-  transition: transform 220ms var(--cs-ease-out);
-}
-
-.cs-workflow-tabs {
-  position: relative;
-  z-index: 1;
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 12px;
-}
-
-.cs-step-btn {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 8px;
-  width: 100%;
-  min-height: 88px;
-  border-radius: 12px;
-  border: 1px solid var(--cs-dark-border);
-  background: #101723;
-  padding: 14px 16px;
-  text-align: left;
-  color: #f8fafc;
-  cursor: pointer;
-  transition:
-    background-color 160ms ease,
-    border-color 160ms ease,
-    transform 150ms var(--cs-ease-out);
-}
-
-.cs-step-btn[aria-selected='true'] {
-  border-color: var(--cs-dark-accent);
-  background: #1a2d38;
-}
-
-.cs-step-num {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 30px;
-  height: 24px;
-  border-radius: 99px;
-  background: #233044;
-  color: var(--cs-dark-accent);
-  font-size: 0.75rem;
-  font-weight: 700;
-}
-
-.cs-step-btn[aria-selected='true'] .cs-step-num {
-  background: var(--cs-dark-accent);
-  color: #0b1620;
-}
-
-.cs-step-title {
-  font-size: 0.9375rem;
-  font-weight: 700;
-  line-height: 1.3;
-  color: #f8fafc;
-}
-
-.cs-step-sub {
-  font-size: 0.75rem;
-  line-height: 1.35;
-  color: var(--cs-dark-muted);
-}
-
-.cs-workflow-panel {
-  margin-top: 24px;
-  border-radius: 12px;
-  border: 1px solid var(--cs-dark-border);
-  background: #0d131d;
-  padding: clamp(20px, 3vw, 28px);
-}
-
-.cs-workflow-panel-body {
-  animation: cs-panel-in 180ms var(--cs-ease-out);
-}
-
-@keyframes cs-panel-in {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.cs-workflow-meta {
-  margin-top: 22px;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 14px;
-}
-
-.cs-workflow-meta-card {
-  min-width: 0;
-  border-radius: 10px;
-  border: 1px solid var(--cs-dark-border);
-  background: #131b28;
-  padding: 14px 16px;
-}
-
-.cs-workflow-meta-card dt {
-  font-size: 0.7rem;
-  color: var(--cs-dark-accent);
-}
-
-.cs-workflow-meta-card dd {
-  margin-top: 6px;
-  font-size: 0.875rem;
-  line-height: 1.5;
-  color: #f8fafc;
-  font-weight: 600;
-}
-
-.cs-workflow-schematic {
-  margin-top: 22px;
-  border-radius: 10px;
-  border: 1px dashed #354760;
-  background: #0b1019;
-  padding: 16px;
-}
-
-.cs-workflow-nodes {
-  margin-top: 12px;
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 10px;
-}
-
-.cs-flow-node {
-  border-radius: 8px;
-  border: 1px solid #263245;
-  background: #121a27;
-  padding: 10px 12px;
-  transition: border-color 160ms ease, background-color 160ms ease;
-}
-
-.cs-flow-node.is-active {
-  border-color: var(--cs-dark-accent);
-  background: #18313d;
-}
-
-.cs-flow-node.is-complete {
-  border-color: #3f6f78;
-}
-
-.cs-workflow-controls {
-  margin-top: 22px;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  border-top: 1px solid var(--cs-dark-border);
-  padding-top: 18px;
-}
-
-.cs-workflow-controls button:disabled {
-  opacity: 0.42;
-  cursor: not-allowed;
-}
-
 /* Audience & Related Cards */
 .cs-audience-grid {
   margin-top: 28px;
@@ -684,16 +473,8 @@ html[data-case-study] :is(button, [role='tab'], .cs-btn, .cs-nav-link) {
 /* Responsive adjustments */
 @media (max-width: 960px) {
   .cs-editorial-grid,
-  .cs-workflow-meta,
   .cs-audience-grid {
     grid-template-columns: 1fr;
-  }
-  .cs-workflow-rail {
-    display: none;
-  }
-  .cs-workflow-tabs,
-  .cs-workflow-nodes {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
@@ -715,28 +496,14 @@ html[data-case-study] :is(button, [role='tab'], .cs-btn, .cs-nav-link) {
   }
 }
 
-@media (max-width: 520px) {
-  .cs-workflow-tabs,
-  .cs-workflow-nodes {
-    grid-template-columns: 1fr;
-  }
-  .cs-step-btn {
-    min-height: 72px;
-  }
-}
-
 /* Reduced motion */
 @media (prefers-reduced-motion: reduce) {
-  .cs-workflow-rail-fill,
-  .cs-workflow-panel-body,
   .cs-btn,
-  .cs-step-btn,
   .cs-related-card {
     animation: none !important;
     transition: none !important;
   }
   .cs-btn:active,
-  .cs-step-btn:active,
   .cs-related-card:active {
     transform: none;
   }

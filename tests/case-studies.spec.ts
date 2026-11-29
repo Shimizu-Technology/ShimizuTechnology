@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 
 // Never send real analytics from tests.
 test.beforeEach(async ({ context }) => {
@@ -12,7 +12,7 @@ const caseStudyRoutes = [
     title: 'Cornerstone Payroll Case Study | Guam Payroll Software | Shimizu Technology',
     canonical: 'https://shimizu-technology.com/work/cornerstone-payroll/',
     ogImage: 'https://shimizu-technology.com/images/case-studies/og-cornerstone-payroll.png',
-    h1: 'Making Guam payroll repeatable for the staff who run it.',
+    h1: 'Guam payroll software for Cornerstone Accounting.',
   },
   {
     slug: 'hafaloha-orders',
@@ -79,7 +79,10 @@ for (const route of caseStudyRoutes) {
     }
 
     if (route.slug === 'cornerstone-payroll') {
-      await expect(page.getByText('Demo data · all names fictional').first()).toBeVisible();
+      expect(parsed['@graph'][0].headline).toBe(route.h1);
+      await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /client portal.*employee app/);
+      expect(parsed['@graph'][0].image).toBe(route.ogImage);
+      expect(parsed['@graph'][0].description).toMatch(/production.*rolling out/);
     }
     if (route.slug === 'hafaloha-orders') {
       await expect(page.locator('main')).toContainText('Guam brand Hafaloha');
@@ -112,101 +115,54 @@ for (const route of caseStudyRoutes) {
   }
 }
 
-test('Cornerstone Payroll workflow diagram is click- and keyboard-operable with ARIA state', async ({ page }) => {
-  await page.setViewportSize({ width: 1280, height: 900 });
-  await page.goto('/work/cornerstone-payroll/');
+async function expectPayrollPublicContent(page: Page) {
+  const main = page.getByRole('main');
+  await expect(main.locator('video, #workflow-explorer')).toHaveCount(0);
+  await expect(main.locator('img')).toHaveCount(3);
+  await expect(main.getByRole('img', { name: 'Cornerstone Payroll CP logo' }))
+    .toHaveAttribute('src', '/images/cornerstone-payroll-cp.svg');
+  const stills = main.getByRole('figure');
+  await expect(stills).toHaveCount(2);
+  for (const [index, name] of [/^Client portal pay-period summary/, /^Employee app home screen/].entries()) {
+    const still = stills.nth(index);
+    const img = still.getByRole('img', { name });
+    await expect(still.getByText('Demo data · all names fictional', { exact: true })).toBeVisible();
+    await expect(img).toHaveAttribute('alt', /Demo data · all names fictional\.$/);
+    await expect(img).toHaveAttribute('loading', 'lazy');
+    await expect(still.locator('figcaption')).toBeVisible();
+    await expect(still.locator('a, button, input, textarea')).toHaveCount(0);
+  }
+  await expect(main.getByText('A live demo is available on request.', { exact: false })).toBeVisible();
+  await expect(main.getByRole('link', { name: 'Payroll sign-in' })).toHaveAttribute('href', 'https://payroll.shimizu-technology.com');
+  await expect(main.getByRole('link', { name: 'Talk about payroll' })).toHaveCount(2);
+  await expect(main.getByRole('link', { name: 'hello@shimizu-technology.com' }))
+    .toHaveAttribute('href', 'mailto:hello@shimizu-technology.com');
+  await expect(main.getByText('Audit history records changes and approvals.', { exact: false })).toBeVisible();
+}
 
-  const explorer = page.locator('#workflow-explorer');
-  await explorer.scrollIntoViewIfNeeded();
-  await expect(explorer.getByText('Illustrative workflow', { exact: true }).first()).toBeVisible();
-
-  const tabs = explorer.getByRole('tab');
-  await expect(tabs).toHaveCount(4);
-  await expect(tabs.nth(0)).toHaveAttribute('aria-selected', 'true');
-  await expect(explorer.getByRole('tabpanel')).toContainText('Field and office staff record shifts');
-
-  // Keyboard navigation: ArrowRight -> Step 2, End -> Step 4, ArrowLeft -> Step 3, Home -> Step 1
-  await tabs.nth(0).focus();
-  await page.keyboard.press('ArrowRight');
-  await expect(tabs.nth(1)).toBeFocused();
-  await expect(tabs.nth(1)).toHaveAttribute('aria-selected', 'true');
-  await expect(explorer.getByRole('tabpanel')).toContainText('Supervisors resolve exceptions and lock the cutoff');
-
-  await page.keyboard.press('End');
-  await expect(tabs.nth(3)).toBeFocused();
-  await expect(tabs.nth(3)).toHaveAttribute('aria-selected', 'true');
-  await expect(explorer.getByRole('tabpanel')).toContainText('Payment documents prepared with traceable history');
-  await expect(explorer.getByRole('button', { name: 'Next step' })).toBeDisabled();
-
-  await page.keyboard.press('ArrowLeft');
-  await expect(tabs.nth(2)).toBeFocused();
-  await expect(tabs.nth(2)).toHaveAttribute('aria-selected', 'true');
-  await expect(explorer.getByRole('tabpanel')).toContainText('Accounting staff run calculations and review totals');
-
-  await page.keyboard.press('Home');
-  await expect(tabs.nth(0)).toBeFocused();
-  await expect(tabs.nth(0)).toHaveAttribute('aria-selected', 'true');
-  await expect(explorer.getByRole('button', { name: 'Previous step' })).toBeDisabled();
-
-  // Click control button to advance
-  await explorer.getByRole('button', { name: 'Next step' }).click();
-  await expect(tabs.nth(1)).toHaveAttribute('aria-selected', 'true');
-
-  // Keyboard users keep focus on the step buttons as the step changes.
-  const next = explorer.getByRole('button', { name: 'Next step' });
-  const previous = explorer.getByRole('button', { name: 'Previous step' });
-  await next.focus();
-  await page.keyboard.press('Enter');
-  await expect(tabs.nth(2)).toHaveAttribute('aria-selected', 'true');
-  await expect(next).toBeFocused();
-  await page.keyboard.press('Enter');
-  await expect(tabs.nth(3)).toHaveAttribute('aria-selected', 'true');
-  await expect(next).toBeDisabled();
-  await expect(previous).toBeFocused();
-  await page.keyboard.press('Enter');
-  await expect(tabs.nth(2)).toHaveAttribute('aria-selected', 'true');
-  await expect(previous).toBeFocused();
-});
-
-test('Cornerstone Payroll page respects reduced motion for hero media and workflow diagram', async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  const mediaRequests: string[] = [];
-  page.on('request', (req) => {
-    if (/\.(mp4|webm)$/.test(req.url())) mediaRequests.push(req.url());
+test('Cornerstone Payroll presents exactly two demo stills and requests no workflow media', async ({ page }) => {
+  const payrollMediaRequests: string[] = [];
+  page.on('request', (request) => {
+    if (/payroll-(demo|client-files|employee-home|focus|wide)/.test(request.url())) {
+      payrollMediaRequests.push(request.url());
+    }
   });
 
+  await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/work/cornerstone-payroll/');
-  await expect(page.locator('video')).toHaveCount(0);
-  expect(mediaRequests).toEqual([]);
-
-  const explorer = page.locator('#workflow-explorer');
-  await explorer.scrollIntoViewIfNeeded();
-  await explorer.getByRole('tab', { name: /Payroll calculates/ }).click();
-  await expect(explorer.getByRole('tabpanel')).toContainText('Accounting staff run calculations and review totals');
-  const railTransition = await explorer
-    .locator('.cs-workflow-rail-fill')
-    .evaluate((el) => getComputedStyle(el).transitionDuration);
-  expect(railTransition === '0s' || railTransition === '0.00001s').toBeTruthy();
+  await expectPayrollPublicContent(page);
+  expect(payrollMediaRequests).toEqual([]);
 });
 
-test('Cornerstone Payroll static fallback remains readable with JavaScript disabled', async ({ browser }) => {
-  const context = await browser.newContext({ javaScriptEnabled: false });
-  const page = await context.newPage();
+test.describe('Cornerstone Payroll static fallback', () => {
+  test.use({ javaScriptEnabled: false });
 
-  const response = await page.goto('/work/cornerstone-payroll/');
-  expect(response?.ok()).toBeTruthy();
-
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-    'Making Guam payroll repeatable for the staff who run it.',
-  );
-  await expect(page.locator('#workflow-explorer')).toContainText('Illustrative workflow');
-  await expect(page.locator('#workflow-explorer')).toContainText('Staff clock in');
-  await expect(page.locator('#workflow-explorer')).toContainText('Manager approves exceptions');
-  await expect(page.locator('#workflow-explorer')).toContainText('Payroll calculates & commits');
-  await expect(page.locator('#workflow-explorer')).toContainText('Checks & records archived');
-  await expect(page.locator('a[href="/#contact"]').first()).toBeVisible();
-
-  await context.close();
+  test('keeps the two demo stills, capabilities, and contact available', async ({ page }) => {
+    const response = await page.goto('/work/cornerstone-payroll/');
+    expect(response?.ok()).toBeTruthy();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(caseStudyRoutes[0].h1);
+    await expectPayrollPublicContent(page);
+  });
 });
 
 test('Case study mobile menu keeps 44px touch targets and restores scroll on Escape and desktop resize', async ({ page }) => {

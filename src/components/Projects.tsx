@@ -11,6 +11,7 @@ import {
   type ProjectStatus,
 } from '../data';
 import { track } from '../lib/analytics';
+import { selectContactTopic } from '../lib/contactTopic';
 
 // Every badge keeps at least 4.5:1 contrast for its small text.
 const statusStyles: Record<ProjectStatus, string> = {
@@ -35,9 +36,9 @@ const caseStudies: Record<string, { challenge: string; built: string; result: st
     result: '850+ VIP orders processed, complete fulfillment, and zero event-day downtime.',
   },
   'Cornerstone Payroll': {
-    challenge: 'Make Guam payroll and filing workflows dependable for a local accounting firm.',
-    built: 'Payroll calculations, approvals, check printing, tax summaries, and audit history.',
-    result: 'A production system used by Cornerstone Accounting.',
+    challenge: 'Collect hours from several sources and apply Guam and federal tax rules across employers.',
+    built: 'Payroll with Guam and federal tax calculations, a client portal for hours and approvals, and an employee app for pay stubs and W-2s.',
+    result: 'Cornerstone Accounting runs payroll in production.',
   },
   'CSG Learning Hub': {
     challenge: 'Keep course content, student progress, reviews, and cohort work in one place.',
@@ -92,6 +93,7 @@ function CaseImage({ project }: { project: Project }) {
 
 function SelectedProject({ project }: { project: Project }) {
   const isPaused = project.status === 'Paused';
+  const isPayroll = project.title === 'Cornerstone Payroll';
   const story = caseStudies[project.title];
 
   return (
@@ -117,7 +119,12 @@ function SelectedProject({ project }: { project: Project }) {
         </details>}
         <div className="mt-5 flex flex-wrap items-center gap-3 border-t border-slate-100 pt-4">
           <div className="flex min-w-0 flex-1 flex-wrap gap-x-3 gap-y-1 text-xs font-semibold text-slate-600">{project.tags.map((tag) => <span key={tag}>{tag}</span>)}</div>
-          {project.link && !isPaused && (
+          {isPayroll && (
+            <a href="#contact" onClick={() => selectContactTopic('Business Software')} className="text-link ml-auto inline-flex min-h-11 items-center text-sm font-bold text-[var(--accent-detail)]">
+              Talk about payroll
+            </a>
+          )}
+          {project.link && !isPaused && !isPayroll && (
             <a href={project.link} target="_blank" rel="noopener noreferrer" onClick={() => track('project_link_clicked', { project_title: project.title, url: project.link })} className="text-link ml-auto inline-flex min-h-11 shrink-0 items-center gap-1.5 text-sm font-bold text-[var(--accent-detail)]">
               Visit product <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
             </a>
@@ -133,6 +140,7 @@ function SelectedProject({ project }: { project: Project }) {
 }
 
 function PortfolioProjectCard({ project }: { project: Project }) {
+  const isPayroll = project.title === 'Cornerstone Payroll';
   const canVisit = Boolean(project.link) && project.status !== 'Paused';
   const isExternal = Boolean(project.link?.startsWith('http'));
   const appStoreLink = project.status !== 'Paused' ? project.appStoreLink : undefined;
@@ -154,7 +162,7 @@ function PortfolioProjectCard({ project }: { project: Project }) {
                   className="card-link"
                 >
                   {project.title}
-                  {isExternal && <span className="sr-only"> (opens in a new tab)</span>}
+                  {isExternal && <span className="sr-only">{isPayroll ? ' sign-in (opens in a new tab)' : ' (opens in a new tab)'}</span>}
                 </a>
               ) : project.title}
             </h4>
@@ -173,6 +181,15 @@ function PortfolioProjectCard({ project }: { project: Project }) {
           >
             Case study <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
             <span className="sr-only"> for {project.title}</span>
+          </a>
+        )}
+        {isPayroll && (
+          <a
+            href="#contact"
+            onClick={() => selectContactTopic('Business Software')}
+            className="text-link relative z-10 inline-flex min-h-11 shrink-0 items-center text-xs font-bold text-[var(--accent-detail)]"
+          >
+            Talk about payroll
           </a>
         )}
         {appStoreLink && (

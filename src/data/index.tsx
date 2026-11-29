@@ -24,10 +24,6 @@ import {
   HandHeart,
 } from 'lucide-react';
 import hafalohaProduct from '../assets/hafaloha-orders-hero.webp';
-import payrollWide800 from '../assets/case-studies/payroll-wide-800.webp';
-import payrollWide1600 from '../assets/case-studies/payroll-wide-1600.webp';
-import payrollFocus560 from '../assets/case-studies/payroll-focus-560.webp';
-import payrollFocus1120 from '../assets/case-studies/payroll-focus-1120.webp';
 import csgWide800 from '../assets/case-studies/csglearn-wide-800.webp';
 import csgWide1600 from '../assets/case-studies/csglearn-wide-1600.webp';
 import csgFocus560 from '../assets/case-studies/csglearn-focus-560.webp';
@@ -162,23 +158,18 @@ export const projects: Project[] = [
   },
   {
     title: "Cornerstone Payroll",
-    subtitle: "Live Guam Payroll & Firm Operations",
-    description: "A production payroll and firm-operations system used by Cornerstone Accounting, translating Guam tax and filing rules into dependable calculations and audited workflows.",
+    subtitle: "Guam Payroll, Client Portal & Employee App",
+    description: "Guam payroll software, live for Cornerstone Accounting, with a client portal for hours and approvals and an employee app for pay stubs and W-2s, both now rolling out.",
     image: "/images/cornerstone-payroll-cp.svg",
     imageStyle: "object-contain bg-slate-50 p-8",
-    caseImage: {
-      alt: "Cornerstone Payroll home page with an illustrative pay period review showing employee, check, and filing status",
-      focus: { small: payrollFocus560, large: payrollFocus1120, width: 1120, height: 840 },
-      wide: { small: payrollWide800, large: payrollWide1600, width: 1600, height: 1000 },
-    },
     link: "https://payroll.shimizu-technology.com",
     caseStudyPath: "/work/cornerstone-payroll/",
     icon: <BookOpen className="w-5 h-5" />,
     accentColor: "bg-amber-700",
     features: [
-      "Guam payroll calculations, adjustments, approvals, and commits",
-      "Check printing, pay stubs, tax summaries, and filing support",
-      "Company switching, role controls, and audit history"
+      "Guam and federal taxes, checks, pay stubs, and year-end filing preparation",
+      "Client portal for hours and file imports, payroll approvals, and employee management",
+      "Employer-branded app for pay stubs, W-2s, and paperless delivery"
     ],
     tags: ["Payroll", "React", "Rails"],
     isFeatured: true,
