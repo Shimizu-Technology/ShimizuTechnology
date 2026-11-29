@@ -333,10 +333,10 @@ test('small links and disclosures keep 44px touch targets', async ({ page }) => 
   for (const target of targets) expect((await target.boundingBox())?.height).toBeGreaterThanOrEqual(44);
 
   await page.goto('/work/');
-  const traceBuddy = page.locator('#tracebuddy');
-  await expect(traceBuddy.getByRole('heading').getByRole('link')).toHaveClass(/card-link/);
-  const appStore = page.getByRole('link', { name: /App Store for TraceBuddy/ });
-  await expect(appStore).toHaveAttribute('href', 'https://apps.apple.com/us/app/tracebuddy-gu/id6779658138');
+  const recipes = page.locator('#hafa-recipes');
+  await expect(recipes.getByRole('heading').getByRole('link')).toHaveClass(/card-link/);
+  const appStore = page.getByRole('link', { name: /App Store for Håfa Recipes|App Store for Hafa Recipes/ });
+  await expect(appStore).toHaveAttribute('href', 'https://apps.apple.com/us/app/h%C3%A5fa-recipes/id6755892896');
   expect((await appStore.boundingBox())?.height).toBeGreaterThanOrEqual(44);
   // A tool's whole cell is its link target.
   const cell = page.locator('.work-tool').filter({ hasText: 'Media Tools' });
@@ -376,7 +376,7 @@ for (const width of [390, 800, 1280]) {
 test('portfolio statuses, links, and counts reflect the current inventory', async ({ page }) => {
   await page.goto('/work/');
   await expect(page.getByRole('status')).toHaveText('19 projects');
-  await expect(page.locator('.work-grid .story-card')).toHaveCount(8);
+  await expect(page.locator('.work-grid .story-card')).toHaveCount(9);
   const card = (id: string) => page.locator('#' + id);
   await expect(card('hafaloha-orders')).toContainText('Seasonal');
   await expect(card('hafaloha-orders').getByRole('link')).toHaveAttribute('href', '/work/hafaloha-orders/');

@@ -73,6 +73,13 @@ const cardDetails = {
     alt: 'HafaPass marketplace showing its ticket and event discovery interface',
     linkLabel: 'Visit HafaPass',
   },
+  tracebuddy: {
+    category: 'Our product · Creative',
+    outcome: 'People trace reference pictures onto paper with a phone or tablet camera, then practice with step-by-step drawing lessons.',
+    cardImage: { src: '/images/tracebuddy-icon.webp', width: 512, height: 512 },
+    alt: 'TraceBuddy app icon: a smiling crayon drawing a star',
+    linkLabel: 'Try TraceBuddy',
+  },
 } satisfies Record<string, WorkCardDetails>;
 
 const selectedIds = ['marianas-open', 'cornerstone-payroll', 'hafaloha-orders', 'aire-services', 'hafagolf', 'hafa-code'] as const;
@@ -92,4 +99,5 @@ export const galleryWork = [
   workCard('aire-aviation'),
   workCard('hafa-code'),
   workCard('hafapass'),
+  workCard('tracebuddy'),
 ];

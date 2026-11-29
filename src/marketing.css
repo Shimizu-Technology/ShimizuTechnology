@@ -513,3 +513,8 @@
   .marketing-actions { gap: .45rem 1rem; }
   .marketing-hero .marketing-actions { flex-direction: column; align-items: flex-start; }
 }
+
+/* App icons read as icons: round the corners like iOS does. */
+.story-media-mark img[src$="tracebuddy-icon.webp"] {
+  border-radius: 22%;
+}
