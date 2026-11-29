@@ -54,13 +54,14 @@ for (const route of caseStudyRoutes) {
     const parsed = JSON.parse(jsonLd!);
     expect(parsed['@graph'][0].url).toBe(route.canonical);
 
-    // Challenge -> What we built -> Result + Who this is for + CTA to /#contact
+    // Challenge -> What we built -> Result + Who this is for + CTA to contact
     await expect(page.getByText('01 · The challenge')).toBeVisible();
     await expect(page.getByText('02 · What we built')).toBeVisible();
     await expect(page.getByText('03 · The result')).toBeVisible();
     await expect(page.getByText('Who this is for')).toBeVisible();
 
-    const contactHref = route.slug === 'cornerstone-payroll' ? '/?topic=payroll#contact' : '/#contact';
+    const topic = route.slug === 'cornerstone-payroll' ? 'payroll' : route.slug === 'marianas-open' ? 'website' : 'events';
+    const contactHref = `/contact/?topic=${topic}`;
     const contactCtas = page.locator(`a[href="${contactHref}"]`);
     expect(await contactCtas.count()).toBeGreaterThanOrEqual(2);
     await expect(contactCtas.first()).toBeVisible();
@@ -132,6 +133,7 @@ async function expectPayrollPublicContent(page: Page) {
     await expect(still.getByText('Demo data · all names fictional', { exact: true })).toBeVisible();
     await expect(img).toHaveAttribute('alt', /Demo data · all names fictional\.$/);
     await expect(img).toHaveAttribute('loading', 'lazy');
+    await expect(img).toHaveAttribute('src', index === 0 ? '/images/payroll/employer-review.webp' : '/images/payroll/employee-home.webp');
     await expect(still.locator('figcaption')).toBeVisible();
     await expect(still.locator('a, button, input, textarea')).toHaveCount(0);
   }
@@ -140,7 +142,7 @@ async function expectPayrollPublicContent(page: Page) {
   const payrollCtas = main.getByRole('link', { name: 'Talk about payroll' });
   await expect(payrollCtas).toHaveCount(2);
   for (const cta of await payrollCtas.all()) {
-    await expect(cta).toHaveAttribute('href', '/?topic=payroll#contact');
+    await expect(cta).toHaveAttribute('href', '/contact/?topic=payroll');
   }
   await expect(main.getByRole('link', { name: 'hello@shimizu-technology.com' }))
     .toHaveAttribute('href', 'mailto:hello@shimizu-technology.com');
@@ -198,17 +200,17 @@ test('Case study mobile menu keeps 44px touch targets and restores scroll on Esc
 });
 
 for (const width of [390, 1440]) {
-  test(`payroll CTAs select the Business Software inquiry topic at ${width}px`, async ({ page }) => {
+  test(`payroll CTAs select the Payroll inquiry topic at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     for (const ctaIndex of [0, 1]) {
       await page.goto('/work/cornerstone-payroll/');
       await page.getByRole('link', { name: 'Talk about payroll', exact: true }).nth(ctaIndex).click();
 
-      await expect(page).toHaveURL(/\/\?topic=payroll#contact$/);
+      await expect(page).toHaveURL(/\/contact\/\?topic=payroll$/);
       await expect(page.getByRole('heading', { name: 'Tell us what you want to improve.' })).toBeInViewport();
-      const topic = page.getByRole('button', { name: 'Business Software', exact: true });
+      const topic = page.getByRole('button', { name: 'Payroll', exact: true });
       await expect(topic).toHaveAttribute('aria-pressed', 'true');
-      await expect(page.locator('#contact input[name="topic"]')).toHaveValue('Business Software');
+      await expect(page.locator('#contact input[name="topic"]')).toHaveValue('Payroll');
       await topic.click();
       await expect(page.locator('#contact input[name="topic"]')).toHaveValue('');
     }

@@ -10,10 +10,7 @@ import {
   Smartphone,
   Globe2,
   Settings,
-  Users,
   Code2,
-  Zap,
-  Rocket,
   FileText,
   Clock,
   Swords,
@@ -21,7 +18,6 @@ import {
   ShieldCheck,
   Ticket,
   Dumbbell,
-  HandHeart,
 } from 'lucide-react';
 import hafalohaProduct from '../assets/hafaloha-orders-hero.webp';
 import csgWide800 from '../assets/case-studies/csglearn-wide-800.webp';
@@ -76,20 +72,6 @@ export interface InternalTool {
   accentColor: string;
   features: string[];
   tags: string[];
-}
-
-export interface Service {
-  icon: React.ReactNode;
-  title: string;
-  description: string;
-  iconBg: string;
-  iconColor: string;
-}
-
-export interface WorkflowStep {
-  icon: React.ReactNode;
-  title: string;
-  description: string;
 }
 
 //
@@ -452,22 +434,6 @@ export const projects: Project[] = [
     status: "In development"
   },
   {
-    title: "Flex and Care",
-    subtitle: "Caregiver Guidance Prototype",
-    description: "A prototype that helps family caregivers in Guam find practical guidance and local resources, built for a partner conversation. It is not a clinical or medical service.",
-    gradientBg: "from-teal-700 via-cyan-800 to-slate-950",
-    link: "https://care.shimizu-technology.com",
-    icon: <HandHeart className="w-5 h-5" />,
-    accentColor: "bg-teal-700",
-    features: [
-      "Caregiver guidance in plain language",
-      "Local resource discovery for Guam",
-      "Prototype for partner feedback"
-    ],
-    tags: ["Caregiving", "Community", "Prototype"],
-    status: "Prototype"
-  },
-  {
     title: "Guahan Grocer",
     subtitle: "Grocery Delivery",
     description: "Guam's local grocery delivery platform connecting shoppers with stores across the island. The project is currently paused.",
@@ -528,8 +494,8 @@ export const projectGroups = [
   },
   {
     title: "Civic, Membership & Community Systems",
-    description: "Role-aware engagement, caregiving, ticketing, alumni, and community platforms with clear operational boundaries.",
-    projects: projects.filter((project) => ["Civic Engagement & Campaign Operations", "HafaPass", "FD Alumni Hub", "Flex and Care"].includes(project.title))
+    description: "Role-aware engagement, ticketing, alumni, and community platforms with clear operational boundaries.",
+    projects: projects.filter((project) => ["Civic Engagement & Campaign Operations", "HafaPass", "FD Alumni Hub"].includes(project.title))
   }
 ];
 
@@ -576,81 +542,5 @@ export const internalTools: InternalTool[] = [
       "Shareable URL state"
     ],
     tags: ["React", "TypeScript", "Luxon"]
-  }
-];
-
-//
-// SERVICES DATA
-//
-export const services: Service[] = [
-  {
-    icon: <Globe2 className="w-7 h-7" />,
-    title: "Websites & Online Presence",
-    description: "Help customers understand your services and take the next step. We build and improve business websites, inquiry forms, and online experiences around what your customers need.",
-    iconBg: "bg-green-100",
-    iconColor: "text-green-600"
-  },
-  {
-    icon: <Code2 className="w-7 h-7" />,
-    title: "Business Software",
-    description: "Give your team a clearer way to manage requests, records, approvals, and daily work. We can improve an existing application or build a focused tool around your process.",
-    iconBg: "bg-slate-100",
-    iconColor: "text-[var(--accent-detail)]"
-  },
-  {
-    icon: <Settings className="w-7 h-7" />,
-    title: "Integrations & Automation",
-    description: "Connect the tools you already use and reduce repeated entry or manual handoffs. We work through the access and limitations of your current setup before recommending a change.",
-    iconBg: "bg-orange-100",
-    iconColor: "text-orange-600"
-  },
-  {
-    icon: <Smartphone className="w-7 h-7" />,
-    title: "Mobile Applications",
-    description: "Build useful iPhone experiences for customers or staff. We handle design, development, testing, and release, with maintenance agreed as part of the scope.",
-    iconBg: "bg-slate-100",
-    iconColor: "text-[var(--accent-detail)]"
-  },
-  {
-    icon: <Brain className="w-7 h-7" />,
-    title: "Practical AI",
-    description: "Use AI where it helps people find information, process documents or media, and learn. We design around reliable sources, clear controls, and review by the people responsible for the result.",
-    iconBg: "bg-purple-100",
-    iconColor: "text-purple-600"
-  }
-];
-
-//
-// TECH STACK
-//
-export const techStack = [
-  "React", "React Native", "TypeScript", "Ruby on Rails", "FastAPI",
-  "Python", "PostgreSQL", "OpenAI", "Gemini", "Stripe",
-  "Tailwind CSS", "EasyPost", "Pinecone"
-];
-
-//
-// WORKFLOW STEPS
-//
-export const workflowSteps: WorkflowStep[] = [
-  {
-    icon: <Users className="w-6 h-6" />,
-    title: "Start with a conversation",
-    description: "Tell us what you want to improve in a 20–30-minute call or meeting. We look at your current setup and whether there's a useful next step."
-  },
-  {
-    icon: <Code2 className="w-6 h-6" />,
-    title: "Agree on a proposal",
-    description: "When the next step is clear, you receive a proposal covering the work, price, timing, and how we'll check the result. Any deeper investigation is scoped and agreed separately."
-  },
-  {
-    icon: <Zap className="w-6 h-6" />,
-    title: "Build or improve",
-    description: "After agreement and the initial payment, we configure, connect, or build the solution. You review progress at agreed checkpoints."
-  },
-  {
-    icon: <Rocket className="w-6 h-6" />,
-    title: "Test and hand over",
-    description: "We test the result with your team and show you how to use it. Ongoing support is agreed separately."
   }
 ];

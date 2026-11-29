@@ -1,7 +1,6 @@
 import type React from 'react';
 import { ArrowRight, ArrowUpRight, LockKeyhole, Wrench } from 'lucide-react';
 import {
-  projects,
   projectGroups,
   internalTools,
   portfolioCounts,
@@ -10,7 +9,7 @@ import {
   type Project,
   type ProjectStatus,
 } from '../data';
-import { selectContactTopic } from '../lib/contactTopic';
+import { contactLink } from '../lib/contactTopic';
 
 // Every badge keeps at least 4.5:1 contrast for its small text.
 const statusStyles: Record<ProjectStatus, string> = {
@@ -25,117 +24,11 @@ const statusStyles: Record<ProjectStatus, string> = {
   Paused: 'bg-slate-600 text-white',
 };
 
-const selectedProjects = projects
-  .filter((project) => project.selectedOrder !== undefined)
-  .sort((a, b) => (a.selectedOrder ?? 0) - (b.selectedOrder ?? 0));
-
-const caseStudies: Record<string, { challenge: string; built: string; result: string }> = {
-  'Hafaloha Orders': {
-    challenge: 'Handle a high-volume concert VIP launch and its fulfillment without losing orders.',
-    built: 'A custom ordering, payments, shipping, and event fulfillment platform.',
-    result: 'Hafaloha ran VIP ordering and fulfillment for its June 2026 concert with zero event-day downtime.',
-  },
-  'Cornerstone Payroll': {
-    challenge: 'Collect hours from several sources and apply Guam and federal tax rules across employers.',
-    built: 'Payroll with Guam and federal tax calculations, a client portal for hours and approvals, and an employee app for pay stubs and W-2s.',
-    result: 'Cornerstone Accounting runs payroll in production.',
-  },
-  'CSG Learn': {
-    challenge: 'Keep course content, student progress, reviews, and cohort work in one place.',
-    built: 'A private learning platform for lessons, recordings, grading, and instructor workflows.',
-    result: 'The live platform powering Code School of Guam.',
-  },
-  'Marianas Open': {
-    challenge: 'Serve competitors and fans across several countries during live events.',
-    built: 'A multilingual platform for schedules, profiles, rankings, streams, and results.',
-    result: 'A live tournament site for competitors, fans, and event operations.',
-  },
-};
-
 function StatusBadge({ status, size = 'md' }: { status: ProjectStatus; size?: 'sm' | 'md' }) {
   return (
     <span className={`font-mono-label inline-block shrink-0 whitespace-nowrap rounded-sm ${size === 'sm' ? 'px-2 py-1 text-[11px]' : 'px-2.5 py-1 text-xs'} ${statusStyles[status]}`}>
       {status}
     </span>
-  );
-}
-
-function CaseImage({ project }: { project: Project }) {
-  const image = project.caseImage;
-  if (image) {
-    return (
-      <picture>
-        {/* Tablet: the card is full width, so show the whole page. Phone and desktop: the product crop. */}
-        <source media="(min-width: 640px) and (max-width: 1023.98px)" srcSet={`${image.wide.small} 800w, ${image.wide.large} 1600w`} sizes="100vw" width={image.wide.width} height={image.wide.height} />
-        <img
-          src={image.focus.small}
-          srcSet={`${image.focus.small} 560w, ${image.focus.large} 1120w`}
-          sizes="(min-width: 1024px) 480px, 100vw"
-          alt={image.alt}
-          width={image.focus.width}
-          height={image.focus.height}
-          loading="lazy"
-          decoding="async"
-          className="case-screenshot"
-        />
-      </picture>
-    );
-  }
-  if (project.image) {
-    return <img src={project.image} alt={project.title} loading="lazy" decoding="async" width="640" height="360" className={`case-logo ${project.imageStyle || 'object-cover'}`} />;
-  }
-  return (
-    <div className={`flex h-full min-h-64 items-center justify-center bg-linear-to-br ${project.gradientBg || 'from-slate-700 to-slate-950'} text-white [&_svg]:h-16 [&_svg]:w-16`}>
-      {project.icon}
-    </div>
-  );
-}
-
-function SelectedProject({ project }: { project: Project }) {
-  const isPaused = project.status === 'Paused';
-  const isPayroll = project.title === 'Cornerstone Payroll';
-  const story = caseStudies[project.title];
-
-  return (
-    <article className={`case-study ${isPaused ? 'opacity-80' : ''}`}>
-      <div className="case-image relative overflow-hidden">
-        <CaseImage project={project} />
-      </div>
-
-      <div className="case-copy flex flex-col justify-center">
-        <div className="flex flex-wrap items-center gap-2">
-          {project.status && <StatusBadge status={project.status} />}
-          <span className="font-mono-label min-w-0 text-xs text-[var(--accent-detail)]">{project.subtitle}</span>
-        </div>
-        <h3 className="mt-3 text-2xl font-bold text-slate-950 md:text-3xl">{project.title}</h3>
-        <p className="mt-4 leading-relaxed text-slate-600">{project.description}</p>
-        {story && <details className="case-details">
-          <summary>Read the case study</summary>
-          <dl className="mt-2 space-y-3 text-sm leading-relaxed">
-          <div><dt className="font-semibold text-slate-900">The challenge</dt><dd className="text-slate-600">{story.challenge}</dd></div>
-          <div><dt className="font-semibold text-slate-900">What we built</dt><dd className="text-slate-600">{story.built}</dd></div>
-          <div><dt className="font-semibold text-slate-900">The result</dt><dd className="text-slate-600">{story.result}</dd></div>
-          </dl>
-        </details>}
-        <div className="mt-5 flex flex-wrap items-center gap-3 border-t border-slate-100 pt-4">
-          <div className="flex min-w-0 flex-1 flex-wrap gap-x-3 gap-y-1 text-xs font-semibold text-slate-600">{project.tags.map((tag) => <span key={tag}>{tag}</span>)}</div>
-          {isPayroll && (
-            <a href="#contact" onClick={() => selectContactTopic('Business Software')} className="text-link ml-auto inline-flex min-h-11 items-center text-sm font-bold text-[var(--accent-detail)]">
-              Talk about payroll
-            </a>
-          )}
-          {project.link && !isPaused && !isPayroll && (
-            <a href={project.link} target="_blank" rel="noopener noreferrer" className="text-link ml-auto inline-flex min-h-11 shrink-0 items-center gap-1.5 text-sm font-bold text-[var(--accent-detail)]">
-              Visit product <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-            </a>
-          )}
-          {!project.link && project.status === 'Private deployment' && (
-            <span className="ml-auto inline-flex shrink-0 items-center gap-1.5 text-xs font-semibold text-slate-600"><LockKeyhole className="h-3.5 w-3.5" aria-hidden="true" /> Private client deployment</span>
-          )}
-          {isPaused && <span className="ml-auto text-sm italic text-slate-600">Currently on hold</span>}
-        </div>
-      </div>
-    </article>
   );
 }
 
@@ -146,7 +39,7 @@ function PortfolioProjectCard({ project }: { project: Project }) {
   const appStoreLink = project.status !== 'Paused' ? project.appStoreLink : undefined;
 
   return (
-    <article className={`portfolio-card group relative rounded-xl border border-slate-200 bg-white p-5 ${canVisit ? 'is-linked' : ''}`}>
+    <article id={project.title === 'AIRE Services' ? 'aire-services' : undefined} className={`portfolio-card group relative rounded-xl border border-slate-200 bg-white p-5 ${canVisit ? 'is-linked' : ''}`}>
       <div className="flex items-start gap-4">
         <div className={`flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-lg ${project.image ? `border p-2 ${project.logoTileClass || 'border-slate-200 bg-white'}` : `bg-linear-to-br ${project.gradientBg || 'from-slate-700 to-slate-950'} text-white [&_svg]:h-7 [&_svg]:w-7`}`}>
           {project.image ? <img src={project.image} alt="" loading="lazy" decoding="async" width="56" height="56" className="h-full w-full object-contain" /> : project.icon}
@@ -184,8 +77,7 @@ function PortfolioProjectCard({ project }: { project: Project }) {
         )}
         {isPayroll && (
           <a
-            href="#contact"
-            onClick={() => selectContactTopic('Business Software')}
+            href={contactLink('payroll')}
             className="text-link relative z-10 inline-flex min-h-11 shrink-0 items-center text-xs font-bold text-[var(--accent-detail)]"
           >
             Talk about payroll
@@ -204,13 +96,9 @@ function PortfolioProjectCard({ project }: { project: Project }) {
 }
 
 export default function Projects({
-  showSelected = true,
-  showArchive = false,
   statusFilter = 'all',
   onResetFilter,
 }: {
-  showSelected?: boolean;
-  showArchive?: boolean;
   statusFilter?: PortfolioFilter;
   onResetFilter?: () => void;
 }) {
@@ -226,18 +114,7 @@ export default function Projects({
   return (
     <section id="projects" className="site-section bg-white">
       <div className="site-container">
-        {showSelected && <>
-        <div className="grid gap-8 lg:grid-cols-[0.8fr_1.2fr] lg:items-end">
-          <div><p className="font-mono-label section-label">Selected work</p><h2 className="section-title mt-4">Products with real users and measurable stakes.</h2></div>
-          <p className="section-intro lg:justify-self-end">From Guam payroll and education to civic operations and international events, our work turns complicated rules and workflows into software people can use.</p>
-        </div>
-        <div className="mt-9 space-y-5">{selectedProjects.map((project) => <SelectedProject key={project.title} project={project} />)}</div>
-
-        <a href="/work/" className="button-secondary mt-7">Explore all {portfolioCounts.total} projects <ArrowRight className="h-4 w-4" aria-hidden="true" /></a>
-        </>}
-
-        {showArchive && <>
-        <h2 className="sr-only">Projects by area</h2>
+        <h2 className="marketing-heading mb-4">Project archive</h2>
         <div className="mb-8 flex flex-wrap items-center justify-between gap-3 text-sm text-slate-600" aria-live="polite">
           <p>
             Showing <strong className="text-slate-950">{visibleCount}</strong> of {portfolioCounts.total} projects
@@ -287,7 +164,6 @@ export default function Projects({
             ))}
           </ul>
         </div>
-        </>}
       </div>
     </section>
   );

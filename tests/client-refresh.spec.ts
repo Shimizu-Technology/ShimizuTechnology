@@ -20,7 +20,7 @@ test('inline Netlify contact form validates, submits via mocked POST, and handle
     await route.fulfill({ status: 200, contentType: 'text/html', body: 'ok' });
   });
 
-  await page.goto('/');
+  await page.goto('/services/');
 
   // Static form detection file is shipped in dist for Netlify build-time parsing.
   if (!isDeploymentTest) {
@@ -30,14 +30,14 @@ test('inline Netlify contact form validates, submits via mocked POST, and handle
   }
 
   // Clicking a service row prefills the matching topic chip in the form.
-  await page.locator('#services a.motion-service-row').nth(1).click();
+  await page.getByRole('link', { name: 'Talk about custom software' }).click();
   const businessChip = page.locator('#contact').getByRole('button', { name: 'Business Software', exact: true });
   await expect(businessChip).toHaveAttribute('aria-pressed', 'true');
 
   const form = page.getByRole('form', { name: 'Send a project note' });
   await expect(form.locator('input[name="form-name"]')).toHaveValue('business-inquiry');
   await expect(form.locator('input[name="bot-field"]')).toBeHidden();
-  await expect(page.locator('#contact')).toContainText('within 1 business day (Guam time)');
+  await expect(page.locator('#contact')).toContainText('We reply within 2 Guam business days.');
 
   // Submitting empty fields shows an accessible validation alert without posting.
   await form.getByRole('button', { name: 'Send note' }).click();
@@ -63,7 +63,7 @@ test('inline Netlify contact form validates, submits via mocked POST, and handle
   // Retry succeeds with expected url-encoded payload.
   shouldFail = false;
   await form.getByRole('button', { name: 'Send note' }).click();
-  await expect(page.locator('#contact [role="status"]')).toContainText('Note received.');
+  await expect(page.getByRole('heading', { name: 'Note received.', level: 2 })).toBeVisible();
   expect(requests).toHaveLength(2);
 
   const submitted = new URLSearchParams(requests[1].body ?? '');
@@ -90,7 +90,7 @@ test('/work/ filters switch cleanly between live, in-progress, paused, and all p
 
   await progressBtn.click();
   await expect(progressBtn).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.locator('article.portfolio-card')).toHaveCount(4);
+  await expect(page.locator('article.portfolio-card')).toHaveCount(3);
   await expect(page.locator('#projects')).not.toContainText('Cornerstone Payroll');
 
   await pausedBtn.click();
@@ -100,7 +100,7 @@ test('/work/ filters switch cleanly between live, in-progress, paused, and all p
 
   await allBtn.click();
   await expect(allBtn).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.locator('article.portfolio-card')).toHaveCount(22);
+  await expect(page.locator('article.portfolio-card')).toHaveCount(21);
 
   // Check group ordering on Show all.
   const headings = await page.locator('#projects section h3').allTextContents();
@@ -113,7 +113,7 @@ test('/work/ filters switch cleanly between live, in-progress, paused, and all p
   ]);
 });
 
-test('mobile header CTA, brand touch target, back-to-top hiding, and zero overflow on phone', async ({ page }) => {
+test('mobile header CTA, brand touch target, and zero overflow on phone', async ({ page }) => {
   for (const width of [320, 390]) {
     await page.setViewportSize({ width, height: 844 });
     await page.goto('/');
@@ -124,14 +124,10 @@ test('mobile header CTA, brand touch target, back-to-top hiding, and zero overfl
 
     await expect(brand).toBeVisible();
     await expect(mobileCta).toBeVisible();
-    await expect(mobileCta).toHaveAttribute('href', '#contact');
+    await expect(mobileCta).toHaveAttribute('href', '/contact/?topic=general');
 
     expect((await brand.boundingBox())?.height).toBeGreaterThanOrEqual(44);
     expect((await mobileCta.boundingBox())?.height).toBeGreaterThanOrEqual(44);
-
-    // Scroll down and verify Back-to-Top stays hidden on phones so it never covers content.
-    await page.locator('#projects').scrollIntoViewIfNeeded();
-    await expect(page.getByRole('button', { name: 'Back to top' })).toBeHidden();
 
     // No horizontal overflow at this width.
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
@@ -142,33 +138,29 @@ test('homepage shows client testimonials, ways we work together, case study link
   await page.goto('/');
 
   // Uniform client logos load cleanly.
-  const logos = page.locator('.motion-logos img');
-  await expect(logos).toHaveCount(6);
+  const logos = page.locator('.client-proof-logos img');
+  await expect(logos).toHaveCount(4);
   for (const img of await logos.all()) {
     await img.scrollIntoViewIfNeeded();
     await expect.poll(() => img.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0)).toBe(true);
   }
 
-  // Homepage cards link to the three new case-study URLs.
-  await expect(page.locator('#projects a[href="/work/cornerstone-payroll/"]')).toBeVisible();
+  // Homepage stories point to the relevant Work entries.
+  await expect(page.locator('#projects a[href="/work/#aire-services"]')).toBeVisible();
   await expect(page.locator('#projects a[href="/work/marianas-open/"]')).toBeVisible();
   await expect(page.locator('#projects a[href="/work/hafaloha-orders/"]')).toBeVisible();
 
-  // Testimonials are surfaced verbatim without a carousel.
-  await expect(page.getByText('It was incredible seeing what was only a discussion of an idea come to life.')).toBeVisible();
-  await expect(page.getByText('Your technical expertise and attention to detail ensured the process was user-friendly')).toBeVisible();
-  await expect(page.getByText('The staff are raving about the training.')).toBeVisible();
-
-  // Ways we work together block includes ongoing monthly support without invented prices.
-  await expect(page.getByText('Ways we work together')).toBeVisible();
-  await expect(page.getByText('Ongoing monthly support & iteration')).toBeVisible();
+  await expect(page.getByText('The online ordering option is a valuable perk and adds to the VIP experience.', { exact: false })).toBeVisible();
+  await expect(page.locator('#process ol > li')).toHaveCount(4);
+  await expect(page.locator('#process')).toContainText('You try a free working concept');
+  await expect(page.locator('#process')).toContainText('We stay on for monthly care');
   await expect(page.locator('#process')).not.toContainText(/\$\d/);
 
   // Code School of Guam linked in #about and footer.
   await expect(page.locator('#about a[href="https://codeschoolofguam.com"]')).toBeVisible();
   await expect(page.locator('footer a[href="https://codeschoolofguam.com"]')).toBeVisible();
 
-  // LocalBusiness / ProfessionalService JSON-LD with Guam & public phone, and Gmail retained.
+  // Local business JSON-LD uses the public phone and email.
   const ldJson = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent()) ?? '{}');
   expect(ldJson['@type']).toEqual(['ProfessionalService', 'LocalBusiness']);
   expect(ldJson.telephone).toBe('+1-671-483-0219');

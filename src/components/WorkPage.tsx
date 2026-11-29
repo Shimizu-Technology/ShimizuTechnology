@@ -1,9 +1,8 @@
 import { useState } from 'react';
 import { ArrowRight } from 'lucide-react';
-import Navbar from './Navbar';
 import Projects from './Projects';
-import Contact from './Contact';
-import Footer from './Footer';
+import SiteFrame from './marketing/SiteFrame';
+import InquiryBand from './marketing/InquiryBand';
 import useInitialHashScroll from '../hooks/useInitialHashScroll';
 import { portfolioCounts, type PortfolioFilter } from '../data';
 
@@ -26,16 +25,13 @@ export default function WorkPage() {
   useInitialHashScroll();
 
   return (
-    <div className="min-h-screen bg-white">
-      <a href="#main-content" className="skip-link">Skip to content</a>
-      <Navbar />
-      <main id="main-content" tabIndex={-1}>
+    <SiteFrame>
         <section className="border-b border-[var(--border-subtle)] bg-[var(--surface-soft)] py-10 sm:py-14">
           <div className="site-container">
             <p className="font-mono-label section-label">Portfolio</p>
             <h1 className="mt-4 hero-title">Work built for real operations.</h1>
             <p className="mt-5 section-intro">
-              {portfolioCounts.total} products, pilots, and systems we&apos;ve built, from live products and private deployments to work in progress. Each entry is labeled with its current status.
+              Explore our client projects and products, from websites and event tools to private operations apps. Each entry shows its current status.
             </p>
 
             <div
@@ -79,14 +75,10 @@ export default function WorkPage() {
           </div>
         </section>
         <Projects
-          showSelected={false}
-          showArchive
           statusFilter={statusFilter}
           onResetFilter={() => setStatusFilter('all')}
         />
-        <Contact />
-      </main>
-      <Footer />
-    </div>
+        <div id="contact" className="scroll-mt-20"><InquiryBand title="What are you working on?" topic="general" label="Tell Leon about your project" /></div>
+    </SiteFrame>
   );
 }

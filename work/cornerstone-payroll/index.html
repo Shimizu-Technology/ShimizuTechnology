@@ -31,7 +31,7 @@
     <meta name="theme-color" content="#f8fafc" />
 
     <!-- Favicon -->
-    <link rel="icon" type="image/jpeg" href="/images/ShimizuTechnologyLogo.jpg" />
+    <link rel="icon" type="image/svg+xml" href="/images/shimizu-mark.svg" />
     <link rel="apple-touch-icon" href="/images/ShimizuTechnologyLogo.jpg" />
 
     <!-- Preloads -->
@@ -105,12 +105,12 @@
           <nav class="site-container" aria-label="Main navigation">
             <div class="cs-header-inner">
               <a href="/" class="cs-brand">
-                <img src="/images/ShimizuTechnologyLogo.jpg" alt="" width="36" height="36" class="h-9 w-9 rounded-full object-contain" />
+                <img src="/images/shimizu-mark.svg" alt="" width="36" height="36" class="h-9 w-9 rounded-lg object-contain" />
                 <span class="text-sm font-bold tracking-tight sm:text-lg">Shimizu Technology</span>
               </a>
               <div class="flex items-center gap-3">
                 <a href="/work/" class="cs-nav-link" aria-current="page">Work</a>
-                <a href="/?topic=payroll#contact" class="cs-btn cs-btn-primary cs-btn-compact">Let’s talk</a>
+                <a href="/contact/?topic=payroll" class="cs-btn cs-btn-primary cs-btn-compact">Let’s talk</a>
               </div>
             </div>
           </nav>
@@ -127,7 +127,7 @@
                 Cornerstone Accounting runs payroll for Guam employers. Its client portal for hours and approvals and its employee app for pay stubs and W-2s are rolling out.
               </p>
               <div class="mt-7 flex flex-wrap gap-3">
-                <a href="/?topic=payroll#contact" class="cs-btn cs-btn-primary">Talk about payroll</a>
+                <a href="/contact/?topic=payroll" class="cs-btn cs-btn-primary">Talk about payroll</a>
                 <a href="https://payroll.shimizu-technology.com" target="_blank" rel="noopener noreferrer" class="cs-btn cs-btn-secondary">Payroll sign-in</a>
               </div>
             </div>
@@ -179,7 +179,10 @@
                       <span class="font-semibold text-[var(--text-primary)]">Client portal</span>
                       <span>Demo data · all names fictional</span>
                     </div>
-                    <img src="/images/case-studies/payroll-client-summary.webp" alt="Client portal pay-period summary with employee count, gross pay, net pay, and the status Ready for your review. Demo data · all names fictional." width="1800" height="544" loading="lazy" decoding="async" class="block h-auto w-full" />
+                    <picture>
+                      <source media="(max-width: 580px)" srcset="/images/payroll/employer-review-phone.webp" width="390" height="402" />
+                      <img src="/images/payroll/employer-review.webp" alt="Client portal pay-period summary with masked gross and net pay and the status Ready for your review. Demo data · all names fictional." width="1440" height="341" loading="lazy" decoding="async" class="block h-auto w-full" />
+                    </picture>
                   </div>
                   <figcaption class="cs-media-caption">Owners see each pay period’s totals before Cornerstone finalizes payroll.</figcaption>
                 </figure>
@@ -189,7 +192,7 @@
                       <span class="font-semibold text-[var(--text-primary)]">Employee app</span>
                       <span>Demo data · all names fictional</span>
                     </div>
-                    <img src="/images/case-studies/payroll-employee-app-masked.webp" alt="Employee app home screen showing the next payday and masked pay amounts. Demo data · all names fictional." width="520" height="1086" loading="lazy" decoding="async" class="block h-auto w-full" />
+                    <img src="/images/payroll/employee-home.webp" alt="Employee app home screen showing masked pay amounts. Demo data · all names fictional." width="390" height="827" loading="lazy" decoding="async" class="block h-auto w-full" />
                   </div>
                   <figcaption class="cs-media-caption">Employees can check their pay on their phone. Amounts stay hidden until tapped.</figcaption>
                 </figure>
@@ -232,7 +235,7 @@
               <h2 class="cs-section-heading">Have a payroll project in mind?</h2>
               <p class="cs-lead mt-4">Tell us about your payroll needs. A live demo is available on request.</p>
               <div class="mt-7 flex flex-wrap gap-3">
-                <a href="/?topic=payroll#contact" class="cs-btn cs-btn-primary">Talk about payroll</a>
+                <a href="/contact/?topic=payroll" class="cs-btn cs-btn-primary">Talk about payroll</a>
                 <a href="mailto:hello@shimizu-technology.com" class="cs-btn cs-btn-secondary">hello@shimizu-technology.com</a>
               </div>
             </div>

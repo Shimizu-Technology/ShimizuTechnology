@@ -10,6 +10,11 @@ export default defineConfig({
       input: {
         home: fileURLToPath(new URL('./index.html', import.meta.url)),
         work: fileURLToPath(new URL('./work/index.html', import.meta.url)),
+        services: fileURLToPath(new URL('./services/index.html', import.meta.url)),
+        care: fileURLToPath(new URL('./services/care/index.html', import.meta.url)),
+        payroll: fileURLToPath(new URL('./payroll/index.html', import.meta.url)),
+        events: fileURLToPath(new URL('./events/index.html', import.meta.url)),
+        contact: fileURLToPath(new URL('./contact/index.html', import.meta.url)),
         caseCornerstonePayroll: fileURLToPath(new URL('./work/cornerstone-payroll/index.html', import.meta.url)),
         caseHafalohaOrders: fileURLToPath(new URL('./work/hafaloha-orders/index.html', import.meta.url)),
         caseMarianasOpen: fileURLToPath(new URL('./work/marianas-open/index.html', import.meta.url)),

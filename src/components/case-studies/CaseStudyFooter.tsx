@@ -1,5 +1,3 @@
-import shimizuLogo from '../../assets/ShimizuTechnologyLogo.jpg';
-
 export default function CaseStudyFooter({ contactHref }: { contactHref: string }) {
   return (
     <footer className="bg-[#07101f] py-10 text-white">
@@ -12,25 +10,34 @@ export default function CaseStudyFooter({ contactHref }: { contactHref: string }
               className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full"
             >
               <img
-                src={shimizuLogo}
+                src="/images/shimizu-mark.svg"
                 alt=""
                 width="36"
                 height="36"
-                className="h-9 w-9 rounded-full object-contain"
+                className="h-9 w-9 rounded-lg object-contain"
               />
             </a>
             <div>
               <span className="block font-semibold">Shimizu Technology</span>
-              <span className="text-sm text-slate-300">Websites, software &amp; automation · Guam</span>
+              <a href="mailto:hello@shimizu-technology.com" className="inline-flex min-h-11 items-center text-sm text-slate-300 underline underline-offset-4">hello@shimizu-technology.com</a>
             </div>
           </div>
 
           <nav aria-label="Footer navigation" className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-sm">
-            <a href="/#services" className="inline-flex min-h-11 items-center px-2 text-slate-300 hover:text-white active:text-white">
+            <a href="/services/" className="inline-flex min-h-11 items-center px-2 text-slate-300 hover:text-white active:text-white">
               Services
             </a>
             <a href="/work/" className="inline-flex min-h-11 items-center px-2 text-slate-300 hover:text-white active:text-white">
-              Portfolio
+              Work
+            </a>
+            <a href="/payroll/" className="inline-flex min-h-11 items-center px-2 text-slate-300 hover:text-white active:text-white">
+              Payroll
+            </a>
+            <a href="/events/" className="inline-flex min-h-11 items-center px-2 text-slate-300 hover:text-white active:text-white">
+              Events
+            </a>
+            <a href="/services/care/" className="inline-flex min-h-11 items-center px-2 text-slate-300 hover:text-white active:text-white">
+              Care
             </a>
             <a href="/#about" className="inline-flex min-h-11 items-center px-2 text-slate-300 hover:text-white active:text-white">
               About
