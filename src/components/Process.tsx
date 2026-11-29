@@ -44,7 +44,7 @@ export default function Process() {
         </ol>
         <section id="free-concept" className="free-concept" aria-labelledby="free-concept-title">
           <div>
-            <h3 id="free-concept-title">See your idea working before you pay for a build.</h3>
+            <h3 id="free-concept-title">See it working before you commit.</h3>
             <p>After a 20-minute call, if your project has a clear starting point, we build a small working concept at no charge. You get real screens you can click through on your phone or laptop.</p>
             <a href={contactLink()} className="button-primary">Ask about a free concept <ArrowRight size={17} aria-hidden="true" /></a>
           </div>

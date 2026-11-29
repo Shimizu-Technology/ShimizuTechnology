@@ -4,7 +4,7 @@ import { expect, test } from '@playwright/test';
 const deploymentTest = process.env.DEPLOY_ROUTE_TEST === '1';
 
 const pages = [
-  { path: '/', title: /Tell us what’s slowing your business down/, share: 'home' },
+  { path: '/', title: /Modern software\. Local hands\./, share: 'home' },
   { path: '/work/', title: /Work built for real operations/, share: 'work' },
   { path: '/services/', title: /Build what makes the work easier/, share: 'services' },
   { path: '/services/care/', title: /Keep your website or app running/, share: 'care' },

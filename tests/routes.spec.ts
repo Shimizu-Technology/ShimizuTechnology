@@ -76,7 +76,7 @@ test('non-remote routes preserve the Shimizu Technology site', async ({ page }) 
 
   expect(response?.ok()).toBeTruthy();
   await expect(page.getByRole('heading', { level: 1 })).toContainText(
-    'Tell us what’s slowing your business down.',
+    'Modern software. Local hands.',
   );
   await expect(page).toHaveTitle(
     'Websites and Software in Guam | Shimizu Technology',
@@ -114,7 +114,7 @@ test('contact deep link lands on the inquiry panel after the home page loads', a
 
 test('malformed fragments leave the homepage available', async ({ page }) => {
   await page.goto('/#%');
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('Tell us what’s slowing your business down.');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Modern software. Local hands.');
 });
 
 test('mobile menu closes on Escape and restores focus to its trigger', async ({ page }) => {
@@ -137,7 +137,7 @@ test('the company site renders from the first bundle without waiting for analyti
   const response = await page.goto('/');
 
   expect(response?.ok()).toBeTruthy();
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('Tell us what’s slowing your business down.');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Modern software. Local hands.');
   // Scripts that started before the load event; PostHog (when configured) is requested only afterwards, at idle.
   const scriptsBeforeLoad = await page.evaluate(() => {
     const [navigation] = performance.getEntriesByType('navigation') as PerformanceNavigationTiming[];
@@ -217,7 +217,7 @@ test('failed font and project logo requests preserve the inquiry path under redu
   await page.route('**/fonts/*.woff2', (route) => route.abort());
   await page.route('**/images/motion/marianasopen-rankings-*.webp', (route) => route.abort());
   await page.goto('/');
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('Tell us what’s slowing your business down.');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Modern software. Local hands.');
   await page.getByRole('link', { name: 'Tell Leon about your project', exact: true }).click();
   await expect(page.getByRole('link', { name: /Email us hello@shimizu-technology\.com/ })).toBeVisible();
   expect(await page.evaluate(() => getComputedStyle(document.documentElement).scrollBehavior)).toBe('auto');
