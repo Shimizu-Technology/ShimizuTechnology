@@ -18,7 +18,8 @@ function readFilter(): WorkFilter {
   const { search, hash } = window.location;
   const type = new URLSearchParams(search).get('type');
   const filter = resolveWorkFilter(type);
-  const anchored = projects.find(({ id }) => '#' + id === hash);
+  const anchored = projects.find(({ id }) => '#' + id === hash)
+    ?? galleryWork.find(({ anchorAlias }) => anchorAlias && '#' + anchorAlias === hash);
   return anchored && !matches(anchored, filter) ? 'all' : filter;
 }
 

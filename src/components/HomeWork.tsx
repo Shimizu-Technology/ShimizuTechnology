@@ -2,29 +2,14 @@ import { ArrowRight } from 'lucide-react';
 
 import { selectedWork } from '../data/work';
 import { hafalohaQuote } from '../data/projectPages';
+import LogoMarquees from './LogoMarquees';
 import WorkCard from './WorkCard';
-
-const clientLogos = [
-  ['marianas', 'Marianas Open', 'marianas-open', 386, 536],
-  ['aire', 'AIRE Services', 'aire', 312, 142],
-  ['cornerstone', 'Cornerstone Accounting', 'cornerstone', 213, 81],
-  ['make-a-wish', 'Make-A-Wish Guam and CNMI', 'make-a-wish', 208, 58],
-] as const;
 
 export function ClientProof() {
   return (
     <section className="client-proof" aria-label="Guam client proof">
       <div className="site-container">
-        <div>
-          <p className="marketing-label">Built with Guam teams</p>
-          <ul className="client-proof-logos" role="list">
-            {clientLogos.map(([id, name, image, width, height]) => (
-              <li key={id} className={`client-proof-logo-${id}`}>
-                <img src={`/images/clients/${image}-white.webp`} alt={name} width={width} height={height} loading="lazy" />
-              </li>
-            ))}
-          </ul>
-        </div>
+        <LogoMarquees />
         <figure>
           <blockquote>“{hafalohaQuote.words}”</blockquote>
           <figcaption>{hafalohaQuote.attribution}</figcaption>

@@ -6,16 +6,13 @@ import {
   Plane,
 
   BookOpen,
-  Brain,
   GraduationCap,
   Smartphone,
   Globe2,
-  Settings,
   Code2,
   FileText,
   Clock,
   Swords,
-  HeartHandshake,
   ShieldCheck,
   Ticket,
   Dumbbell,
@@ -84,6 +81,7 @@ export interface InternalTool {
 export const projects: Project[] = [
   {
     id: "hafagpt",
+    projectPath: "/work/hafagpt/",
     categories: ['our-products'],
     title: "HåfaGPT",
     subtitle: "Chamorro Language Learning",
@@ -104,6 +102,7 @@ export const projects: Project[] = [
   },
   {
     id: "hafa-code",
+    projectPath: "/work/hafa-code/",
     categories: ['our-products'],
     title: "Hafa Code",
     subtitle: "Browser Coding Playground",
@@ -123,11 +122,12 @@ export const projects: Project[] = [
     status: "Live"
   },
   {
-    id: "csg-learn",
-    categories: ['our-products', 'business-software'],
-    title: "CSG Learn",
-    subtitle: "Code School Learning Platform",
-    description: "The private learning platform behind Code School of Guam: prework, class content, workshops, recordings, grading, progress tracking, and cohort management. A companion mobile app is in development.",
+    id: "code-school-of-guam",
+    projectPath: "/work/code-school-of-guam/",
+    categories: ['websites', 'our-products', 'business-software'],
+    title: "Code School of Guam",
+    subtitle: "School Website & CSG Learn",
+    description: "A public coding school website with a Python playground and a learning platform for students and instructors.",
     image: "/images/csg-logo.png",
     caseImage: {
       alt: "CSG Learn sign-in page with an illustrative learning path showing lesson progress, recordings, and course messages",
@@ -185,25 +185,6 @@ export const projects: Project[] = [
     tags: ["Civic Tech", "Operations", "Rails", "React"],
     isFeatured: true,
     status: "Private deployment"
-  },
-  {
-    id: "golf-for-wishes",
-    categories: ['events-commerce'],
-    title: "Golf for Wishes",
-    subtitle: "Make-A-Wish Event Platform",
-    description: "Registration and event management platform for Make-A-Wish Guam & CNMI, supporting charity events from signup through tournament day.",
-    image: "/images/make-a-wish-logo-blue.webp",
-    imageStyle: "object-contain bg-[#0057b8]",
-    icon: <HeartHandshake className="w-5 h-5" />,
-    accentColor: "bg-blue-600",
-    features: [
-      "Team registration and payments",
-      "Sponsor and raffle management",
-      "Admin tools for event-day operations"
-    ],
-    tags: ["Events", "Stripe", "React"],
-    isFeatured: true,
-    status: "Seasonal"
   },
   {
     id: "marianas-open",
@@ -292,32 +273,14 @@ export const projects: Project[] = [
     status: "Live"
   },
   {
-    id: "three-squares-grill",
-    categories: ['events-commerce'],
-    title: "Three Squares Grill",
-    subtitle: "Restaurant & Catering Ordering",
-    description: "Ordering platform for Three Squares and B&G Pacific, designed for catering, dine-in/takeout, and repeat restaurant workflows. The project is currently paused.",
-    image: "/images/three-squares-grill.svg",
-    imageStyle: "object-contain bg-slate-50 p-8",
-    icon: <Utensils className="w-5 h-5" />,
-    accentColor: "bg-emerald-600",
-    features: [
-      "Catering and bulk ordering flows",
-      "Admin dashboard and order management",
-      "Built for multi-location restaurant operations"
-    ],
-    tags: ["Restaurant", "React", "Rails"],
-    status: "Paused"
-  },
-  {
     id: "giaa-golf-tournament",
+    projectPath: "/work/giaa-golf-tournament/",
     categories: ['events-commerce'],
     title: "GIAA Golf Tournament",
     subtitle: "Airport Authority Event",
     description: "Custom registration and admin dashboard for the annual Edward A.P. Muna II Memorial Golf Tournament, built for reuse year after year.",
     image: "/images/giaa-logo-mark.webp",
     imageStyle: "object-contain bg-linear-to-b from-sky-50 to-blue-100 p-6",
-    link: GIAA_TOURNAMENT_RECAP_URL,
     icon: <Plane className="w-5 h-5" />,
     accentColor: "bg-blue-600",
     features: [
@@ -326,10 +289,11 @@ export const projects: Project[] = [
       "Tournament day check-in workflows"
     ],
     tags: ["Events", "Stripe", "React"],
-    status: "Seasonal"
+    status: "Past event"
   },
   {
     id: "hafa-recipes",
+    projectPath: "/work/hafa-recipes/",
     categories: ['our-products'],
     title: "Hafa Recipes",
     subtitle: "AI Recipe Extraction",
@@ -347,25 +311,6 @@ export const projects: Project[] = [
     ],
     tags: ["iOS", "React Native", "AI/ML"],
     status: "Live"
-  },
-  {
-    id: "household-cfo",
-    categories: ['business-software'],
-    title: "Household CFO",
-    subtitle: "AI Financial Workspace",
-    description: "A private pilot that combines household budgeting, financial calculators, and an AI planning assistant.",
-    gradientBg: "from-emerald-700 via-teal-700 to-slate-900",
-    link: "https://householdcfomethod.com",
-    icon: <Brain className="w-5 h-5" />,
-    accentColor: "bg-emerald-700",
-    features: [
-      "Authenticated participant and cohort workspaces",
-      "Deterministic budget, wealth, runway, and decision tools",
-      "AI guidance grounded in each household's saved context"
-    ],
-    tags: ["FinTech", "AI/ML", "React"],
-    isFeatured: true,
-    status: "Private pilot"
   },
   {
     id: "hafa-homes",
@@ -386,6 +331,7 @@ export const projects: Project[] = [
   },
   {
     id: "tracebuddy",
+    projectPath: "/work/tracebuddy/",
     categories: ['our-products'],
     title: "TraceBuddy",
     subtitle: "Camera-Assisted Drawing Practice",
@@ -402,23 +348,6 @@ export const projects: Project[] = [
     ],
     tags: ["Creative", "Mobile Web", "React"],
     status: "Live"
-  },
-  {
-    id: "jmi-dispatch",
-    categories: ['business-software'],
-    title: "JMI Dispatch",
-    subtitle: "Field Service Scheduling",
-    description: "A dispatch and scheduling workspace in private production use for JMI’s field-service team.",
-    gradientBg: "from-blue-900 via-indigo-900 to-slate-950",
-    icon: <Settings className="w-5 h-5" />,
-    accentColor: "bg-indigo-700",
-    features: [
-      "Dispatcher-friendly schedule planning",
-      "Recurring and preventive work tracking",
-      "Role-based operational dashboards"
-    ],
-    tags: ["Operations", "React", "Rails"],
-    status: "Private deployment"
   },
   {
     id: "fd-alumni-hub",
@@ -439,6 +368,7 @@ export const projects: Project[] = [
   },
   {
     id: "hafapass",
+    projectPath: "/work/hafapass/",
     categories: ['events-commerce', 'our-products'],
     title: "HafaPass",
     subtitle: "Guam Hospitality Ticketing",
@@ -493,6 +423,7 @@ export const projects: Project[] = [
   },
   {
     id: "hafagolf",
+    projectPath: "/work/hafagolf/",
     categories: ['events-commerce', 'our-products'],
     title: "HafaGolf",
     subtitle: "Tournament Registration & Operations",
@@ -502,19 +433,6 @@ export const projects: Project[] = [
     accentColor: "bg-emerald-700",
     features: ["Registration", "Sponsor portal", "Check-in and raffles"],
     tags: ["Events", "Registration"],
-    status: "Live"
-  },
-  {
-    id: "code-school-of-guam",
-    categories: ['websites', 'our-products'],
-    title: "Code School of Guam website",
-    subtitle: "Our Education Business",
-    description: "Visitors can explore local courses and try Python in the browser.",
-    link: "https://codeschoolofguam.com/",
-    icon: <GraduationCap className="w-5 h-5" />,
-    accentColor: "bg-red-600",
-    features: ["Course information", "In-browser Python runner"],
-    tags: ["Education", "Website"],
     status: "Live"
   }
 ];
