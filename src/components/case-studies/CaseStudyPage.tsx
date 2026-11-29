@@ -1,10 +1,8 @@
-import { useEffect } from 'react';
 import { ArrowLeft, ArrowRight, ArrowUpRight, CheckCircle2, Phone, Quote } from 'lucide-react';
 import CaseStudyHeader from './CaseStudyHeader';
 import CaseStudyFooter from './CaseStudyFooter';
 import SectionMark from '../SectionMark';
 import { caseStudies, caseStudyOrder, type CaseStudySlug } from '../../data/caseStudies';
-import { track } from '../../lib/analytics';
 import hafalohaMobile240 from '../../assets/hafaloha-orders-mobile-240.webp';
 import hafalohaMobile480 from '../../assets/hafaloha-orders-mobile-480.webp';
 
@@ -119,13 +117,10 @@ function PayrollStills() {
 export default function CaseStudyPage({ slug }: { slug: CaseStudySlug }) {
   const study = caseStudies[slug];
   const isPayroll = slug === 'cornerstone-payroll';
+  const contactHref = isPayroll ? '/?topic=payroll#contact' : '/#contact';
   const otherStudies = caseStudyOrder
     .filter((otherSlug) => otherSlug !== slug)
     .map((otherSlug) => caseStudies[otherSlug]);
-
-  useEffect(() => {
-    track('page_viewed', { page: `case_study_${slug}` });
-  }, [slug]);
 
   return (
     <div className="cs-page">
@@ -133,7 +128,7 @@ export default function CaseStudyPage({ slug }: { slug: CaseStudySlug }) {
         Skip to content
       </a>
 
-      <CaseStudyHeader />
+      <CaseStudyHeader contactHref={contactHref} />
 
       <main id="main-content" tabIndex={-1}>
         {/* Hero */}
@@ -168,23 +163,19 @@ export default function CaseStudyPage({ slug }: { slug: CaseStudySlug }) {
             <p className="cs-hero-summary">{study.summary}</p>
 
             <div className="mt-7 flex flex-wrap items-center gap-3">
-              <a href="/#contact" className="cs-btn cs-btn-primary">
+              <a href={contactHref} className="cs-btn cs-btn-primary">
                 {study.cta.primaryLabel} <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </a>
-              <a
-                href={study.liveUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={() =>
-                  track('project_link_clicked', {
-                    project_title: study.title,
-                    url: study.liveUrl,
-                  })
-                }
-                className="cs-btn cs-btn-secondary"
-              >
-                {study.liveUrlLabel} <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-              </a>
+              {study.liveLink && (
+                <a
+                  href={study.liveLink.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="cs-btn cs-btn-secondary"
+                >
+                  {study.liveLink.label} <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                </a>
+              )}
             </div>
 
             <div className="cs-proof-grid" aria-label="Project highlights">
@@ -490,13 +481,12 @@ export default function CaseStudyPage({ slug }: { slug: CaseStudySlug }) {
 
               <div className="rounded-2xl border border-[#2a364a] bg-[#161e2c] p-6 sm:p-8">
                 <div className="flex flex-col gap-3">
-                  <a href="/#contact" className="cs-btn cs-btn-on-dark w-full">
+                  <a href={contactHref} className="cs-btn cs-btn-on-dark w-full">
                     {study.cta.primaryLabel} <ArrowRight className="h-4 w-4" aria-hidden="true" />
                   </a>
                   {isPayroll ? (
                     <a
                       href="mailto:hello@shimizu-technology.com"
-                      onClick={() => track('contact_email_clicked')}
                       className="cs-btn cs-btn-outline-dark w-full"
                     >
                       <span className="break-all">hello@shimizu-technology.com</span>
@@ -504,7 +494,6 @@ export default function CaseStudyPage({ slug }: { slug: CaseStudySlug }) {
                   ) : (
                     <a
                       href="tel:+16714830219"
-                      onClick={() => track('contact_phone_clicked')}
                       className="cs-btn cs-btn-outline-dark w-full"
                     >
                       <Phone className="h-4 w-4" aria-hidden="true" />
@@ -521,7 +510,7 @@ export default function CaseStudyPage({ slug }: { slug: CaseStudySlug }) {
         </section>
       </main>
 
-      <CaseStudyFooter />
+      <CaseStudyFooter contactHref={contactHref} />
     </div>
   );
 }

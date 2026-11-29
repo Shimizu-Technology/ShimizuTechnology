@@ -3,7 +3,6 @@ import type { CSSProperties } from "react";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { portfolioCounts, projects } from "../data";
 import { selectContactTopic } from "../lib/contactTopic";
-import { track } from "../lib/analytics";
 
 interface SelectedCard {
   title: string;
@@ -172,7 +171,7 @@ export default function HomeWork() {
                     )}
                     <div className="motion-card-actions">
                       <a href={item.caseStudyPath} className={linkColor}>
-                        Read case study <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                        {item.title === "Hafaloha Orders" ? "Read the case study" : "Read case study"} <ArrowRight className="h-4 w-4" aria-hidden="true" />
                       </a>
                       {index === 0 ? (
                         <a
@@ -187,12 +186,6 @@ export default function HomeWork() {
                           href={project.link}
                           target="_blank"
                           rel="noopener noreferrer"
-                          onClick={() =>
-                            track("project_link_clicked", {
-                              project_title: project.title,
-                              url: project.link!,
-                            })
-                          }
                           className={secondaryLinkColor}
                         >
                           Visit product <ArrowUpRight className="h-4 w-4" aria-hidden="true" />

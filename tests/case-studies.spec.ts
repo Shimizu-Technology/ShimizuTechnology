@@ -60,7 +60,8 @@ for (const route of caseStudyRoutes) {
     await expect(page.getByText('03 · The result')).toBeVisible();
     await expect(page.getByText('Who this is for')).toBeVisible();
 
-    const contactCtas = page.locator('a[href="/#contact"]');
+    const contactHref = route.slug === 'cornerstone-payroll' ? '/?topic=payroll#contact' : '/#contact';
+    const contactCtas = page.locator(`a[href="${contactHref}"]`);
     expect(await contactCtas.count()).toBeGreaterThanOrEqual(2);
     await expect(contactCtas.first()).toBeVisible();
 
@@ -87,6 +88,8 @@ for (const route of caseStudyRoutes) {
     if (route.slug === 'hafaloha-orders') {
       await expect(page.locator('main')).toContainText('Guam brand Hafaloha');
       await expect(page.locator('main')).not.toContainText('Hawaiian businesses');
+      await expect(page.locator('main')).toContainText('850+');
+      await expect(page.locator('a[href*="hafaloha-orders.com"]')).toHaveCount(0);
       await expect(page.locator('blockquote')).toContainText('valuable perk and adds to the VIP experience');
     }
 
@@ -134,7 +137,11 @@ async function expectPayrollPublicContent(page: Page) {
   }
   await expect(main.getByText('A live demo is available on request.', { exact: false })).toBeVisible();
   await expect(main.getByRole('link', { name: 'Payroll sign-in' })).toHaveAttribute('href', 'https://payroll.shimizu-technology.com');
-  await expect(main.getByRole('link', { name: 'Talk about payroll' })).toHaveCount(2);
+  const payrollCtas = main.getByRole('link', { name: 'Talk about payroll' });
+  await expect(payrollCtas).toHaveCount(2);
+  for (const cta of await payrollCtas.all()) {
+    await expect(cta).toHaveAttribute('href', '/?topic=payroll#contact');
+  }
   await expect(main.getByRole('link', { name: 'hello@shimizu-technology.com' }))
     .toHaveAttribute('href', 'mailto:hello@shimizu-technology.com');
   await expect(main.getByText('Audit history records changes and approvals.', { exact: false })).toBeVisible();
@@ -189,3 +196,21 @@ test('Case study mobile menu keeps 44px touch targets and restores scroll on Esc
   await expect(menu).toBeHidden();
   await expect.poll(() => page.locator('body').evaluate((el) => el.style.overflow)).not.toBe('hidden');
 });
+
+for (const width of [390, 1440]) {
+  test(`payroll CTAs select the Business Software inquiry topic at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    for (const ctaIndex of [0, 1]) {
+      await page.goto('/work/cornerstone-payroll/');
+      await page.getByRole('link', { name: 'Talk about payroll', exact: true }).nth(ctaIndex).click();
+
+      await expect(page).toHaveURL(/\/\?topic=payroll#contact$/);
+      await expect(page.getByRole('heading', { name: 'Tell us what you want to improve.' })).toBeInViewport();
+      const topic = page.getByRole('button', { name: 'Business Software', exact: true });
+      await expect(topic).toHaveAttribute('aria-pressed', 'true');
+      await expect(page.locator('#contact input[name="topic"]')).toHaveValue('Business Software');
+      await topic.click();
+      await expect(page.locator('#contact input[name="topic"]')).toHaveValue('');
+    }
+  });
+}

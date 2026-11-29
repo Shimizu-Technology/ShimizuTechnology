@@ -1,6 +1,6 @@
 import { type FormEvent, useEffect, useRef, useState } from "react";
 import { ArrowRight, CheckCircle2, Loader2 } from "lucide-react";
-import { track } from "../lib/analytics";
+import { trackInquirySent } from "../lib/analytics";
 import {
   CONTACT_TOPICS,
   onContactTopicSelected,
@@ -84,7 +84,7 @@ export default function Contact() {
         throw new Error(`Submission failed with status ${response.status}`);
       }
 
-      track("contact_form_submitted", { topic: topic || "unspecified" });
+      trackInquirySent(topic);
       setName("");
       setContactInfo("");
       setMessage("");
@@ -124,7 +124,6 @@ export default function Contact() {
             <div className="mt-6 grid gap-3">
               <a
                 href="mailto:hello@shimizu-technology.com?subject=Business%20conversation"
-                onClick={() => track("contact_email_clicked")}
                 className="contact-direct-link"
               >
                 <small>Email us</small>
@@ -133,7 +132,6 @@ export default function Contact() {
               </a>
               <a
                 href="tel:+16714830219"
-                onClick={() => track("contact_phone_clicked")}
                 className="contact-direct-link"
               >
                 <small>Call us</small>

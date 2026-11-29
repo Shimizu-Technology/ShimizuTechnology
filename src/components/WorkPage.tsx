@@ -1,11 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { ArrowRight } from 'lucide-react';
 import Navbar from './Navbar';
 import Projects from './Projects';
 import Contact from './Contact';
 import Footer from './Footer';
 import useInitialHashScroll from '../hooks/useInitialHashScroll';
-import { track } from '../lib/analytics';
 import { portfolioCounts, type PortfolioFilter } from '../data';
 
 const filterOptions: { id: PortfolioFilter; label: string; count: number }[] = [
@@ -23,10 +22,6 @@ const featuredCaseStudies = [
 
 export default function WorkPage() {
   const [statusFilter, setStatusFilter] = useState<PortfolioFilter>('in-use');
-
-  useEffect(() => {
-    track('page_viewed', { page: 'portfolio' });
-  }, []);
 
   useInitialHashScroll();
 

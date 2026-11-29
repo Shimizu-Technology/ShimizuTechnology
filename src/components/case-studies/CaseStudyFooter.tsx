@@ -1,6 +1,6 @@
 import shimizuLogo from '../../assets/ShimizuTechnologyLogo.jpg';
 
-export default function CaseStudyFooter() {
+export default function CaseStudyFooter({ contactHref }: { contactHref: string }) {
   return (
     <footer className="bg-[#07101f] py-10 text-white">
       <div className="site-container">
@@ -35,7 +35,7 @@ export default function CaseStudyFooter() {
             <a href="/#about" className="inline-flex min-h-11 items-center px-2 text-slate-300 hover:text-white active:text-white">
               About
             </a>
-            <a href="/#contact" className="inline-flex min-h-11 items-center px-2 text-slate-300 hover:text-white active:text-white">
+            <a href={contactHref} className="inline-flex min-h-11 items-center px-2 text-slate-300 hover:text-white active:text-white">
               Contact
             </a>
             <a

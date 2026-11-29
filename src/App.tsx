@@ -12,15 +12,9 @@ import About from './components/About';
 import Contact from './components/Contact';
 import Footer from './components/Footer';
 import useInitialHashScroll from './hooks/useInitialHashScroll';
-import { track } from './lib/analytics';
 
 function App() {
   const [showBackToTop, setShowBackToTop] = useState(false);
-
-  // Track page view on component mount
-  useEffect(() => {
-    track('page_viewed', { page: 'homepage' });
-  }, []);
 
   useInitialHashScroll();
   useHomeMotion();
