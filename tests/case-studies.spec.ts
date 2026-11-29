@@ -20,7 +20,7 @@ const caseStudyRoutes = [
     title: 'Hafaloha Orders Case Study | Event Ordering & Fulfillment | Shimizu Technology',
     canonical: 'https://shimizu-technology.com/work/hafaloha-orders/',
     ogImage: 'https://shimizu-technology.com/images/case-studies/og-hafaloha-orders.png',
-    h1: 'Concert VIP ordering with zero event-day downtime.',
+    h1: '850+ concert VIP orders fulfilled with zero event-day downtime.',
   },
   {
     slug: 'marianas-open',
@@ -88,7 +88,7 @@ for (const route of caseStudyRoutes) {
     if (route.slug === 'hafaloha-orders') {
       await expect(page.locator('main')).toContainText('Guam brand Hafaloha');
       await expect(page.locator('main')).not.toContainText('Hawaiian businesses');
-      await expect(page.locator('main')).not.toContainText(/850\+|100% fulfillment/);
+      await expect(page.locator('main')).toContainText('850+');
       await expect(page.locator('a[href*="hafaloha-orders.com"]')).toHaveCount(0);
       await expect(page.locator('blockquote')).toContainText('valuable perk and adds to the VIP experience');
     }

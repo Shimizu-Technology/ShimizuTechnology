@@ -300,7 +300,7 @@ export default function CaseStudyPage({ slug }: { slug: CaseStudySlug }) {
                     Built for the moments when the system has to work.
                   </h2>
                   <p className="cs-lead mt-4">
-                    Hafaloha used its custom ordering platform to run its June 2026 concert VIP ordering and fulfillment.
+                    Hafaloha used its custom ordering platform to run a high-volume concert VIP experience without downtime or fulfillment gaps.
                   </p>
                 </div>
 

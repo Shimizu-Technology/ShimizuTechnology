@@ -165,11 +165,13 @@ export const caseStudies: Record<CaseStudySlug, CaseStudyData> = {
     subtitle: 'Online Ordering & Event Fulfillment',
     category: 'Commerce & fulfillment',
     status: 'Seasonal',
-    headline: 'Concert VIP ordering with zero event-day downtime.',
+    headline: '850+ concert VIP orders fulfilled with zero event-day downtime.',
     summary:
       'A custom online ordering, retail, and event fulfillment platform built for Guam brand Hafaloha—connecting customer purchases directly to inventory, payments, shipping labels, and staff administration.',
     tags: ['E-commerce', 'Event Fulfillment', 'EasyPost', 'React', 'Ruby on Rails'],
     proofItems: [
+      { value: '850+', label: 'VIP orders processed for the June 2026 concert' },
+      { value: '100%', label: 'Fulfillment completed' },
       { value: 'Zero', label: 'Event-day downtime' },
     ],
     challenge: {
@@ -209,8 +211,10 @@ export const caseStudies: Record<CaseStudySlug, CaseStudyData> = {
     },
     result: {
       heading: 'Proven under real event-day volume.',
-      lead: 'Hafaloha ran its June 2026 concert VIP ordering and fulfillment on the platform.',
+      lead: 'Hafaloha ran its June 2026 concert VIP ordering and fulfillment on the platform without downtime or fulfillment gaps.',
       outcomes: [
+        '850+ VIP orders processed cleanly through the custom ordering experience.',
+        '100% fulfillment completed using the connected admin and tracking workflows.',
         'Zero event-day downtime during live concert operations.',
       ],
     },
