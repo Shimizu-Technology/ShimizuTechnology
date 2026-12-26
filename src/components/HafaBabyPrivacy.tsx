@@ -68,7 +68,7 @@ export default function HafaBabyPrivacy({ contact }: { contact: ReactNode }) {
     <h2 id="deletion" tabIndex={-1}>Deleting your information</h2>
     <p>We keep your information until you delete it.</p>
     <ul>
-      <li><strong>One entry or photo:</strong> Journal entries, milestones, doctor questions and photos go to Recently Deleted for 30 days, then are erased. You can erase them sooner with Delete now. Other entries, papers and Ask chats are erased right away.</li>
+      <li><strong>One entry, photo, video or paper:</strong> Journal entries, milestones and doctor questions go to Recently Deleted for 30 days, with everything attached to them, then are erased. So does a photo, video or paper you take off any entry. You can erase them sooner with Delete now. Other entries, such as care logs and visits, are erased right away with their videos and papers, but their photos stay in Recently Deleted for 30 days. Ask chats are erased right away.</li>
       <li><strong>Your Baby data:</strong> Settings → Privacy &amp; data → Delete my Baby data. If you’re in a family, leave it or delete it first. Your Håfa account, Recipes and Workouts stay.</li>
       <li><strong>Your whole Håfa account:</strong> Settings → Privacy &amp; data → Delete my entire Håfa account. This covers Baby, Recipes and Workouts. What you logged in a family stays with the other parents, without your account attached. If you’re the last parent, the family is erased too.</li>
     </ul>
