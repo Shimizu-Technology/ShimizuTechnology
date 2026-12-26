@@ -501,6 +501,7 @@ for (const [slug, name, homeTitle, homeDesc] of [
     '/terms': ['Terms of Use', ' terms of use', `Rules for using ${name}, sharing workouts to Discover, and training safely.`],
     '/delete-account': ['Account Deletion', ' account deletion', `How to delete your ${name} data or your whole Håfa account, and what is deleted or kept.`],
   };
+  const deletionHeading = slug === 'baby' ? 'Deleting your information' : 'Account and data deletion';
   const navLabel: Record<string, string> = { '/support': 'Support', '/privacy': 'Privacy', '/terms': 'Terms' };
   for (const suffix of ['', '/support', '/privacy', ...(slug === 'workouts' ? ['/terms', '/delete-account'] : [])]) {
     test(`${base}${suffix} renders product content, metadata and navigation`, async ({ page }) => {
@@ -527,7 +528,7 @@ for (const [slug, name, homeTitle, homeDesc] of [
         await expect(page.getByRole('link', { name: 'support@shimizu-technology.com' }).first()).toHaveAttribute('href', /^mailto:support@shimizu-technology\.com\?subject=/);
         if (suffix === '/terms') await expect(page.getByRole('heading', { name: 'What isn’t allowed' })).toBeVisible();
         else if (suffix === '/delete-account') await expect(page.getByRole('heading', { name: 'Delete in the app' })).toBeVisible();
-        else await expect(page.getByRole('heading', { name: 'Account and data deletion' })).toBeVisible();
+        else await expect(page.getByRole('heading', { name: suffix === '/privacy' ? deletionHeading : 'Account and data deletion' })).toBeVisible();
       } else {
         await expect(page.getByText(/no (public )?App Store download (link here )?yet/)).toBeVisible();
         expect(await page.locator('a[href*="apps.apple.com"]').count()).toBe(0);
@@ -553,7 +554,7 @@ for (const [slug, name, homeTitle, homeDesc] of [
     await page.getByRole('navigation', { name, exact: true }).getByRole('link', { name: 'Privacy', exact: true }).click();
     await expect(page).toHaveTitle(`${name} Privacy Policy | Shimizu Technology`);
     await page.goto(base + '/privacy#deletion');
-    await expect(page.getByRole('heading', { name: 'Account and data deletion' })).toBeFocused();
+    await expect(page.getByRole('heading', { name: deletionHeading })).toBeFocused();
     if (slug === 'baby') {
       for (const suffix of ['/terms', '/delete-account']) {
         await page.goto(base + suffix);
@@ -629,7 +630,7 @@ for (const slug of ['workouts', 'baby']) {
     }
     await page.goto(`/hafa-${slug}/privacy`);
     await expect(page).toHaveTitle(`Håfa ${slug === 'baby' ? 'Baby' : 'Workouts'} Privacy Policy | Shimizu Technology`);
-    await expect(page.getByRole('heading', { name: 'Storage and service providers' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: slug === 'baby' ? 'Companies that help us run the app' : 'Storage and service providers' })).toBeVisible();
     expect(requests.filter((url) => /posthog|\/assets\/main-/.test(url))).toEqual([]);
     await page.emulateMedia({ colorScheme: 'dark' });
     await expect(page.locator('meta[name="theme-color"][media="(prefers-color-scheme: dark)"]')).toHaveAttribute('content', '#1c292b');
