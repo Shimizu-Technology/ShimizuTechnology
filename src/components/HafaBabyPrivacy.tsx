@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 /** Håfa Baby's privacy policy. Change the date below whenever the wording changes. */
 export default function HafaBabyPrivacy({ contact }: { contact: ReactNode }) {
   return <>
-    <p>Last updated: December 26, 2026. Håfa Baby is made by Shimizu Technology in Guam. This policy covers the Håfa Baby app and its web pages. Questions or requests: {contact}.</p>
+    <p>Last updated: December 27, 2026. Håfa Baby is made by Shimizu Technology in Guam. This policy covers the Håfa Baby app and its web pages. Questions or requests: {contact}.</p>
     <p><strong>The short version:</strong> Your baby’s records are private to you and the people you invite. We don’t show ads, sell your information or track you across other apps and websites. AI features are off until you turn them on.</p>
 
     <h2>Your account</h2>
@@ -23,13 +23,13 @@ export default function HafaBabyPrivacy({ contact }: { contact: ReactNode }) {
       <li>Your Ask questions and the answers.</li>
     </ul>
     <p>Some of this is sensitive health information about you and your child. We use it to run the app for you and the people you share with.</p>
-    <p>We remove the location and camera details from photos when you upload them. <strong>We don’t remove them from videos</strong>, so a video may still carry where and when it was taken.</p>
+    <p>We remove the hidden location and camera details from the photos and videos you add. Videos added with a version of the app before 1.2.0 (102) may still carry where and when they were taken.</p>
 
     <h2>Who can see it</h2>
     <p>You start with a personal space that only you can see. You can also create a family and invite people to it.</p>
     <ul>
       <li><strong>Parents</strong> in the family can see and change what’s in the family space, and their Ask can read it.</li>
-      <li><strong>Caregivers</strong> can log care and see care logs, routines, basic visit times and the child’s profile. They can’t see saved posts, doctor questions, journal entries, Birth day entries, private visit details, your list of people to call, or most photos. A parent can choose to show a moment or a milestone’s photos to them. Their Ask can’t read family records.</li>
+      <li><strong>Caregivers</strong> can log care and see care logs, routines, the calendar and the child’s profile. For a doctor visit, they see its name, time, place and who’s going, but not its notes, results or papers. For other events, they see the notes too. They can’t see saved posts, doctor questions, journal entries, Birth day entries, your list of people to call, or most photos. A parent can choose to show a moment or a milestone’s photos to them. Their Ask can’t read family records.</li>
       <li><strong>Only you</strong> can see your Ask chats and anything marked Just me.</li>
     </ul>
     <p>When you’re in a family, a parent’s new entries start out shared. You can mark an entry <strong>Just me</strong>, or change how new entries start in Settings → Sharing. Care logs always follow the baby.</p>
