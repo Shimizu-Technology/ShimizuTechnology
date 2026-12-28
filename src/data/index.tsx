@@ -26,7 +26,7 @@ import moWide1600 from '../assets/case-studies/marianasopen-wide-1600.webp';
 import moFocus560 from '../assets/case-studies/marianasopen-focus-560.webp';
 import moFocus1120 from '../assets/case-studies/marianasopen-focus-1120.webp';
 
-export const GIAA_TOURNAMENT_RECAP_URL = "https://www.guamairport.com/docs/pages/corporate/media-center/monthly-newsletter/giaa-monthly-newsletter-volume-fy26-issue-no-4-2026020907.pdf#page=12";
+export { GIAA_TOURNAMENT_RECAP_URL } from "./links";
 
 // Types
 export type WorkCategory = 'websites' | 'business-software' | 'events-commerce' | 'our-products';

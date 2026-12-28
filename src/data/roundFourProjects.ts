@@ -1,4 +1,5 @@
 import type { ProjectPageData, ProjectScreen } from './projectPages';
+import { GIAA_TOURNAMENT_RECAP_URL } from './links';
 
 function capture(
   id: string,
@@ -13,7 +14,7 @@ export const roundFourProjects = {
   hafagolf: {
     name: 'HafaGolf',
     category: 'Our product · Golf tournaments',
-    description: 'HafaGolf helps golf committees run tournaments like Golf for Wishes for Make-A-Wish Guam & CNMI.',
+    description: 'HafaGolf helps golf committees handle sign-ups, sponsors, check-in, and raffles.',
     topic: 'events',
     ownProduct: true,
     facts: {
@@ -29,8 +30,7 @@ export const roundFourProjects = {
       'Built digital raffle sales, a prize list, and a public draw board.',
     ],
     screens: [
-      capture('golf-for-wishes-tournament-desktop', 'Golf for Wishes', 'Golfers find the date, team format, fee, and registration link together.', { height: 700, demo: true, layout: 'wide' }),
-      capture('hafagolf-registrations-desktop', 'Team roster', 'Organizers track registrations, payments, and the waitlist.', { height: 934, demo: true }),
+      capture('hafagolf-registrations-desktop', 'Team roster', 'Organizers track registrations, payments, and the waitlist.', { height: 934, demo: true, layout: 'wide' }),
       capture('hafagolf-sponsors-desktop', 'Sponsor workspace', 'Organizers assign player slots and share access with sponsors.', { height: 770, demo: true }),
       capture('hafagolf-raffle-desktop', 'Raffle workspace', 'Raffle staff manage prizes, ticket sales, and the banquet draw.', { height: 786, demo: true }),
       capture('hafagolf-check-in-phone', 'Mobile check-in', 'Volunteers look up teams, confirm waivers, and mark golfers checked in.', { height: 3045, demo: true, layout: 'phone' }),
@@ -43,6 +43,7 @@ export const roundFourProjects = {
     topic: 'events',
     facts: {
       client: 'Guam International Airport Authority', type: 'Tournament registration and staff operations', status: 'Past event',
+      link: { href: GIAA_TOURNAMENT_RECAP_URL, label: 'Read the tournament recap' },
     },
     hero: capture('giaa-registration-desktop', 'Tournament registration', 'Golfers start registration with their contact details.', { height: 669, demo: true }),
     outcomes: [
@@ -144,10 +145,10 @@ export const roundFourProjects = {
       'Made it possible to save recipes from videos, websites, text, or photos.',
       'Built a cooking view with serving adjustments and timers.',
       'Connected the weekly meal plan to a shared grocery list grouped by recipe.',
-      'Published a website where visitors can try a sample recipe.',
+      'Published a website that shows how saving, cooking, and planning work.',
     ],
     screens: [
-      capture('hafa-recipes-recipe-page-desktop', 'Public sample recipe', 'The Chicken Kelaguen demo shows ingredients and cooking steps.', { height: 794, demo: true, layout: 'wide' }),
+      capture('hafa-recipes-recipe-page-desktop', 'Sample recipe', 'A sample Chicken Kelaguen recipe shows ingredients and cooking steps.', { height: 794, demo: true, layout: 'wide' }),
       [
         capture('hafa-recipes-ios-library-phone', 'Recipe library', 'Cooks can search saved recipes or browse their collections.', { height: 2434, demo: true, layout: 'phone' }),
         capture('hafa-recipes-ios-recipe-phone', 'Cooking view', 'The recipe shows servings, timing, and an ingredient checklist.', { height: 2434, demo: true, layout: 'phone' }),

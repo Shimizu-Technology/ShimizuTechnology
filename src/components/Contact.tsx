@@ -1,4 +1,4 @@
-import { type FormEvent, useRef, useState } from "react";
+import { type FormEvent, useEffect, useRef, useState } from "react";
 import { ArrowRight, CheckCircle2, Loader2 } from "lucide-react";
 import { trackInquirySent } from "../lib/analytics";
 import {
@@ -32,6 +32,27 @@ export default function Contact({ standalone = false }: { standalone?: boolean }
   };
   const [submitState, setSubmitState] = useState<SubmitState>("idle");
   const statusRef = useRef<HTMLDivElement>(null);
+
+  // "Let's talk" and the other contact links load a fresh /contact/ page, which
+  // would erase a note someone has started. Once there's a draft, go to it instead.
+  const hasDraft = Boolean(name.trim() || contactInfo.trim() || message.trim());
+  const firstEmptyField: Field = !name.trim() ? "name" : !contactInfo.trim() ? "contact" : "message";
+  useEffect(() => {
+    if (!hasDraft) return;
+    function keepDraft(event: MouseEvent) {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const link = event.target instanceof Element ? event.target.closest("a") : null;
+      if (!link || link.target === "_blank" || link.origin !== window.location.origin || link.pathname.replace(/\/$/, "") !== "/contact") return;
+      const field = { name: "contact-name", contact: "contact-info", message: "contact-message" }[firstEmptyField];
+      const target = document.getElementById(field);
+      if (!target) return;
+      event.preventDefault();
+      target.focus();
+      target.scrollIntoView({ block: "center" });
+    }
+    document.addEventListener("click", keepDraft);
+    return () => document.removeEventListener("click", keepDraft);
+  }, [hasDraft, firstEmptyField]);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
