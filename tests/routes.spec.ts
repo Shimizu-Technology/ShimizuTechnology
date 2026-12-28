@@ -774,3 +774,39 @@ test('Little Island deployment entries, sitemap, and dedicated zero-analytics ro
   await page.goto('/little-island/missing');
   await expect(page).toHaveTitle('Page not found — Little Island: Family Games');
 });
+
+test('contact links keep a note someone has started', async ({ page }) => {
+  await page.route('**/__forms.html', (route) => route.abort());
+  for (const path of ['/contact/?topic=payroll', '/']) {
+    for (const width of [390, 1440]) {
+      await page.setViewportSize({ width, height: 844 });
+      await page.goto(path);
+      const form = page.getByRole('form', { name: 'Send a project note' });
+      await form.locator('#contact-name').fill('Sample Person');
+      await form.locator('#contact-message').fill('We track shifts on paper.');
+      const topic = await form.locator('input[name="topic"]').inputValue();
+      const url = page.url();
+
+      await page.locator('header.site-header').getByRole('link', { name: 'Let’s talk' }).filter({ visible: true }).click();
+      await expect(form.locator('#contact-info')).toBeFocused();
+      await expect(form.locator('#contact-info')).toBeInViewport();
+      expect(page.url()).toBe(url);
+      await expect(form.locator('#contact-name')).toHaveValue('Sample Person');
+      await expect(form.locator('#contact-message')).toHaveValue('We track shifts on paper.');
+      await expect(form.locator('input[name="topic"]')).toHaveValue(topic);
+    }
+  }
+
+  // With nothing typed, the link still opens the contact page.
+  await page.goto('/');
+  await page.locator('header.site-header').getByRole('link', { name: 'Let’s talk' }).filter({ visible: true }).click();
+  await expect(page).toHaveURL(/\/contact\/\?topic=general$/);
+});
+
+test('project pages show no open registration for a real charity event', async ({ page }) => {
+  await page.goto('/work/hafagolf/');
+  await expect(page.locator('img[src*="golf-for-wishes"]')).toHaveCount(0);
+  await page.goto('/work/giaa-golf-tournament/');
+  await expect(page.getByText('Site offline')).toHaveCount(0);
+  await expect(page.getByRole('link', { name: 'Read the tournament recap' })).toHaveAttribute('href', /guamairport\.com/);
+});
