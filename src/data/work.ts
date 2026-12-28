@@ -1,54 +1,97 @@
-import { projects, type Project } from '.';
-import { getProjectPage, projectSlugs, type ProjectSlug } from './projectPages';
+import type { WorkFilter } from '../lib/workFilter';
+import { getProjectPage, projectSlugs, type ProjectPageData, type ProjectSlug } from './projectPages';
 
-interface WorkCardDetails {
+type WorkCategory = Exclude<WorkFilter, 'all'>;
+
+interface WorkDetails {
+  categories: readonly WorkCategory[];
+  /** One line for the card, when the project page's own description is too long for it. */
   outcome?: string;
-  statusLabel?: string;
+  past?: boolean;
+  /** An id that older links to the Work page still use. */
   anchorAlias?: string;
 }
 
-export type WorkCardData = Project & WorkCardDetails & { slug: ProjectSlug };
-
-const cardDetails: Partial<Record<ProjectSlug, WorkCardDetails>> = {
+const details: Record<ProjectSlug, WorkDetails> = {
   'marianas-open': {
+    categories: ['websites', 'events-commerce'],
     outcome: 'Competitors find events, registration, and rankings in seven languages.',
   },
   'cornerstone-payroll': {
+    categories: ['business-software'],
     outcome: 'Cornerstone Accounting runs Guam payroll, with a client portal and employee app rolling out.',
   },
   'hafaloha-orders': {
+    categories: ['events-commerce'],
     outcome: 'Hafaloha handled 850+ VIP orders with 100% fulfillment and zero downtime at its March 29, 2025 concert.',
-    statusLabel: 'Past event',
+    past: true,
   },
   'aire-services': {
+    categories: ['websites', 'business-software'],
     outcome: 'Visitors can find flight training and tours. Staff clock in and managers review hours before payroll.',
   },
-  'giaa-golf-tournament': {
-    statusLabel: 'Past event',
-  },
-  hafagolf: {
-    anchorAlias: 'golf-for-wishes',
-  },
-  'code-school-of-guam': {
-    anchorAlias: 'csg-learn',
-  },
-} satisfies Partial<Record<ProjectSlug, WorkCardDetails>>;
+  hafagolf: { categories: ['events-commerce', 'our-products'], anchorAlias: 'golf-for-wishes' },
+  'giaa-golf-tournament': { categories: ['events-commerce'], past: true },
+  hafapass: { categories: ['events-commerce', 'our-products'] },
+  'hafa-code': { categories: ['our-products'] },
+  hafagpt: { categories: ['our-products'] },
+  'hafa-recipes': { categories: ['our-products'] },
+  tracebuddy: { categories: ['our-products'] },
+  'code-school-of-guam': { categories: ['websites', 'our-products', 'business-software'], anchorAlias: 'csg-learn' },
+};
 
-const selectedSlugs = ['marianas-open', 'cornerstone-payroll', 'hafaloha-orders', 'aire-services', 'hafagolf', 'hafa-code'] as const;
-
-function workCard(slug: ProjectSlug): WorkCardData {
-  const project = projects.find(({ projectPath }) => projectPath === `/work/${slug}/`);
-  if (!project) throw new Error(`Missing portfolio project: ${slug}`);
-  return {
-    ...project,
-    slug,
-    outcome: getProjectPage(slug).description,
-    ...cardDetails[slug],
-  };
+export interface WorkProject extends WorkDetails {
+  id: ProjectSlug;
+  title: string;
+  outcome: string;
+  page: ProjectPageData;
 }
 
-export const selectedWork = selectedSlugs.map(workCard);
-export const galleryWork = [
-  ...selectedWork,
-  ...projectSlugs.filter((slug) => !selectedWork.some((project) => project.slug === slug)).map(workCard),
+export const work: WorkProject[] = projectSlugs.map((id) => {
+  const page = getProjectPage(id);
+  return { id, title: page.name, page, ...details[id], outcome: details[id].outcome ?? page.description };
+});
+
+export interface OtherWork {
+  id: string;
+  title: string;
+  description: string;
+  categories: readonly WorkCategory[];
+  link?: string;
+}
+
+/** Client work without a page of its own. */
+export const otherWork: OtherWork[] = [
+  {
+    id: 'cornerstone-accounting',
+    categories: ['websites', 'business-software'],
+    title: 'Cornerstone Accounting',
+    description: 'Cornerstone Accounting takes in tax clients online, keeps their documents together, and tracks each job with a checklist.',
+    link: 'https://cornerstone-accounting.tax',
+  },
+  {
+    id: 'civic-engagement',
+    categories: ['business-software'],
+    title: 'Campaign field tools',
+    description: 'Private outreach and field tools built for Guam campaigns.',
+  },
+];
+
+/** Tools built for our own use. */
+export const tools = [
+  {
+    title: 'Media Tools',
+    description: 'Turns videos, recordings, and PDFs into transcripts and summaries you can search and ask questions about.',
+    link: 'https://media.shimizu-technology.com',
+  },
+  {
+    title: 'Hafa Remote',
+    description: 'A calm iPhone remote for compatible smart TVs, now in private testing.',
+    link: '/hafa-remote',
+  },
+  {
+    title: 'Hafa Timezones',
+    description: 'Compares times across time zones and finds the hours a meeting can work for everyone.',
+    link: 'https://hafa-timezones.com',
+  },
 ];

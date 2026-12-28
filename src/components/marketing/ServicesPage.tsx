@@ -8,7 +8,7 @@ import InquiryBand from './InquiryBand';
 const websiteScope = [
   'Up to five mobile-friendly pages and a contact or quote form',
   'A staff dashboard for common changes like hours, announcements, and listings',
-  'Domain setup or transfer, SSL, and basic local search setup',
+  'Domain setup or transfer, a secure connection, and basic local search setup',
   'A preview site for review, staff training, and 30 days of bug fixes after launch',
 ];
 
@@ -16,7 +16,7 @@ export default function ServicesPage() {
   useInitialHashScroll();
 
   return (
-    <SiteFrame>
+    <SiteFrame pathname="/services/">
       <PageIntro label="Services" title="Build what makes the work easier." actions={
         <a href={contactLink()} className="button-primary">Tell our team about your project <ArrowRight size={17} aria-hidden="true" /></a>
       }>
@@ -67,7 +67,7 @@ export default function ServicesPage() {
             <h2 id="event-service-title">Event tools</h2>
           </div>
           <div>
-            <p>Use HafaPass for tickets and check-in or HafaGolf for tournament registration.</p>
+            <p>Use HåfaPass for tickets and check-in or HafaGolf for tournament registration.</p>
             <a className="marketing-link" href="/events/">Explore event tools <ArrowRight size={17} aria-hidden="true" /></a>
             <a className="marketing-link" href={contactLink('events')}>Ask about your event <ArrowRight size={17} aria-hidden="true" /></a>
           </div>
@@ -83,7 +83,7 @@ export default function ServicesPage() {
           </details>
           <details>
             <summary>How much does a custom web app cost?</summary>
-            <p>Custom web apps start at $12,000 for a focused first phase. That covers design, core workflows, staff training, and 30 days of bug fixes after launch. We quote the exact scope after a free 20-minute call.</p>
+            <p>Custom web apps start at $12,000 for a focused first phase. That includes staff training and 30 days of bug fixes after launch. Your proposal lists which tasks the first phase covers, and we quote it after a free 20-minute call.</p>
           </details>
         </div>
       </section>

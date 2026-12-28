@@ -33,7 +33,7 @@ export default function Footer() {
           </nav>
         </div>
         <div className="marketing-footer-bottom">
-          <small suppressHydrationWarning>© {new Date().getFullYear()} Shimizu Technology</small>
+          <small>© Shimizu Technology</small>
           <a href="https://codeschoolofguam.com">Code School of Guam ↗</a>
         </div>
       </div>

@@ -12,10 +12,10 @@ const clientLogos = [
 ];
 
 const productLogos = [
-  { id: 'hafapass', name: 'HafaPass', src: 'products/hafapass.svg', width: 64, height: 64 },
+  { id: 'hafapass', name: 'HåfaPass', src: 'products/hafapass.svg', width: 64, height: 64 },
   { id: 'hafagolf', name: 'HafaGolf', src: 'products/hafagolf.svg', width: 32, height: 32 },
   { id: 'hafagpt', name: 'HåfaGPT', src: 'products/hafagpt.svg', width: 48, height: 48 },
-  { id: 'hafa-recipes', name: 'Hafa Recipes', src: 'products/hafa-recipes-white.webp', width: 59, height: 96 },
+  { id: 'hafa-recipes', name: 'Håfa Recipes', src: 'products/hafa-recipes-white.webp', width: 59, height: 96 },
   { id: 'tracebuddy', name: 'TraceBuddy', src: 'tracebuddy-icon.webp', width: 512, height: 512 },
   { id: 'hafa-code', name: 'Hafa Code', src: 'products/hafa-code.svg', width: 64, height: 64 },
 ];

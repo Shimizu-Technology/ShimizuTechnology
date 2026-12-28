@@ -64,19 +64,17 @@ export default function ProjectPage({ slug, workUrl = '/work/' }: { slug: Projec
 
       <section className="project-facts" aria-label="Project facts">
         <dl className="project-container">
-          <div><dt>{project.ownProduct ? 'Owner' : 'Client'}</dt><dd>{facts.client}</dd></div>
+          <div><dt>{project.ourSchool ? 'School' : project.ownProduct ? 'Owner' : 'Client'}</dt><dd>{facts.client}</dd></div>
           <div><dt>Type</dt><dd>{facts.type}</dd></div>
           <div><dt>Status</dt><dd>{facts.status}</dd></div>
-          <div><dt>Link</dt><dd>{facts.link
-            ? <a href={facts.link.href}>{facts.link.label} <ArrowUpRight size={15} aria-hidden="true" /></a>
-            : 'Site offline'}</dd></div>
+          {facts.link && <div><dt>Link</dt><dd><a href={facts.link.href}>{facts.link.label} <ArrowUpRight size={15} aria-hidden="true" /></a></dd></div>}
         </dl>
       </section>
 
       <section className="project-section" aria-labelledby="project-outcomes">
         <div className="project-container project-outcomes">
           <div>
-            <h2 className="marketing-heading" id="project-outcomes">{project.ownProduct ? 'What we built' : 'What we built for them'}</h2>
+            <h2 className="marketing-heading" id="project-outcomes">{project.ownProduct || project.ourSchool ? 'What we built' : 'What we built for them'}</h2>
             {project.quote && (
               <figure className="project-quote">
                 <blockquote>“{project.quote.words}”</blockquote>
@@ -100,6 +98,18 @@ export default function ProjectPage({ slug, workUrl = '/work/' }: { slug: Projec
               </div>
             ) : <ScreenFigure key={screen.id} screen={screen} />)}
           </div>
+        </div>
+      </section>
+
+      <section className="project-section project-contact" aria-labelledby="project-contact">
+        <div className="project-container">
+          <div>
+            <h2 className="marketing-heading" id="project-contact">Building something similar?</h2>
+            <p>{project.contactNote ?? 'Tell us what you have in mind on a free 20-minute call.'}</p>
+          </div>
+          <a className="button-primary" href={contactLink(project.topic)}>
+            Tell our team about your project <ArrowRight size={17} aria-hidden="true" />
+          </a>
         </div>
       </section>
 
@@ -127,18 +137,6 @@ export default function ProjectPage({ slug, workUrl = '/work/' }: { slug: Projec
               );
             })}
           </div>
-        </div>
-      </section>
-
-      <section className="project-section project-contact" aria-labelledby="project-contact">
-        <div className="project-container">
-          <div>
-            <h2 className="marketing-heading" id="project-contact">Building something similar?</h2>
-            <p>{project.contactNote ?? 'Tell us what you have in mind on a free 20-minute call.'}</p>
-          </div>
-          <a className="button-primary" href={contactLink(project.topic)}>
-            Tell our team about your project <ArrowRight size={17} aria-hidden="true" />
-          </a>
         </div>
       </section>
     </SiteFrame>

@@ -29,6 +29,8 @@ export interface ProjectPageData {
   topic: ContactTopicSlug;
   facts: { client: string; type: string; status: string; link?: { href: string; label: string } };
   ownProduct?: boolean;
+  /** Code School of Guam: Leon founded it too, so it isn't an outside client. */
+  ourSchool?: boolean;
   hero: ProjectScreen;
   outcomes: string[];
   screens: (ProjectScreen | [ProjectScreen, ProjectScreen])[];
@@ -126,7 +128,6 @@ export const projectPages = {
     topic: 'events',
     facts: {
       client: 'Hafaloha', type: 'VIP event ordering and pickup', status: 'Past events · Online ordering paused',
-      link: { href: 'https://www.hafaloha.com/blogs/hafaloha-concert-series', label: 'Visit the concert series' },
     },
     hero: {
       id: 'hafaloha-home', width: 1120, height: 700,
@@ -170,7 +171,7 @@ export const projectPages = {
     outcomes: [
       'Put flight training, tours, and aviation media services on one website.',
       'Let staff clock in on a phone or a shared kiosk.',
-      'Gave managers one place to review hours and resolve exceptions.',
+      'Gave managers one place to check hours and settle the shifts that look wrong.',
       'Made approved time available for payroll export.',
     ],
     screens: [

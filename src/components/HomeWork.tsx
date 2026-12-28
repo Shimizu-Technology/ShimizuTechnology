@@ -1,9 +1,12 @@
 import { ArrowRight } from 'lucide-react';
 
-import { selectedWork } from '../data/work';
+import { work } from '../data/work';
 import { hafalohaQuote } from '../data/projectPages';
 import LogoMarquees from './LogoMarquees';
 import WorkCard from './WorkCard';
+
+const selectedWork = ['marianas-open', 'cornerstone-payroll', 'hafaloha-orders', 'aire-services', 'hafagolf', 'hafa-code']
+  .map((id) => work.find((project) => project.id === id)!);
 
 export function ClientProof() {
   return (

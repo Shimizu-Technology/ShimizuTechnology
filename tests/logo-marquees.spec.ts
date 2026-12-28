@@ -4,7 +4,7 @@ const clients = [
   'Marianas Open', 'AIRE Services', 'Cornerstone Accounting', 'Make-A-Wish Guam and CNMI',
   'Guam International Airport Authority', 'Hafaloha', 'Code School of Guam',
 ];
-const products = ['HafaPass', 'HafaGolf', 'HåfaGPT', 'Hafa Recipes', 'TraceBuddy', 'Hafa Code'];
+const products = ['HåfaPass', 'HafaGolf', 'HåfaGPT', 'Håfa Recipes', 'TraceBuddy', 'Hafa Code'];
 
 test.beforeEach(async ({ context }) => {
   await context.route((url) => url.hostname.endsWith('posthog.com'), (route) => route.abort());

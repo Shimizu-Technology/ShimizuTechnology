@@ -1,5 +1,5 @@
-import { ArrowRight, ArrowUpRight } from 'lucide-react';
-import { internalTools, type Project } from '../data';
+import { ArrowUpRight } from 'lucide-react';
+import { tools, type OtherWork } from '../data/work';
 
 const legacyAnchors = [
   'business-operations-finance',
@@ -9,22 +9,18 @@ const legacyAnchors = [
   'civic-membership-community-systems',
 ];
 
-function ProjectEntry({ project }: { project: Project }) {
-  const href = project.projectPath ?? project.link;
-
+function ProjectEntry({ project }: { project: OtherWork }) {
   return (
     <article id={project.id} className="project-entry">
       <div>
-        <h3>{href ? <a className="card-link" href={href}>{project.title} {project.projectPath ? <ArrowRight size={14} aria-hidden="true" /> : <ArrowUpRight size={14} aria-hidden="true" />}</a> : project.title}</h3>
+        <h3>{project.link ? <a className="card-link" href={project.link}>{project.title} <ArrowUpRight size={14} aria-hidden="true" /></a> : project.title}</h3>
         <p>{project.description}</p>
-        {project.appStoreLink && <a className="marketing-link project-secondary-link" href={project.appStoreLink}>App Store <span className="sr-only">for {project.title}</span></a>}
       </div>
-      {project.status && project.status !== 'Live' && <span className="project-status">{project.status}</span>}
     </article>
   );
 }
 
-export default function Projects({ more, showTools }: { more: Project[]; showTools: boolean }) {
+export default function Projects({ more, showTools }: { more: OtherWork[]; showTools: boolean }) {
   return (
     <>
       {more.length > 0 && (
@@ -40,7 +36,7 @@ export default function Projects({ more, showTools }: { more: Project[]; showToo
         <section className="work-more" aria-labelledby="work-tools">
           <h2 id="work-tools">Tools we build for ourselves</h2>
           <ul className="project-list" role="list">
-            {internalTools.map((tool) => (
+            {tools.map((tool) => (
               <li key={tool.title} className="project-entry work-tool">
                 <div>
                   <h3>{tool.link ? <a className="card-link" href={tool.link}>{tool.title} <ArrowUpRight size={14} aria-hidden="true" /></a> : tool.title}</h3>

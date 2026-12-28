@@ -19,7 +19,7 @@ const plans = [
 
 export default function CarePage() {
   return (
-    <SiteFrame topic="care">
+    <SiteFrame pathname="/services/care/" topic="care">
       <PageIntro label="Services / Monthly care" title="Keep your website or app running." actions={
         <a href={contactLink('care')} className="button-primary">Ask about monthly care <ArrowRight size={17} aria-hidden="true" /></a>
       }>

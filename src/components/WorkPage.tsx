@@ -4,32 +4,26 @@ import WorkCard from './WorkCard';
 import SiteFrame from './marketing/SiteFrame';
 import InquiryBand from './marketing/InquiryBand';
 import useInitialHashScroll from '../hooks/useInitialHashScroll';
-import { IN_USE_STATUSES, projects, type Project } from '../data';
-import { galleryWork } from '../data/work';
+import { otherWork, tools, work } from '../data/work';
 import { resolveWorkFilter, workFilters, type WorkFilter } from '../lib/workFilter';
 
-const galleryIds = new Set(galleryWork.map(({ id }) => id));
+const matches = ({ categories }: { categories: readonly WorkFilter[] }, filter: WorkFilter) => filter === 'all' || categories.includes(filter);
 
-function matches(project: Project, filter: WorkFilter) {
-  return filter === 'all' || project.categories.includes(filter);
-}
-
+/** An address can name one project. If its own filter would hide it, show everything. */
 function readFilter(): WorkFilter {
   const { search, hash } = window.location;
-  const type = new URLSearchParams(search).get('type');
-  const filter = resolveWorkFilter(type);
-  const anchored = projects.find(({ id }) => '#' + id === hash)
-    ?? galleryWork.find(({ anchorAlias }) => anchorAlias && '#' + anchorAlias === hash);
+  const filter = resolveWorkFilter(new URLSearchParams(search).get('type'));
+  const anchored = otherWork.find(({ id }) => '#' + id === hash)
+    ?? work.find(({ id, anchorAlias }) => '#' + id === hash || (anchorAlias && '#' + anchorAlias === hash));
   return anchored && !matches(anchored, filter) ? 'all' : filter;
 }
 
 export default function WorkPage() {
-  const [filter, setFilter] = useState(readFilter);
+  const [filter, setFilter] = useState<WorkFilter>('all');
 
   useEffect(() => {
-    function restoreFilter() {
-      setFilter(readFilter());
-    }
+    const restoreFilter = () => setFilter(readFilter());
+    restoreFilter();
     window.addEventListener('popstate', restoreFilter);
     return () => window.removeEventListener('popstate', restoreFilter);
   }, []);
@@ -46,18 +40,17 @@ export default function WorkPage() {
     setFilter(next);
   }
 
-  const gallery = galleryWork.filter((project) => matches(project, filter));
-  const more = projects.filter((project) =>
-    !galleryIds.has(project.id) && project.status && IN_USE_STATUSES.includes(project.status) && matches(project, filter),
-  );
-  const count = gallery.length + more.length;
+  const gallery = work.filter((project) => matches(project, filter));
+  const more = otherWork.filter((project) => matches(project, filter));
+  const showTools = filter === 'all' || filter === 'our-products';
+  const count = gallery.length + more.length + (showTools ? tools.length : 0);
 
   return (
-    <SiteFrame>
+    <SiteFrame pathname="/work/">
       <section className="work-intro">
         <div className="site-container">
           <p className="marketing-label">Portfolio</p>
-          <h1 className="hero-title">Work built for real operations.</h1>
+          <h1 className="hero-title">What Guam teams do with our software.</h1>
           <p className="section-intro">Explore the websites, business software, and event tools we build for Guam teams, along with our own products.</p>
         </div>
       </section>
@@ -76,7 +69,7 @@ export default function WorkPage() {
           <div className="story-grid work-grid">
             {gallery.map((project) => <WorkCard key={project.id} project={project} />)}
           </div>
-          <Projects more={more} showTools={filter === 'all' || filter === 'our-products'} />
+          <Projects more={more} showTools={showTools} />
         </div>
       </section>
 

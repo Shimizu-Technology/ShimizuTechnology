@@ -7,7 +7,7 @@ import InquiryBand from './InquiryBand';
 
 export default function PayrollPage() {
   return (
-    <SiteFrame topic="payroll">
+    <SiteFrame pathname="/payroll/" topic="payroll">
       <PageIntro label="Payroll" title="Guam payroll with Cornerstone Accounting" actions={
         <>
           <a className="button-primary" href={contactLink('payroll')}>Request a payroll demo <ArrowRight size={17} aria-hidden="true" /></a>

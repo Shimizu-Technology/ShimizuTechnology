@@ -1,5 +1,7 @@
 import type { ProjectPageData, ProjectScreen } from './projectPages';
-import { GIAA_TOURNAMENT_RECAP_URL } from './links';
+
+export const GIAA_TOURNAMENT_RECAP_URL =
+  'https://www.guamairport.com/docs/pages/corporate/media-center/monthly-newsletter/giaa-monthly-newsletter-volume-fy26-issue-no-4-2026020907.pdf#page=12';
 
 function capture(
   id: string,
@@ -39,7 +41,7 @@ export const roundFourProjects = {
   'giaa-golf-tournament': {
     name: 'GIAA Golf Tournament',
     category: 'Sports & events',
-    description: 'Guam International Airport Authority used this registration and staff workspace for its Airport Week golf tournament.',
+    description: 'Guam International Airport Authority used this registration and staff workspace for the 5th Annual Edward A.P. Muna II Memorial Golf Tournament. Nearly 140 golfers played on January 9, 2026.',
     topic: 'events',
     facts: {
       client: 'Guam International Airport Authority', type: 'Tournament registration and staff operations', status: 'Past event',
@@ -48,7 +50,7 @@ export const roundFourProjects = {
     hero: capture('giaa-registration-desktop', 'Tournament registration', 'Golfers start registration with their contact details.', { height: 669, demo: true }),
     outcomes: [
       'Built a four-step sign-up covering player details, waivers, and payment.',
-      'Validated employee discounts and opened a waitlist when the field filled.',
+      'Checked employee discounts and can open a waitlist when the field is full.',
       'Gave staff a roster for checking payments, admitting players, and exporting entries.',
       'Let staff arrange foursomes and assign starting holes by dragging players into place.',
     ],
@@ -59,14 +61,14 @@ export const roundFourProjects = {
     ],
   },
   hafapass: {
-    name: 'HafaPass',
+    name: 'HåfaPass',
     category: 'Our product · Ticketing',
-    description: 'HafaPass brings Guam event listings, ticket checkout, and door check-in into one platform.',
+    description: 'HåfaPass brings Guam event listings, ticket checkout, and door check-in into one platform.',
     topic: 'events',
     ownProduct: true,
     facts: {
-      client: 'Shimizu Technology', type: 'Event ticketing and door operations', status: 'Live',
-      link: { href: 'https://hafapass.shimizu-technology.com/', label: 'Visit HafaPass' },
+      client: 'Shimizu Technology', type: 'Event ticketing and door operations', status: 'Open to organizers',
+      link: { href: 'https://hafapass.shimizu-technology.com/host', label: 'See how hosting on HåfaPass works' },
     },
     hero: capture('hafapass-event-desktop', 'Public event page', 'Guests see event artwork, Guam-time details, and ticket prices with fees included.', { height: 700, demo: true }),
     outcomes: [
@@ -131,24 +133,24 @@ export const roundFourProjects = {
     ],
   },
   'hafa-recipes': {
-    name: 'Hafa Recipes',
+    name: 'Håfa Recipes',
     category: 'Our product · Food & home',
-    description: 'Hafa Recipes saves recipes from the web, helps plan dinners, and keeps a shared household grocery list.',
+    description: 'Håfa Recipes saves recipes from the web, helps plan dinners, and keeps a shared household grocery list.',
     topic: 'app',
     ownProduct: true,
     facts: {
       client: 'Shimizu Technology', type: 'iOS recipe organizer and website', status: 'Live on iOS and web',
-      link: { href: 'https://hafa-recipes.com/', label: 'Visit Hafa Recipes' },
+      link: { href: 'https://hafa-recipes.com/', label: 'Visit Håfa Recipes' },
     },
-    hero: capture('hafa-recipes-home-desktop', 'Hafa Recipes website', 'The homepage introduces recipe import from links, text, and photos.'),
+    hero: capture('hafa-recipes-home-desktop', 'Håfa Recipes website', 'The homepage introduces recipe import from links, text, and photos.'),
     outcomes: [
       'Made it possible to save recipes from videos, websites, text, or photos.',
       'Built a cooking view with serving adjustments and timers.',
       'Connected the weekly meal plan to a shared grocery list grouped by recipe.',
-      'Published a website that shows how saving, cooking, and planning work.',
+      'Published a website that previews the iPhone app and links to the App Store.',
     ],
     screens: [
-      capture('hafa-recipes-recipe-page-desktop', 'Sample recipe', 'A sample Chicken Kelaguen recipe shows ingredients and cooking steps.', { height: 794, demo: true, layout: 'wide' }),
+      capture('hafa-recipes-recipe-page-desktop', 'Sample recipe screen', 'A made-up Chicken Kelaguen recipe shows ingredients and cooking steps.', { height: 794, demo: true, layout: 'wide' }),
       [
         capture('hafa-recipes-ios-library-phone', 'Recipe library', 'Cooks can search saved recipes or browse their collections.', { height: 2434, demo: true, layout: 'phone' }),
         capture('hafa-recipes-ios-recipe-phone', 'Cooking view', 'The recipe shows servings, timing, and an ingredient checklist.', { height: 2434, demo: true, layout: 'phone' }),
@@ -192,8 +194,9 @@ export const roundFourProjects = {
     category: 'Website & learning software',
     description: 'The school website introduces coding in the browser. CSG Learn is where students and instructors work through the course.',
     topic: 'website',
+    ourSchool: true,
     facts: {
-      client: 'Code School of Guam', type: 'Public website and custom learning platform', status: 'Live',
+      client: 'Code School of Guam, also founded by Leon Shimizu', type: 'Public website and custom learning platform', status: 'Live',
       link: { href: 'https://codeschoolofguam.com/', label: 'Visit Code School of Guam' },
     },
     hero: capture('csg-website-home-desktop', 'School website', 'The homepage opens with a Python example learners can edit and run.'),

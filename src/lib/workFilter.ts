@@ -1,6 +1,4 @@
-import type { WorkCategory } from '../data';
-
-export type WorkFilter = 'all' | WorkCategory;
+export type WorkFilter = 'all' | 'websites' | 'business-software' | 'events-commerce' | 'our-products';
 
 export const workFilters: ReadonlyArray<{ id: WorkFilter; label: string }> = [
   { id: 'all', label: 'All work' },

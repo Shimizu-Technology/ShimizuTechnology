@@ -12,7 +12,7 @@ export default function App() {
   useInitialHashScroll();
 
   return (
-    <SiteFrame>
+    <SiteFrame pathname="/">
       <Hero />
       <ClientProof />
       <Process />
@@ -29,7 +29,7 @@ export default function App() {
           <article>
             <CalendarDays size={26} strokeWidth={1.7} aria-hidden="true" />
             <h2>Tickets, check-in, and golf registration</h2>
-            <p>Ask about HafaPass for ticketed events or HafaGolf for your next golf tournament.</p>
+            <p>Ask about HåfaPass for ticketed events or HafaGolf for your next golf tournament.</p>
             <a className="marketing-link" href="/events/">Explore event tools <ArrowRight size={17} aria-hidden="true" /></a>
           </article>
         </div>

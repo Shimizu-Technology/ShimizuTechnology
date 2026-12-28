@@ -29,10 +29,9 @@ test('inline Netlify contact form validates, submits via mocked POST, and handle
     expect(formsHtml).toContain('netlify-honeypot="bot-field"');
   }
 
-  // Clicking a service row prefills the matching topic chip in the form.
+  // Clicking a service row prefills the matching topic in the form.
   await page.getByRole('link', { name: 'Talk about custom software' }).click();
-  const businessChip = page.locator('#contact').getByRole('button', { name: 'Custom software', exact: true });
-  await expect(businessChip).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByLabel('Topic (optional)')).toHaveValue('Business Software');
 
   const form = page.getByRole('form', { name: 'Send a project note' });
   await expect(form.locator('input[name="form-name"]')).toHaveValue('business-inquiry');
@@ -47,6 +46,20 @@ test('inline Netlify contact form validates, submits via mocked POST, and handle
     await expect(form.getByLabel(label)).toHaveAttribute('aria-invalid', 'true');
     await expect(form.getByLabel(label)).toHaveAttribute('aria-describedby', 'contact-form-error');
   }
+  expect(requests).toHaveLength(0);
+
+  // A contact detail nobody could answer is flagged on the way out of the field, and local and international numbers pass.
+  const contact = form.getByLabel('Email or phone');
+  for (const [text, bad] of [['x', true], ['483-0219', false], ['call me', true], ['+81 3 1234 5678', false], ['avery@', true], ['avery@example.com', false]] as const) {
+    await contact.fill(text);
+    await contact.blur();
+    await expect(form.getByText('We can’t reply to that.')).toHaveCount(bad ? 1 : 0);
+  }
+  await contact.fill('x');
+  await form.getByLabel('Your name').fill('Avery Lindqvist');
+  await form.getByLabel('What would you like to improve?').fill('Replace weekly spreadsheet tracking for our office.');
+  await form.getByRole('button', { name: 'Send note' }).click();
+  await expect(contact).toBeFocused();
   expect(requests).toHaveLength(0);
 
   // Fill fields and test error handling (no page reload, typed values preserved).

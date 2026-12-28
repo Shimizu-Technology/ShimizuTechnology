@@ -63,8 +63,7 @@ for (const route of hafaRemoteRoutes) {
 test('unknown Hafa Remote paths render the product 404', async ({ page }) => {
   const response = await page.goto('/hafa-remote/missing');
 
-  // Netlify serves the product page with a real 404; the local preview server cannot set that status.
-  expect(response?.status()).toBe(isDeploymentTest ? 404 : 200);
+  expect(response?.status()).toBe(404);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(
     'That page is not on this remote.',
   );
@@ -88,7 +87,7 @@ test('portfolio has its own route and links to featured projects', async ({ page
 
   expect(response?.ok()).toBeTruthy();
   await expect(page).toHaveTitle('Our Work | Shimizu Technology');
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Work built for real operations.');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('What Guam teams do with our software.');
   await expect(page.getByRole('link', { name: 'See the project for Cornerstone Payroll', exact: true }).first()).toHaveAttribute('href', '/work/cornerstone-payroll/');
   await expect(page.getByRole('link', { name: 'See the project for Hafaloha Orders', exact: true }).first()).toHaveAttribute('href', '/work/hafaloha-orders/');
   await expect(page.getByRole('link', { name: 'See the project for Marianas Open', exact: true }).first()).toHaveAttribute('href', '/work/marianas-open/');
@@ -106,7 +105,7 @@ test('portfolio deep link lands on its gallery', async ({ page }) => {
 test('contact deep link lands on the inquiry panel after the home page loads', async ({ page }) => {
   await page.goto('/#contact');
 
-  await expect(page.getByRole('heading', { name: 'Tell us what you want to improve.' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Which form or spreadsheet slows you down?' })).toBeVisible();
   await expect(page.getByRole('link', { name: /Email us hello@shimizu-technology\.com/ })).toHaveAttribute('href', 'mailto:hello@shimizu-technology.com?subject=Business%20conversation');
   await expect.poll(async () => page.locator('#contact').evaluate((element) => element.getBoundingClientRect().top)).toBeLessThan(120);
   await expect.poll(async () => page.locator('#contact').evaluate((element) => element.getBoundingClientRect().top)).toBeGreaterThanOrEqual(0);
@@ -175,7 +174,7 @@ test('phone navigation reaches the inquiry and restores scroll without overflow'
   await page.getByRole('button', { name: 'Toggle menu' }).click();
   await page.getByRole('navigation', { name: 'Mobile navigation' }).getByRole('link', { name: 'Start a conversation' }).click();
   await expect(page).toHaveURL(/\/contact\/\?topic=general$/);
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Tell us what you want to improve.');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Which form or spreadsheet slows you down?');
   await expect(page.getByRole('navigation', { name: 'Mobile navigation' })).toBeHidden();
   await expect.poll(() => page.locator('body').evaluate((element) => element.style.overflow)).not.toBe('hidden');
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
@@ -209,7 +208,7 @@ test('project inquiry is reachable by keyboard with Payroll selected', async ({ 
   await page.getByRole('link', { name: 'Tell our team about your project' }).first().press('Enter');
   await expect(page).toHaveURL(/\/contact\/\?topic=payroll$/);
   await expect(page.getByRole('heading', { level: 1 })).toBeInViewport();
-  await expect(page.getByRole('button', { name: 'Payroll', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByLabel('Topic (optional)')).toHaveValue('Payroll');
 });
 
 test('failed font and project logo requests preserve the inquiry path under reduced motion', async ({ page }) => {
@@ -333,7 +332,7 @@ test('small links and disclosures keep 44px touch targets', async ({ page }) => 
   for (const target of targets) expect((await target.boundingBox())?.height).toBeGreaterThanOrEqual(44);
 
   await page.goto('/work/');
-  const recipes = page.locator('#hafa-recipes').getByRole('link', { name: 'See the project for Hafa Recipes' });
+  const recipes = page.locator('#hafa-recipes').getByRole('link', { name: 'See the project for Håfa Recipes' });
   await expect(recipes).toHaveAttribute('href', '/work/hafa-recipes/');
   expect((await recipes.boundingBox())?.height).toBeGreaterThanOrEqual(44);
   // A tool's whole cell is its link target.
@@ -373,7 +372,7 @@ for (const width of [390, 800, 1280]) {
 
 test('portfolio statuses, links, and counts reflect the current inventory', async ({ page }) => {
   await page.goto('/work/');
-  await expect(page.getByRole('status')).toHaveText('14 projects');
+  await expect(page.getByRole('status')).toHaveText('17 projects');
   await expect(page.locator('.work-grid .story-card')).toHaveCount(12);
   const card = (id: string) => page.locator('#' + id);
   await expect(card('hafaloha-orders')).toContainText('Past event');
@@ -449,18 +448,10 @@ test('theme colors match each page header', async ({ page }) => {
 });
 
 test('unknown company paths get the branded 404 page', async ({ page }) => {
-  if (isDeploymentTest) {
-    const response = await page.goto('/this-page-does-not-exist');
-    expect(response?.status()).toBe(404);
-  } else {
-    // vite preview cannot apply Netlify rules, so check the rules and the page separately.
-    const rules = readFileSync('dist/_redirects', 'utf8').split('\n').map((line) => line.trim().split(/\s+/)).filter((parts) => parts[0] && !parts[0].startsWith('#'));
-    expect(rules.at(-1)).toEqual(['/*', '/404.html', '404']);
-    for (const path of ['/', '/hafa-remote', '/hafa-remote/support', '/hafa-remote/privacy']) {
-      expect(rules.find((parts) => parts[0] === path)?.[2]).toBe('200');
-    }
-    await page.goto('/404.html');
-  }
+  const rules = readFileSync('public/_redirects', 'utf8').split('\n').map((line) => line.trim().split(/\s+/)).filter((parts) => parts[0] && !parts[0].startsWith('#'));
+  expect(rules.at(-1)).toEqual(['/*', '/404.html', '404']);
+  const response = await page.goto('/this-page-does-not-exist');
+  expect(response?.status()).toBe(404);
   await expect(page).toHaveTitle('Page not found | Shimizu Technology');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('We couldn’t find that page.');
   await expect(page.getByRole('link', { name: 'Go to the home page' })).toHaveAttribute('href', '/');
@@ -545,7 +536,7 @@ for (const [slug, name, homeTitle, homeDesc] of [
   }
   test(`${base} product 404, trailing slash and deletion deep link`, async ({ page }) => {
     const response = await page.goto(base + '/missing');
-    expect(response?.status()).toBe(isDeploymentTest ? 404 : 200);
+    expect(response?.status()).toBe(404);
     await expect(page).toHaveTitle('Page not found — ' + name);
     await page.getByRole('link', { name: 'Return to ' + name }).click();
     await expect(page).toHaveTitle(homeTitle);
@@ -622,12 +613,6 @@ for (const slug of ['workouts', 'baby']) {
   test(`Håfa ${slug} dedicated entry does not load company analytics`, async ({ page }) => {
     const requests: string[] = [];
     page.on('request', (request) => requests.push(request.url()));
-    if (!isDeploymentTest) {
-      // Exercise Netlify's dedicated HTML entry, rather than Vite's index fallback.
-      await page.route(`**/hafa-${slug}/privacy`, (route) => route.fulfill({
-        contentType: 'text/html', body: readFileSync(`dist/hafa-${slug}-app.html`, 'utf8'),
-      }));
-    }
     await page.goto(`/hafa-${slug}/privacy`);
     await expect(page).toHaveTitle(`Håfa ${slug === 'baby' ? 'Baby' : 'Workouts'} Privacy Policy | Shimizu Technology`);
     await expect(page.getByRole('heading', { name: slug === 'baby' ? 'Companies that help us run the app' : 'Storage and service providers' })).toBeVisible();
@@ -749,13 +734,6 @@ test('Little Island deployment entries, sitemap, and dedicated zero-analytics ro
 
   const requests: string[] = [];
   page.on('request', (request) => requests.push(request.url()));
-  if (!isDeploymentTest) {
-    await page.route('**/little-island**', (route) => {
-      if (/\.(png|js|css|woff2|svg|webp)(\?|$)/.test(route.request().url())) return route.continue();
-      return route.fulfill({ contentType: 'text/html', body: readFileSync('dist/little-island-app.html', 'utf8') });
-    });
-  }
-
   await page.goto('/little-island');
   await expect(page).toHaveTitle('Little Island: Family Games — Offline Kids & Family Games | Shimizu Technology');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Little Island: Family Games');
@@ -784,7 +762,7 @@ test('contact links keep a note someone has started', async ({ page }) => {
       const form = page.getByRole('form', { name: 'Send a project note' });
       await form.locator('#contact-name').fill('Sample Person');
       await form.locator('#contact-message').fill('We track shifts on paper.');
-      const topic = await form.locator('input[name="topic"]').inputValue();
+      const topic = await form.locator('select[name="topic"]').inputValue();
       const url = page.url();
 
       await page.locator('header.site-header').getByRole('link', { name: 'Let’s talk' }).filter({ visible: true }).click();
@@ -793,7 +771,7 @@ test('contact links keep a note someone has started', async ({ page }) => {
       expect(page.url()).toBe(url);
       await expect(form.locator('#contact-name')).toHaveValue('Sample Person');
       await expect(form.locator('#contact-message')).toHaveValue('We track shifts on paper.');
-      await expect(form.locator('input[name="topic"]')).toHaveValue(topic);
+      await expect(form.locator('select[name="topic"]')).toHaveValue(topic);
     }
   }
 

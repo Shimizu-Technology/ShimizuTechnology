@@ -8,7 +8,8 @@ export default function SiteFrame({
 }: {
   children: ReactNode;
   topic?: ContactTopicSlug;
-  pathname?: string;
+  /** The page's own address, with its slashes. */
+  pathname: string;
 }) {
   return (
     <div className="marketing-site min-h-screen">
