@@ -1,24 +1,15 @@
-import { ArrowRight } from 'lucide-react';
-import { DEMO_DATA_LABEL } from '../data/projectPages';
 import type { WorkProject } from '../data/work';
-import ProjectCardMedia from './ProjectCardMedia';
 
-export default function WorkCard({ project, home = false }: { project: WorkProject; home?: boolean }) {
+export default function WorkCard({ project, anchors = false, heading: Heading = 'h3' }: { project: WorkProject; anchors?: boolean; heading?: 'h3' | 'h4' }) {
+  const { id, title, outcome, page, past, anchorAlias } = project;
   return (
-    <article id={home ? undefined : project.id} className="story-card">
-      {!home && project.anchorAlias && <span className="work-legacy-anchor" id={project.anchorAlias} />}
-      <ProjectCardMedia slug={project.id} sizes={home
-        ? '(min-width: 1240px) 376px, (min-width: 991px) 31vw, (min-width: 691px) 46vw, 92vw'
-        : '(min-width: 1240px) 566px, (min-width: 691px) 46vw, 92vw'} />
-      <div className="story-copy">
-        <p className="marketing-label">{project.page.category}</p>
-        <h3>{project.title}</h3>
-        <p className="story-outcome">{project.outcome}</p>
-        {!home && project.past && <p className="story-status">Past event</p>}
-        {project.page.hero.demo && <p className="story-demo">{DEMO_DATA_LABEL}</p>}
-        <a className="marketing-link story-link" href={`/work/${project.id}/`}>
-          See the project<span className="sr-only"> for {project.title}</span> <ArrowRight size={16} aria-hidden="true" />
-        </a>
+    <article id={anchors ? id : undefined} className="card">
+      {anchors && anchorAlias && <span className="anchor" id={anchorAlias} />}
+      <img src={`/images/work/${id}.webp`} width="780" height="585" alt={page.cardAlt} loading="lazy" decoding="async" />
+      <div>
+        <Heading><a href={`/work/${id}/`}><span className="sr-only">See the project for </span>{title}</a></Heading>
+        <p>{outcome}</p>
+        {past && <p className="card-status">Past event</p>}
       </div>
     </article>
   );

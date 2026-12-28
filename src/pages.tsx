@@ -1,26 +1,26 @@
 import { StrictMode, type ReactElement } from 'react';
-import App from './App';
 import Contact from './components/Contact';
 import HomeSiteErrorBoundary from './components/HomeSiteErrorBoundary';
-import WorkPage from './components/WorkPage';
-import CarePage from './components/marketing/CarePage';
-import EventsPage from './components/marketing/EventsPage';
-import NotFoundPage from './components/marketing/NotFoundPage';
-import PayrollPage from './components/marketing/PayrollPage';
-import ServicesPage from './components/marketing/ServicesPage';
-import SiteFrame from './components/marketing/SiteFrame';
-import ProjectPage from './components/project-pages/ProjectPage';
+import WorkPage from './components/pages/WorkPage';
+import CarePage from './components/pages/CarePage';
+import EventsPage from './components/pages/EventsPage';
+import HomePage from './components/pages/HomePage';
+import NotFoundPage from './components/pages/NotFoundPage';
+import PayrollPage from './components/pages/PayrollPage';
+import ServicesPage from './components/pages/ServicesPage';
+import SiteFrame from './components/SiteFrame';
+import ProjectPage from './components/pages/ProjectPage';
 import { projectSlugs } from './data/projectPages';
 
 /** Every company page by its address. Each HTML entry names its own in `data-page`. */
 const pages: Record<string, (workUrl?: string) => ReactElement> = {
-  '/': () => <App />,
+  '/': () => <HomePage />,
   '/work/': () => <WorkPage />,
   '/services/': () => <ServicesPage />,
   '/services/care/': () => <CarePage />,
   '/payroll/': () => <PayrollPage />,
   '/events/': () => <EventsPage />,
-  '/contact/': () => <SiteFrame pathname="/contact/"><Contact standalone /></SiteFrame>,
+  '/contact/': () => <SiteFrame pathname="/contact/" ground="key"><Contact standalone /></SiteFrame>,
   '/404.html': () => <NotFoundPage />,
   ...Object.fromEntries(projectSlugs.map((slug) => [
     `/work/${slug}/`, (workUrl?: string) => <ProjectPage slug={slug} workUrl={workUrl} />,

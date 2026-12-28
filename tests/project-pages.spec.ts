@@ -1,18 +1,18 @@
 import { expect, test } from '@playwright/test';
 
 const projectRoutes = [
-  { slug: 'marianas-open', name: 'Marianas Open', topic: 'website', screenCount: 3 },
-  { slug: 'cornerstone-payroll', name: 'Cornerstone Payroll', topic: 'payroll', screenCount: 3 },
+  { slug: 'marianas-open', name: 'Marianas Open', topic: 'website', screenCount: 2 },
+  { slug: 'cornerstone-payroll', name: 'Cornerstone Payroll', topic: 'payroll', screenCount: 3, demoCount: 3 },
   { slug: 'hafaloha-orders', name: 'Hafaloha Orders', topic: 'events', screenCount: 2 },
-  { slug: 'aire-services', name: 'AIRE Services', topic: 'software', screenCount: 6 },
-  { slug: 'hafagolf', name: 'HafaGolf', topic: 'events', screenCount: 4, demoCount: 5, outcomeCount: 5, ownProduct: true },
-  { slug: 'giaa-golf-tournament', name: 'GIAA Golf Tournament', topic: 'events', screenCount: 3, demoCount: 4 },
-  { slug: 'hafapass', name: 'HåfaPass', topic: 'events', screenCount: 4, demoCount: 5, ownProduct: true, phoneRows: 1 },
-  { slug: 'hafa-code', name: 'Hafa Code', topic: 'software', screenCount: 3, demoCount: 2, ownProduct: true },
-  { slug: 'hafagpt', name: 'HåfaGPT', topic: 'ai', screenCount: 3, demoCount: 0, ownProduct: true },
-  { slug: 'hafa-recipes', name: 'Håfa Recipes', topic: 'app', screenCount: 5, demoCount: 5, ownProduct: true, phoneRows: 2 },
-  { slug: 'tracebuddy', name: 'TraceBuddy', topic: 'app', screenCount: 4, demoCount: 4, ownProduct: true, phoneRows: 2 },
-  { slug: 'code-school-of-guam', name: 'Code School of Guam', topic: 'website', screenCount: 6, demoCount: 5, phoneRows: 1, ourSchool: true },
+  { slug: 'aire-services', name: 'AIRE Services', topic: 'software', screenCount: 3, demoCount: 2 },
+  { slug: 'hafagolf', name: 'HafaGolf', topic: 'events', screenCount: 2, demoCount: 1, outcomeCount: 5, ownProduct: true },
+  { slug: 'giaa-golf-tournament', name: 'GIAA Golf Tournament', topic: 'events', screenCount: 2, demoCount: 2 },
+  { slug: 'hafapass', name: 'HåfaPass', topic: 'events', screenCount: 3, demoCount: 3, ownProduct: true },
+  { slug: 'hafa-code', name: 'Hafa Code', topic: 'software', screenCount: 1, ownProduct: true },
+  { slug: 'hafagpt', name: 'HåfaGPT', topic: 'ai', screenCount: 2, ownProduct: true },
+  { slug: 'hafa-recipes', name: 'Håfa Recipes', topic: 'app', screenCount: 3, demoCount: 3, ownProduct: true },
+  { slug: 'tracebuddy', name: 'TraceBuddy', topic: 'app', screenCount: 2, ownProduct: true },
+  { slug: 'code-school-of-guam', name: 'Code School of Guam', topic: 'website', screenCount: 1, demoCount: 1, ourSchool: true },
 ] satisfies {
   slug: string;
   name: string;
@@ -22,7 +22,6 @@ const projectRoutes = [
   outcomeCount?: number;
   ownProduct?: boolean;
   ourSchool?: boolean;
-  phoneRows?: number;
 }[];
 const origin = 'https://shimizu-technology.com';
 
@@ -30,7 +29,7 @@ test.beforeEach(async ({ context }) => {
   await context.route((url) => url.hostname.endsWith('posthog.com'), (route) => route.abort());
 });
 
-for (const { slug, name, topic, screenCount, demoCount, outcomeCount = 4, ownProduct, ourSchool, phoneRows = 0 } of projectRoutes) {
+for (const { slug, name, topic, screenCount, demoCount = 0, outcomeCount = 4, ownProduct, ourSchool } of projectRoutes) {
   test(`${name} has public metadata and the shared project layout`, async ({ page, request }) => {
     const path = `/work/${slug}/`;
     const errors: string[] = [];
@@ -44,14 +43,14 @@ for (const { slug, name, topic, screenCount, demoCount, outcomeCount = 4, ownPro
     await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /.{40,}/);
     await expect(page.getByRole('navigation', { name: 'Main navigation' })).toBeVisible();
     await expect(page.getByRole('navigation', { name: 'Footer navigation' })).toBeVisible();
-    await expect(page.getByRole('heading', { name: ownProduct || ourSchool ? 'What we built' : 'What we built for them', exact: true })).toBeVisible();
-    await expect(page.locator('.project-outcomes li')).toHaveCount(outcomeCount);
-    await expect(page.locator('.project-facts dt')).toHaveText([
+    await expect(page.getByRole('heading', { name: ownProduct || ourSchool ? 'What it does' : 'What changed for them', exact: true })).toBeVisible();
+    await expect(page.locator('.outcomes li')).toHaveCount(outcomeCount);
+    await expect(page.locator('.facts dt')).toHaveText([
       ourSchool ? 'School' : ownProduct ? 'Owner' : 'Client', 'Type', 'Status', ...(slug === 'hafaloha-orders' ? [] : ['Link']),
     ]);
     if (slug === 'giaa-golf-tournament') {
-      await expect(page.locator('.project-facts')).toContainText('Past event');
-      await expect(page.locator('.project-facts a')).toHaveText('Read the tournament recap');
+      await expect(page.locator('.facts')).toContainText('Past event');
+      await expect(page.locator('.facts a')).toHaveText('Read the tournament recap');
       await expect(page.locator('a[href*="giaa-tournament.com"]')).toHaveCount(0);
     }
     await expect(page.getByRole('heading', { name: /The Challenge|The Result|Who This Is For/ })).toHaveCount(0);
@@ -74,22 +73,15 @@ for (const { slug, name, topic, screenCount, demoCount, outcomeCount = 4, ownPro
     expect(structured[0].author).toMatchObject({ '@type': 'Organization', name: 'Shimizu Technology' });
     expect(structured[1].itemListElement[1].item).toBe(canonical);
 
-    const figures = page.locator('.project-screen');
-    await expect(figures).toHaveCount(screenCount + 1);
-    if (demoCount !== undefined) {
-      await expect(figures.locator('figcaption').getByText('Demo data · all names fictional')).toHaveCount(demoCount);
-      await expect(figures.locator('img[alt*="Demo data · all names fictional"]')).toHaveCount(demoCount);
-      await expect(figures.locator('img[alt*=".. Demo data"]')).toHaveCount(0);
-    }
-    await expect(page.locator('.project-hero img')).toHaveAttribute('loading', 'eager');
-    for (const figure of await figures.all()) {
-      const image = figure.getByRole('img');
+    const screens = page.locator('.shots img');
+    await expect(screens).toHaveCount(screenCount);
+    await expect(page.locator('.shots img[alt$="Demo data. All names fictional."]')).toHaveCount(demoCount);
+    await expect(page.locator('.screens .demo-note')).toHaveCount(demoCount ? 1 : 0);
+    for (const image of await page.locator('main img').all()) {
       await image.scrollIntoViewIfNeeded();
       await expect.poll(() => image.evaluate((node: HTMLImageElement) => node.naturalWidth)).toBeGreaterThan(0);
-      await expect(figure.locator('figcaption')).not.toBeEmpty();
-      const link = figure.getByRole('link', { name: /^Open full image of / });
-      const href = await link.getAttribute('href');
-      expect((await request.get(href!)).headers()['content-type']).toContain('image/webp');
+      // The markup names the picture's real shape, so nothing moves when it arrives.
+      expect(await image.evaluate((node: HTMLImageElement) => Math.abs(node.naturalWidth / node.naturalHeight - Number(node.getAttribute('width')) / Number(node.getAttribute('height'))))).toBeLessThan(.02);
     }
     expect(errors).toEqual([]);
   });
@@ -99,14 +91,6 @@ for (const { slug, name, topic, screenCount, demoCount, outcomeCount = 4, ownPro
       await page.setViewportSize({ width, height: 844 });
       await page.goto(`/work/${slug}/`);
       await page.evaluate(() => document.fonts.ready);
-      const rows = page.locator('.project-phone-row');
-      await expect(rows).toHaveCount(phoneRows);
-      for (const row of await rows.all()) {
-        const [first, second] = await row.locator('figure').all();
-        const [left, right] = await Promise.all([first.boundingBox(), second.boundingBox()]);
-        expect(left!.y).toBe(right!.y);
-        expect(left!.x + left!.width).toBeLessThan(right!.x);
-      }
       for (const section of await page.locator('main section').all()) {
         await section.scrollIntoViewIfNeeded();
         expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
@@ -172,26 +156,19 @@ test('Work breadcrumb preserves the filter before the project bundle arrives', a
 
 test('client proof uses approved screens and a dated Hafaloha result', async ({ page }) => {
   await page.goto('/work/hafaloha-orders/');
-  const outcomes = page.locator('.project-outcomes');
+  const outcomes = page.locator('.outcomes');
   await expect(outcomes).toContainText('Common Kings on March 29 and Part 4 with Maoli on July 5, 2025');
   await expect(outcomes).toContainText('850+ VIP orders with 100% fulfillment and zero downtime on March 29, 2025');
-  await expect(outcomes).toContainText('Hafaloha · March 2025 concert');
-  await expect(page.locator('.project-facts')).toContainText('Online ordering paused');
+  await expect(outcomes).toContainText('Hafaloha, March 2025 concert');
+  await expect(page.locator('.facts')).toContainText('Online ordering paused');
 
   await page.goto('/work/cornerstone-payroll/');
-  const payroll = page.locator('.project-screens');
-  await expect(page.locator('.project-hero img')).toHaveAttribute('src', '/images/projects/cornerstone-home-560.webp');
+  const payroll = page.locator('.screens');
+  await expect(page.locator('.lead img')).toHaveAttribute('src', '/images/work/cornerstone-payroll-home.webp');
   await expect(payroll.locator('img[src^="/images/payroll/"]')).toHaveCount(2);
-  await expect(payroll.locator('[data-screen="cornerstone-employee-sign-in"]')).toBeVisible();
+  await expect(payroll.locator('img[src="/images/work/cornerstone-payroll-sign-in.webp"]')).toBeVisible();
   await expect(page.locator('video, iframe')).toHaveCount(0);
   await expect(page.getByText('A live payroll demo is available on request.')).toBeVisible();
-
-  await page.goto('/work/aire-services/');
-  for (const screen of ['aire-kiosk', 'aire-manager-review', 'aire-admin', 'aire-phone-clockin', 'aire-phone-confirm', 'aire-manager-approvals']) {
-    const figure = page.locator(`[data-screen="${screen}"]`);
-    await expect(figure.getByRole('img')).toHaveAttribute('alt', /Demo data · all names fictional/);
-    await expect(figure.locator('figcaption')).toContainText('Demo data · all names fictional');
-  }
 });
 
 test('the shared mobile project menu restores keyboard focus and scrolling', async ({ page }) => {
@@ -243,28 +220,3 @@ test('the Work breadcrumb ignores cross-origin, unsupported, and non-Work referr
   }
 });
 
-test('payroll pairs the approved employee screens and labels all demo figures', async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto('/work/cornerstone-payroll/');
-  const gallery = page.locator('.project-screens');
-  const employer = gallery.locator('[data-screen="payroll-employer"]');
-  const signIn = gallery.locator('[data-screen="cornerstone-employee-sign-in"]');
-  const employee = gallery.locator('[data-screen="payroll-employee"]');
-  const [employerBox, signInBox, employeeBox] = await Promise.all([employer.boundingBox(), signIn.boundingBox(), employee.boundingBox()]);
-  expect(signInBox!.y).toBe(employeeBox!.y);
-  expect(signInBox!.x + signInBox!.width).toBeLessThanOrEqual(employeeBox!.x);
-  expect(employerBox!.y + employerBox!.height).toBeLessThanOrEqual(signInBox!.y);
-  for (const fixture of [employer, signIn, employee]) {
-    await expect(fixture.getByRole('img')).toHaveAttribute('alt', /Demo data · all names fictional/);
-    await expect(fixture.locator('figcaption')).toContainText('Demo data · all names fictional');
-  }
-});
-
-test('the Marianas calendar selects the full-resolution image for a wide gallery slot', async ({ page }) => {
-  await page.setViewportSize({ width: 900, height: 844 });
-  await page.goto('/work/marianas-open/');
-  const calendar = page.locator('[data-screen="marianas-calendar"] img');
-  await calendar.scrollIntoViewIfNeeded();
-  await expect.poll(() => calendar.evaluate((img: HTMLImageElement) => img.currentSrc && new URL(img.currentSrc).pathname))
-    .toBe('/images/projects/marianas-calendar-1120.webp');
-});

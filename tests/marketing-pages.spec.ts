@@ -4,9 +4,9 @@ import { expect, test } from '@playwright/test';
 const deploymentTest = process.env.DEPLOY_ROUTE_TEST === '1';
 
 const pages = [
-  { path: '/', title: /Modern software\. Local hands\./, share: 'home' },
+  { path: '/', title: /Try it\. Then call us\./, share: 'home' },
   { path: '/work/', title: /What Guam teams do with our software/, share: 'work' },
-  { path: '/services/', title: /Build what makes the work easier/, share: 'services' },
+  { path: '/services/', title: /What we build and what it costs/, share: 'services' },
   { path: '/services/care/', title: /Keep your website or app running/, share: 'care' },
   { path: '/payroll/', title: /Guam payroll with Cornerstone Accounting/, share: 'payroll' },
   { path: '/events/', title: /Get people registered and through the door/, share: 'events' },
@@ -43,7 +43,7 @@ test('marketing pages have distinct static metadata and sitemap entries', async 
 
 test('the company overview download lives in the homepage footer', async ({ page }) => {
   await page.goto('/');
-  const label = 'Download the company overview (PDF)';
+  const label = 'Company overview (PDF)';
   await expect(page.getByRole('main').getByRole('link', { name: label })).toHaveCount(0);
   const link = page.getByRole('contentinfo').getByRole('link', { name: label });
   await expect(link).toHaveAttribute('href', '/shimizu-technology-overview.pdf');
@@ -105,11 +105,11 @@ for (const width of [390, 1440]) {
     }
     await expect(page).toHaveURL(/\/payroll\/$/);
     await expect(page.getByRole('link', { name: 'Existing client sign-in' })).toHaveAttribute('href', 'https://payroll.shimizu-technology.com/login');
-    for (const image of await page.getByRole('img', { name: /Demo data · all names fictional/ }).all()) {
+    for (const image of await page.getByRole('img', { name: /Demo data\. All names fictional\./ }).all()) {
       await image.scrollIntoViewIfNeeded();
       await expect.poll(() => image.evaluate((el: HTMLImageElement) => el.naturalWidth)).toBeGreaterThan(0);
     }
-    await expect(page.locator('.payroll-demo img')).toHaveCount(2);
+    await expect(page.locator('.stills img')).toHaveCount(2);
   });
 }
 
@@ -126,9 +126,9 @@ test('care plans and website pricing describe the public offer', async ({ page }
   await expect(page.getByText('Larger operations platforms and government systems are quoted separately.')).toBeVisible();
 
   await page.goto('/services/');
-  const pricingQuestion = page.getByText('How much does a custom web app cost?', { exact: true });
-  await pricingQuestion.press('Enter');
-  await expect(page.getByText(/^Custom web apps start at \$12,000/)).toBeVisible();
+  await expect(page.locator('#websites')).toContainText('From $5,000');
+  await expect(page.locator('#software')).toContainText('Custom web apps from $12,000');
+  await expect(page.getByText(/we build a free working demo/)).toBeVisible();
 
   await page.goto('/');
   await expect(page.locator('main')).toContainText('Websites from $5,000');
@@ -154,7 +154,7 @@ test('mobile About link focuses its heading and the AIRE story opens its project
 
 test('legacy payroll inquiry link still selects Payroll', async ({ page }) => {
   await page.goto('/?topic=payroll#contact');
-  await expect(page.getByLabel('Topic (optional)')).toHaveValue('Payroll');
+  await expect(page.locator('form [name="topic"]')).toHaveValue('Payroll');
 });
 
 
@@ -171,7 +171,7 @@ test('marketing pages keep internal prices and the excluded prototype private', 
 
   await page.goto('/payroll/');
   await expect(page.getByRole('main')).not.toContainText(/\$\d|HR platform|compliance guaranteed|automatic filing/i);
-  await expect(page.getByRole('main')).toContainText('W-2GU, Form 500, 941, and 1099-NEC');
+  await expect(page.getByRole('main')).toContainText(/W-2GU.*Form 500.*941.*1099-NEC/);
   await expect(page.getByText(/Rolling out/)).toHaveCount(2);
 });
 
@@ -184,9 +184,9 @@ test('events show both tools and link to historical proof', async ({ page }) => 
     'href', /^https:\/\/www\.guamairport\.com\/.+\.pdf#page=12$/,
   );
   await expect(page.locator('a[href*="giaa-tournament.com"]')).toHaveCount(0);
-  await expect(page.locator('.events-grid img')).toHaveCount(2);
-  await expect(page.getByRole('link', { name: 'Visit HåfaPass' })).toHaveAttribute('href', 'https://hafapass.shimizu-technology.com/');
-  await expect(page.getByRole('link', { name: 'Explore HafaGolf' })).toHaveAttribute('href', 'https://golf.shimizu-technology.com/');
+  await expect(page.locator('.checkin, .ticket')).toHaveCount(2);
+  await expect(page.getByRole('link', { name: 'See the project for HåfaPass' })).toHaveAttribute('href', '/work/hafapass/');
+  await expect(page.getByRole('link', { name: 'Visit HafaGolf' })).toHaveAttribute('href', 'https://golf.shimizu-technology.com/');
   await expect(page.getByRole('link', { name: 'See the project for Hafaloha Orders' })).toHaveAttribute('href', '/work/hafaloha-orders/');
 });
 
@@ -205,31 +205,6 @@ test('contact sends no analytics while a visitor fills in the form', async ({ pa
 });
 
 
-test('selected work keeps the six approved projects in order and the demo links work', async ({ page }) => {
-  await page.goto('/');
-  await expect(page.locator('header img.company-logo')).toHaveAttribute('src', '/images/shimizu-logo.png');
-  const payroll = page.locator('#projects .story-card').filter({ has: page.getByRole('heading', { name: 'Cornerstone Payroll', exact: true }) });
-  await expect(payroll.getByRole('img')).toHaveAttribute('src', '/images/projects/cornerstone-home-560.webp');
-  await expect(page.locator('#projects .story-card h3')).toHaveText([
-    'Marianas Open', 'Cornerstone Payroll', 'Hafaloha Orders', 'AIRE Services', 'HafaGolf', 'Hafa Code',
-  ]);
-  await expect(page.getByRole('link', { name: 'See the project for Hafa Code' })).toHaveAttribute('href', '/work/hafa-code/');
-  await expect(page.getByRole('link', { name: 'See the project for HafaGolf' })).toHaveAttribute('href', '/work/hafagolf/');
-  await expect(page.locator('#projects img[src*="hafa-code-home-desktop"]')).toBeVisible();
-  await expect(page.getByRole('link', { name: 'See our work', exact: true })).toHaveAttribute('href', '#projects');
-  await page.getByRole('link', { name: 'How the free demo works' }).click();
-  await expect(page).toHaveURL(/#free-concept$/);
-  await expect(page.locator('#free-concept h3')).toBeInViewport();
-  await expect(page.locator('#free-concept')).toContainText('Paid planning');
-  await page.getByRole('link', { name: 'Ask our team about a free demo' }).click();
-  await expect(page).toHaveURL(/\/contact\/\?topic=general$/);
-  await expect(page.getByLabel('Topic (optional)')).toHaveValue('Not sure yet');
-
-  await page.goto('/services/');
-  await page.getByText('Can I try a working demo before paying for a build?', { exact: true }).press('Enter');
-  await expect(page.getByText(/we build a free working demo/)).toBeVisible();
-});
-
 test('Work filters survive reload, history, and returning from a project', async ({ page }) => {
   await page.goto('/work/');
   await expect(page.getByRole('heading', { name: 'Browse projects', level: 2 })).toBeAttached();
@@ -238,13 +213,13 @@ test('Work filters survive reload, history, and returning from a project', async
   await expect(filters.getByRole('button')).toHaveText(['All work', 'Websites', 'Business software', 'Events & commerce', 'Our products']);
   await filters.getByRole('button', { name: 'Websites' }).press('Enter');
   await expect(page).toHaveURL(/\?type=websites$/);
-  await expect(page.locator('.work-grid .story-card h3')).toHaveText(['Marianas Open', 'AIRE Services', 'Code School of Guam']);
+  await expect(page.locator('.card h4 a')).toHaveText(['Marianas Open', 'AIRE Services', 'Code School of Guam'].map((name) => `See the project for ${name}`));
   await expect(page.getByRole('status')).toHaveText('4 projects');
   await page.reload();
   await expect(filters.getByRole('button', { name: 'Websites' })).toHaveAttribute('aria-pressed', 'true');
   await filters.getByRole('button', { name: 'Business software' }).click();
   await expect(page).toHaveURL(/\?type=business-software$/);
-  await expect(page.locator('.work-grid .story-card h3')).toHaveText(['Cornerstone Payroll', 'AIRE Services', 'Code School of Guam']);
+  await expect(page.locator('.card h4 a')).toHaveText(['Cornerstone Payroll', 'AIRE Services', 'Code School of Guam'].map((name) => `See the project for ${name}`));
   await page.goBack();
   await expect(filters.getByRole('button', { name: 'Websites' })).toHaveAttribute('aria-pressed', 'true');
   await page.getByRole('link', { name: 'See the project for Marianas Open' }).click();

@@ -31,13 +31,21 @@ const details: Record<ProjectSlug, WorkDetails> = {
     outcome: 'Visitors can find flight training and tours. Staff clock in and managers review hours before payroll.',
   },
   hafagolf: { categories: ['events-commerce', 'our-products'], anchorAlias: 'golf-for-wishes' },
-  'giaa-golf-tournament': { categories: ['events-commerce'], past: true },
+  'giaa-golf-tournament': {
+    categories: ['events-commerce'],
+    outcome: 'The airport authority took sign-ups and set foursomes for nearly 140 golfers on January 9, 2026.',
+    past: true,
+  },
   hafapass: { categories: ['events-commerce', 'our-products'] },
   'hafa-code': { categories: ['our-products'] },
   hafagpt: { categories: ['our-products'] },
   'hafa-recipes': { categories: ['our-products'] },
   tracebuddy: { categories: ['our-products'] },
-  'code-school-of-guam': { categories: ['websites', 'our-products', 'business-software'], anchorAlias: 'csg-learn' },
+  'code-school-of-guam': {
+    categories: ['websites', 'our-products', 'business-software'],
+    outcome: 'Visitors run Python on the school’s website. Students and instructors work in CSG Learn.',
+    anchorAlias: 'csg-learn',
+  },
 };
 
 export interface WorkProject extends WorkDetails {

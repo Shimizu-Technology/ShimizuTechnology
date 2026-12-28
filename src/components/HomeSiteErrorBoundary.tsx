@@ -1,20 +1,10 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react';
+import { Key } from './Key';
 
-type HomeSiteErrorBoundaryProps = {
-  children: ReactNode;
-};
+export default class HomeSiteErrorBoundary extends Component<{ children: ReactNode }, { hasError: boolean }> {
+  state = { hasError: false };
 
-type HomeSiteErrorBoundaryState = {
-  hasError: boolean;
-};
-
-export default class HomeSiteErrorBoundary extends Component<
-  HomeSiteErrorBoundaryProps,
-  HomeSiteErrorBoundaryState
-> {
-  state: HomeSiteErrorBoundaryState = { hasError: false };
-
-  static getDerivedStateFromError(): HomeSiteErrorBoundaryState {
+  static getDerivedStateFromError() {
     return { hasError: true };
   }
 
@@ -26,28 +16,14 @@ export default class HomeSiteErrorBoundary extends Component<
     if (!this.state.hasError) return this.props.children;
 
     return (
-      <main className="grid min-h-screen place-items-center bg-[#10151f] px-5 text-center text-white">
-        <div role="alert" className="max-w-lg">
-          <p className="font-mono-label text-xs text-[var(--accent-on-dark)]">Connection interrupted</p>
-          <h1 className="mt-4 text-4xl font-bold">We couldn’t load the site.</h1>
-          <p className="mt-5 leading-relaxed text-slate-300">
-            Check your connection and try again. Your request was not submitted.
+      <main className="site lead lead-tall" data-ground="hot">
+        <div role="alert" className="wrap">
+          <h1>We couldn’t load the site.</h1>
+          <p>Check your connection and try again. Your request was not submitted.</p>
+          <p className="actions">
+            <Key onClick={() => window.location.reload()}>Try again</Key>
+            <a href="/" className="lk">Return home</a>
           </p>
-          <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
-            <button
-              type="button"
-              className="button-primary"
-              onClick={() => window.location.reload()}
-            >
-              Try Again
-            </button>
-            <a
-              href="/"
-              className="rounded-md border border-white/20 px-5 py-3 font-semibold hover:bg-white/10"
-            >
-              Return Home
-            </a>
-          </div>
         </div>
       </main>
     );

@@ -92,7 +92,7 @@ test('/work/ omits the paused archive and a duplicate AIRE card', async ({ page 
   await page.goto('/work/');
   await expect(page.getByText('Project archive')).toHaveCount(0);
   await expect(page.getByRole('heading', { name: 'Three Squares Grill' })).toHaveCount(0);
-  await expect(page.getByRole('heading', { name: /^AIRE Services/ })).toHaveCount(1);
+  await expect(page.getByRole('heading', { name: 'AIRE Services' })).toHaveCount(1);
   await expect(page.getByRole('heading', { name: 'TraceBuddy' })).toBeVisible();
 });
 
@@ -121,14 +121,12 @@ test('homepage shows client testimonials, ways we work together, project links, 
   await page.goto('/');
 
   // Homepage stories point to the relevant Work entries.
-  await expect(page.locator('#projects a[href="/work/aire-services/"]')).toBeVisible();
-  await expect(page.locator('#projects a[href="/work/marianas-open/"]')).toBeVisible();
-  await expect(page.locator('#projects a[href="/work/hafaloha-orders/"]')).toBeVisible();
+  for (const name of ['AIRE Services', 'Marianas Open', 'Hafaloha Orders']) await expect(page.getByRole('link', { name: `See the project for ${name}` })).toBeVisible();
 
   await expect(page.getByText('The online ordering option is a valuable perk and adds to the VIP experience.', { exact: false })).toBeVisible();
   await expect(page.locator('#process ol > li')).toHaveCount(4);
-  await expect(page.locator('#process')).toContainText('Try your working demo');
-  await expect(page.locator('#process')).toContainText('We stay on for monthly care');
+  await expect(page.locator('#process')).toContainText('free working demo of the main part');
+  await expect(page.locator('#process')).toContainText('offer monthly care');
   await expect(page.locator('#process')).not.toContainText(/\$\d/);
 
   // Code School of Guam linked in #about and footer.

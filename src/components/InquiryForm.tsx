@@ -17,7 +17,7 @@ function canReach(text: string) {
  * The fields keep their own values, so anything typed before the script arrives survives it.
  * `public/__forms.html` registers this form with Netlify.
  */
-export default function InquiryForm({ headingLevel: Heading = 'h3' }: { headingLevel?: 'h2' | 'h3' }) {
+export default function InquiryForm({ headingLevel: Heading = 'h3', askTopic = false }: { headingLevel?: 'h2' | 'h3'; askTopic?: boolean }) {
   const [status, setStatus] = useState<Status>('idle');
   const [missing, setMissing] = useState<Field[]>([]);
   const [badContact, setBadContact] = useState(false);
@@ -30,7 +30,7 @@ export default function InquiryForm({ headingLevel: Heading = 'h3' }: { headingL
 
   useEffect(() => {
     setReady(true);
-    const topic = formRef.current?.elements.namedItem('topic') as HTMLSelectElement | null;
+    const topic = formRef.current?.elements.namedItem('topic') as HTMLSelectElement | HTMLInputElement | null;
     const linked = resolveContactTopic(new URLSearchParams(window.location.search).get('topic'));
     if (topic && !topic.value && linked) topic.value = linked;
 
@@ -90,7 +90,7 @@ export default function InquiryForm({ headingLevel: Heading = 'h3' }: { headingL
       <div className="iq-done" ref={doneRef} tabIndex={-1} role="status">
         <Heading>Note received.</Heading>
         <p>Thanks for reaching out. We reply within 2 Guam business days.</p>
-        <button type="button" className="link-button" onClick={() => setStatus('idle')}>Send another note</button>
+        <button type="button" className="lk" onClick={() => setStatus('idle')}>Send another note</button>
       </div>
     );
   }
@@ -123,13 +123,15 @@ export default function InquiryForm({ headingLevel: Heading = 'h3' }: { headingL
         <textarea id="contact-message" name="message" rows={3} required aria-describedby="contact-message-hint" {...(missing.includes('message') && invalid('message'))} />
         <p className="iq-hint" id="contact-message-hint">A sentence or two is plenty. Please leave out account or customer data.</p>
       </div>
-      <div className="iq-field iq-wide">
-        <label htmlFor="contact-topic">Topic <span>(optional)</span></label>
-        <select id="contact-topic" name="topic" defaultValue="">
-          <option value="">Pick one if it helps</option>
-          {CONTACT_TOPICS.map((topic) => <option key={topic}>{topic}</option>)}
-        </select>
-      </div>
+      {askTopic ? (
+        <div className="iq-field iq-wide">
+          <label htmlFor="contact-topic">Topic <span>(optional)</span></label>
+          <select id="contact-topic" name="topic" defaultValue="">
+            <option value="">Pick one if it helps</option>
+            {CONTACT_TOPICS.map((topic) => <option key={topic}>{topic}</option>)}
+          </select>
+        </div>
+      ) : <input type="hidden" name="topic" />}
       {missing.length > 0 && (
         <p className="iq-error iq-wide" id="contact-form-error" role="alert">
           Please fill in your name, how to reach you, and a short note about what you want to improve.
@@ -140,7 +142,7 @@ export default function InquiryForm({ headingLevel: Heading = 'h3' }: { headingL
           We could not send your note right now. Please try again, or email <a href={`mailto:${EMAIL}?subject=Business%20conversation`}>{EMAIL}</a> or call <a href={TEL}>{PHONE}</a>.
         </p>
       )}
-      <button type="submit" className="button-primary iq-wide" disabled={status === 'sending'}>
+      <button type="submit" className="iq-send iq-wide" disabled={status === 'sending'}>
         {status === 'sending' ? 'Sending note…' : 'Send note'}
       </button>
     </form>

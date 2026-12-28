@@ -1,9 +1,7 @@
 import { createRoot, hydrateRoot } from 'react-dom/client';
 import { previousWorkUrl, workFilterIds } from './lib/workFilter';
 import { renderPage } from './pages';
-import './index.css';
-import './marketing.css';
-import './project-pages.css';
+import './site.css';
 
 const root = document.getElementById('root')!;
 const page = renderPage(
