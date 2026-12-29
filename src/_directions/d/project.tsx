@@ -1,3 +1,4 @@
+import './d.css';
 import Contact from '../shared/Contact';
 import Header, { Footer } from '../shared/Header';
 import { DEMO } from '../shared/facts';
@@ -5,7 +6,8 @@ import mount from '../shared/mount';
 import Picture from '../shared/Picture';
 import { fromAddress, projects } from '../shared/projects';
 import { piece } from './pieces';
-import './d.css';
+import StoryPage, { paint } from './StoryPage';
+import { stories } from './stories';
 
 const notes: Record<string, string> = {
   'marianas-open': 'Pick a language. Every screen is from the live site.',
@@ -23,7 +25,11 @@ const ours = project.who === 'Our own product';
 
 document.title = `${project.name} | Shimizu Technology`;
 
-mount(
+const story = stories[project.slug];
+if (story) paint(project.slug, next.slug);
+
+// The nine without a story yet keep the first layout.
+mount(story ? <StoryPage project={project} story={story} next={next} /> : (
   <>
     <Header home="/_directions/d" />
     <main className="pj">
@@ -80,5 +86,5 @@ mount(
       <Contact title="Need something like this?" />
     </main>
     <Footer />
-  </>,
-);
+  </>
+));

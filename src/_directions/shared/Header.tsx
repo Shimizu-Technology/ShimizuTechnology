@@ -27,17 +27,19 @@ export default function Header({ home }: { home: string }) {
   const all = [...links, [`${home}#about`, 'About']] as const;
 
   // The header takes the ground of the section under its middle line.
-  const [dark, setDark] = useState(false);
+  // A dark section with a color of its own names it in data-ground, and the header follows.
+  const [dark, setDark] = useState<string | null>(null);
   useLayoutEffect(() => {
-    const sections = [...document.querySelectorAll('.dark:not(.hd)')];
+    const sections = [...document.querySelectorAll<HTMLElement>('.dark:not(.hd)')];
     if (!sections.length) return;
     let queued = 0;
     const look = () => {
       queued = 0;
-      setDark(sections.some((section) => {
+      const under = sections.find((section) => {
         const { top, bottom } = section.getBoundingClientRect();
         return top <= 35 && bottom > 35;
-      }));
+      });
+      setDark(under ? under.dataset.ground ?? '' : null);
     };
     const queue = () => { queued ||= requestAnimationFrame(look); };
     look();
@@ -76,7 +78,7 @@ export default function Header({ home }: { home: string }) {
   }, [open]);
 
   return (
-    <header className={dark ? 'hd dark' : 'hd'}>
+    <header className={dark === null ? 'hd' : 'hd dark'} data-ground={dark || undefined}>
       <a className="hd-skip" href="#main">Skip to content</a>
       {open && <div className="hd-dim" onClick={() => setOpen(false)} />}
       <div className="hd-in wrap">
