@@ -15,7 +15,7 @@ interface WorkDetails {
 const details: Record<ProjectSlug, WorkDetails> = {
   'marianas-open': {
     categories: ['websites', 'events-commerce'],
-    outcome: 'Competitors find events, registration, and rankings in seven languages.',
+    outcome: 'Competitors find events, registration links, and rankings in seven languages.',
   },
   'cornerstone-payroll': {
     categories: ['business-software'],

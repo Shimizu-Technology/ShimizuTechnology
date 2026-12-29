@@ -139,7 +139,7 @@ export const roundFourProjects = {
     topic: 'app',
     ownProduct: true,
     facts: {
-      client: 'Shimizu Technology', type: 'iOS recipe organizer and website', status: 'Live on iOS and web',
+      client: 'Shimizu Technology', type: 'iOS recipe organizer and website', status: 'iPhone app with a web preview',
       link: { href: 'https://hafa-recipes.com/', label: 'Visit Håfa Recipes' },
     },
     hero: capture('hafa-recipes-home-desktop', 'Håfa Recipes website', 'The homepage introduces recipe import from links, text, and photos.'),

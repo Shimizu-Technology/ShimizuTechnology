@@ -47,7 +47,7 @@ export const projectPages = {
   'marianas-open': {
     name: 'Marianas Open',
     category: 'Sports & events',
-    description: 'Competitors and fans across Guam and the Asia-Pacific can find tournaments, registration, and rankings in seven languages.',
+    description: 'Competitors and fans across Guam and the Asia-Pacific can find tournaments, follow the registration links, and check rankings in seven languages.',
     topic: 'website',
     facts: {
       client: 'Marianas Open', type: 'Tournament website and organizer tools', status: 'Live',
@@ -73,7 +73,7 @@ export const projectPages = {
       {
         id: 'marianas-registration', width: 1120, height: 700,
         alt: 'Guam Copa de Marianas event page with gi and no-gi registration links',
-        title: 'Tournament registration', caption: 'Competitors can find the venue, date, and registration for each division.',
+        title: 'Tournament registration', caption: 'Competitors can find the venue, date, and registration links for each division.',
       },
       {
         id: 'marianas-championship', width: 1120, height: 700,
