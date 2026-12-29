@@ -12,6 +12,19 @@ export const CONTACT_TOPICS = [
 
 export type ContactTopic = (typeof CONTACT_TOPICS)[number];
 
+/** How the form shows each one. What gets sent stays the same, so older notes and new ones match. */
+export const topicNames = {
+  'Websites & Online Presence': 'Websites',
+  'Business Software': 'Custom software',
+  'Integrations & Automation': 'Automation',
+  'Mobile Applications': 'Mobile apps',
+  'Practical AI': 'Practical AI',
+  'Ongoing Support': 'Care plans',
+  'Payroll': 'Payroll',
+  'Events': 'Events',
+  'Not sure yet': 'Not sure yet',
+} as const satisfies Record<ContactTopic, string>;
+
 const topicBySlug = {
   website: 'Websites & Online Presence',
   software: 'Business Software',
@@ -27,7 +40,7 @@ const topicBySlug = {
 export type ContactTopicSlug = keyof typeof topicBySlug;
 
 export function contactLink(topic: ContactTopicSlug = 'general') {
-  return `/contact/?topic=${topic}`;
+  return `/contact/?topic=${topic}#contact`;
 }
 
 export function resolveContactTopic(raw: string | null | undefined): ContactTopic | '' {

@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 
 const isDeploymentTest = process.env.DEPLOY_ROUTE_TEST === '1';
@@ -7,6 +7,11 @@ const isDeploymentTest = process.env.DEPLOY_ROUTE_TEST === '1';
 test.beforeEach(async ({ context }) => {
   await context.route((url) => url.hostname.endsWith('posthog.com'), (route) => route.abort());
 });
+
+const companyPaths = ['/', '/work/', '/services/', '/services/care/', '/payroll/', '/events/', '/contact/', '/404.html', ...[
+  'marianas-open', 'aire-services', 'cornerstone-payroll', 'hafaloha-orders', 'hafagolf', 'giaa-golf-tournament',
+  'hafapass', 'code-school-of-guam', 'hafagpt', 'hafa-recipes', 'tracebuddy', 'hafa-code',
+].map((slug) => `/work/${slug}/`)];
 
 const contrastOf = (page: Page, selector: string) => page.locator(selector).first().evaluate((element) => {
   const style = getComputedStyle(element);
@@ -63,8 +68,7 @@ for (const route of hafaRemoteRoutes) {
 test('unknown Hafa Remote paths render the product 404', async ({ page }) => {
   const response = await page.goto('/hafa-remote/missing');
 
-  // Netlify serves the product page with a real 404; the local preview server cannot set that status.
-  expect(response?.status()).toBe(isDeploymentTest ? 404 : 200);
+  expect(response?.status()).toBe(404);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(
     'That page is not on this remote.',
   );
@@ -76,25 +80,28 @@ test('non-remote routes preserve the Shimizu Technology site', async ({ page }) 
 
   expect(response?.ok()).toBeTruthy();
   await expect(page.getByRole('heading', { level: 1 })).toContainText(
-    'Modern software. Local hands.',
+    'Websites and software, built on Guam.',
   );
   await expect(page).toHaveTitle(
-    'Websites and Software in Guam | Shimizu Technology',
+    'Websites and Software, Built on Guam | Shimizu Technology',
   );
 });
 
-test('portfolio has its own route and links to featured projects', async ({ page }) => {
+test('portfolio has its own route and links to every project', async ({ page }) => {
   const response = await page.goto('/work/');
 
   expect(response?.ok()).toBeTruthy();
   await expect(page).toHaveTitle('Our Work | Shimizu Technology');
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Work built for real operations.');
-  await expect(page.getByRole('link', { name: 'See the project for Cornerstone Payroll', exact: true }).first()).toHaveAttribute('href', '/work/cornerstone-payroll/');
-  await expect(page.getByRole('link', { name: 'See the project for Hafaloha Orders', exact: true }).first()).toHaveAttribute('href', '/work/hafaloha-orders/');
-  await expect(page.getByRole('link', { name: 'See the project for Marianas Open', exact: true }).first()).toHaveAttribute('href', '/work/marianas-open/');
-  await expect(page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Work', exact: true })).toHaveAttribute('href', '/work/');
-  await expect(page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Work', exact: true })).toHaveAttribute('aria-current', 'page');
-  await expect(page.getByRole('link', { name: 'Contact', exact: true }).first()).toHaveAttribute('href', '/contact/');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Twelve projects. Try a demo or compare screens.');
+  for (const [name, slug] of [
+    ['AIRE Services', 'aire-services'], ['Marianas Open', 'marianas-open'], ['Hafaloha Orders', 'hafaloha-orders'], ['Cornerstone Payroll', 'cornerstone-payroll'],
+    ['HåfaPass', 'hafapass'], ['GIAA Golf Tournament', 'giaa-golf-tournament'], ['HafaGolf', 'hafagolf'], ['HåfaGPT', 'hafagpt'],
+    ['Håfa Recipes', 'hafa-recipes'], ['TraceBuddy', 'tracebuddy'], ['Hafa Code', 'hafa-code'], ['Code School of Guam', 'code-school-of-guam'],
+  ]) await expect(page.locator('#projects').getByRole('link', { name: new RegExp(`^${name}, `) })).toHaveAttribute('href', `/work/${slug}/`);
+  const main = page.getByRole('navigation', { name: 'Main' });
+  await expect(main.getByRole('link', { name: 'Work', exact: true })).toHaveAttribute('href', '/work/');
+  await expect(main.getByRole('link', { name: 'Work', exact: true })).toHaveAttribute('aria-current', 'page');
+  await expect(main.getByRole('link', { name: 'Contact', exact: true })).toHaveAttribute('href', '/contact/');
 });
 
 test('portfolio deep link lands on its gallery', async ({ page }) => {
@@ -106,38 +113,61 @@ test('portfolio deep link lands on its gallery', async ({ page }) => {
 test('contact deep link lands on the inquiry panel after the home page loads', async ({ page }) => {
   await page.goto('/#contact');
 
-  await expect(page.getByRole('heading', { name: 'Tell us what you want to improve.' })).toBeVisible();
-  await expect(page.getByRole('link', { name: /Email us hello@shimizu-technology\.com/ })).toHaveAttribute('href', 'mailto:hello@shimizu-technology.com?subject=Business%20conversation');
+  await expect(page.getByRole('heading', { name: 'Tell us what slows you down.' })).toBeInViewport();
+  await expect(page.locator('#contact').getByRole('link', { name: 'hello@shimizu-technology.com' })).toHaveAttribute('href', 'mailto:hello@shimizu-technology.com');
+  await expect(page.locator('#contact').getByRole('link', { name: '(671) 483-0219' })).toHaveAttribute('href', 'tel:+16714830219');
   await expect.poll(async () => page.locator('#contact').evaluate((element) => element.getBoundingClientRect().top)).toBeLessThan(120);
-  await expect.poll(async () => page.locator('#contact').evaluate((element) => element.getBoundingClientRect().top)).toBeGreaterThanOrEqual(0);
+  await expect(page.getByLabel('What do you need?')).toBeInViewport();
+});
+
+test('names from older links still lead to their part of the page', async ({ page }) => {
+  for (const [path, heading] of [
+    ['/#services', 'What it costs'], ['/#process', 'How a project goes.'], ['/#about', /./], ['/#free-concept', /./],
+    ['/work/#more-projects', 'Also built'], ['/work/#work-tools', 'Also built'], ['/services/#websites', 'Websites'], ['/services/#software', 'Software'],
+  ] as const) {
+    await page.goto(path);
+    const target = page.locator(new URL(path, 'https://shimizu-technology.com').hash);
+    await expect(target.getByRole('heading', { name: heading }).first(), path).toBeInViewport();
+  }
+  // The old Work page's five groups are one list now.
+  for (const group of ['business-operations-finance', 'commerce-payments-ordering', 'events-sports', 'ai-education-local-culture', 'civic-membership-community-systems']) {
+    await page.goto('about:blank');
+    await page.goto(`/work/#portfolio-${group}`);
+    await expect(page.locator(`#portfolio-${group}`)).toHaveCount(1);
+    await expect(page.getByRole('heading', { name: 'Also built' }), group).toBeInViewport();
+  }
 });
 
 test('malformed fragments leave the homepage available', async ({ page }) => {
   await page.goto('/#%');
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('Modern software. Local hands.');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Websites and software, built on Guam.');
 });
 
-test('mobile menu closes on Escape and restores focus to its trigger', async ({ page }) => {
+test('mobile menu closes on Escape, or on a tap outside it, and restores focus to its trigger', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
 
-  const trigger = page.getByRole('button', { name: 'Toggle menu' });
-  const menu = page.getByRole('navigation', { name: 'Mobile navigation' });
+  const trigger = page.getByRole('button', { name: 'Menu' });
+  const menu = page.getByRole('navigation', { name: 'Menu' });
   await trigger.click();
   await expect(menu).toBeVisible();
-  const backdrop = page.getByRole('button', { name: 'Close menu' });
-  await expect(backdrop).toBeVisible();
-  expect((await backdrop.boundingBox())?.height).toBe(844);
+  // Nothing behind it can be reached.
+  await expect(page.locator('main')).toHaveAttribute('inert', '');
   await page.keyboard.press('Escape');
   await expect(menu).toBeHidden();
   await expect(trigger).toBeFocused();
+  await expect(page.locator('main')).not.toHaveAttribute('inert', '');
+
+  await trigger.click();
+  await page.mouse.click(195, 820);
+  await expect(menu).toBeHidden();
 });
 
 test('the company site renders from the first bundle without waiting for analytics', async ({ page }) => {
   const response = await page.goto('/');
 
   expect(response?.ok()).toBeTruthy();
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('Modern software. Local hands.');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Websites and software, built on Guam.');
   // Scripts that started before the load event; PostHog (when configured) is requested only afterwards, at idle.
   const scriptsBeforeLoad = await page.evaluate(() => {
     const [navigation] = performance.getEntriesByType('navigation') as PerformanceNavigationTiming[];
@@ -151,41 +181,39 @@ test('the company site renders from the first bundle without waiting for analyti
   const html = await response!.text();
   expect(scriptsBeforeLoad.length).toBeGreaterThan(0);
   for (const path of scriptsBeforeLoad) expect(html).toContain(path);
-  expect(html).not.toContain('/images/motion/payroll-demo-');
 });
 
 test('resizing an open phone menu restores scrolling and visible keyboard focus', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
   const overflowBefore = await page.locator('body').evaluate((element) => element.style.overflow);
-  await page.getByRole('button', { name: 'Toggle menu' }).click();
-  await expect(page.getByRole('navigation', { name: 'Mobile navigation' })).toBeVisible();
+  await page.getByRole('button', { name: 'Menu' }).click();
+  await expect(page.getByRole('navigation', { name: 'Menu' })).toBeVisible();
   await expect.poll(() => page.locator('body').evaluate((element) => element.style.overflow)).toBe('hidden');
   await page.setViewportSize({ width: 1280, height: 720 });
-  await expect(page.getByRole('navigation', { name: 'Mobile navigation' })).toBeHidden();
+  await expect(page.getByRole('navigation', { name: 'Menu' })).toBeHidden();
   await expect.poll(() => page.locator('body').evaluate((element) => element.style.overflow)).toBe(overflowBefore);
-  await expect(page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Services', exact: true })).toBeFocused();
+  await expect(page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Work', exact: true })).toBeFocused();
   await page.setViewportSize({ width: 390, height: 844 });
-  await expect(page.getByRole('button', { name: 'Toggle menu' })).toHaveAttribute('aria-expanded', 'false');
+  await expect(page.getByRole('button', { name: 'Menu' })).toHaveAttribute('aria-expanded', 'false');
 });
 
-test('phone navigation reaches the inquiry and restores scroll without overflow', async ({ page }) => {
+test('phone navigation reaches the contact page and restores scroll without overflow', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 760 });
   await page.goto('/');
-  await page.getByRole('button', { name: 'Toggle menu' }).click();
-  await page.getByRole('navigation', { name: 'Mobile navigation' }).getByRole('link', { name: 'Start a conversation' }).click();
-  await expect(page).toHaveURL(/\/contact\/\?topic=general$/);
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Tell us what you want to improve.');
-  await expect(page.getByRole('navigation', { name: 'Mobile navigation' })).toBeHidden();
+  await page.getByRole('button', { name: 'Menu' }).click();
+  await page.getByRole('navigation', { name: 'Menu' }).getByRole('link', { name: 'Contact' }).click();
+  await expect(page).toHaveURL(/\/contact\/$/);
+  await expect(page.getByRole('heading', { name: 'Tell us what slows you down.' })).toBeInViewport();
+  await expect(page.getByRole('navigation', { name: 'Menu' })).toBeHidden();
   await expect.poll(() => page.locator('body').evaluate((element) => element.style.overflow)).not.toBe('hidden');
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
-  await expect(page.getByRole('link', { name: /Email us hello@shimizu-technology\.com/ })).toHaveAttribute('href', 'mailto:hello@shimizu-technology.com?subject=Business%20conversation');
 });
 
 test('primary action is visible in the desktop opening and has readable hover contrast', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 720 });
   await page.goto('/');
-  const action = page.getByRole('link', { name: 'Tell our team about your project', exact: true });
+  const action = page.getByRole('main').getByRole('link', { name: 'Talk to our team', exact: true }).first();
   await expect(action).toBeInViewport();
   const contrast = () => action.evaluate((element) => {
     const style = getComputedStyle(element);
@@ -200,26 +228,80 @@ test('primary action is visible in the desktop opening and has readable hover co
   });
   expect(await contrast()).toBeGreaterThanOrEqual(4.5);
   await action.hover();
-  await expect(action).toHaveCSS('background-color', 'rgb(32, 74, 83)');
+  await expect(action).toHaveCSS('background-color', 'rgb(18, 93, 105)');
   await expect.poll(contrast).toBeGreaterThanOrEqual(4.5);
 });
 
 test('project inquiry is reachable by keyboard with Payroll selected', async ({ page }) => {
   await page.goto('/work/cornerstone-payroll/');
-  await page.getByRole('link', { name: 'Tell our team about your project' }).first().press('Enter');
-  await expect(page).toHaveURL(/\/contact\/\?topic=payroll$/);
-  await expect(page.getByRole('heading', { level: 1 })).toBeInViewport();
-  await expect(page.getByRole('button', { name: 'Payroll', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  const ask = page.getByRole('main').getByRole('link', { name: 'Ask about a similar project' }).first();
+  await expect(ask).toHaveAttribute('href', '#contact');
+  await ask.press('Enter');
+  await expect(page.getByRole('heading', { name: 'Need something like this?' })).toBeInViewport();
+  await expect(page.getByLabel('Your name')).toBeFocused();
+  await expect(page.locator('#contact [name="topic"]')).toHaveValue('Payroll');
+  await expect(page.getByLabel('What do you need?')).toHaveValue('We’d like something like Cornerstone Payroll.');
 });
 
-test('failed font and project logo requests preserve the inquiry path under reduced motion', async ({ page }) => {
+test('a project page starts the note, but never over what someone wrote', async ({ page }) => {
+  const note = page.getByLabel('What do you need?');
+  const ask = page.getByRole('main').getByRole('link', { name: 'Ask about a similar project' }).first();
+  // It's there for someone who scrolls to the form without pressing anything.
+  await page.goto('/work/hafagolf/');
+  await expect(note).toHaveValue('We’d like something like HafaGolf.');
+  await note.fill('Our club runs two tournaments a year.');
+  await ask.click();
+  await expect(note).toHaveValue('Our club runs two tournaments a year.');
+  await note.fill('');
+  await ask.click();
+  await expect(note).toHaveValue('We’d like something like HafaGolf.');
+
+  // Words typed before the script arrives stay too.
+  let allowScript!: () => void;
+  const held = new Promise<void>((resolve) => { allowScript = resolve; });
+  await page.route('**/assets/*.js', async (route) => { await held; await route.continue(); });
+  await page.goto('/work/hafapass/', { waitUntil: 'commit' });
+  await note.fill('We sell tickets at the door.');
+  allowScript();
+  // The form checks itself once the script is running.
+  await expect(page.getByRole('form', { name: 'Send a project note' })).toHaveAttribute('novalidate', '');
+  await expect(note).toHaveValue('We sell tickets at the door.');
+});
+
+test('asking about a project on a large phone shows the note, already started', async ({ page }) => {
+  await page.setViewportSize({ width: 440, height: 768 });
+  await page.goto('/work/hafagolf/');
+  await page.getByRole('main').getByRole('link', { name: 'Ask about a similar project' }).first().click();
+  const note = page.getByLabel('What do you need?');
+  await expect(note).toHaveValue('We’d like something like HafaGolf.');
+  await expect(note).toBeInViewport({ ratio: 1 });
+});
+
+test('the recipe demo keeps the keyboard’s place at its first and last step', async ({ page }) => {
+  await page.goto('/work/hafa-recipes/');
+  const demo = page.locator('.serve');
+  for (const [name, last] of [['Two fewer servings', '2 servings'], ['Two more servings', '12 servings']]) {
+    const button = demo.getByRole('button', { name });
+    await button.focus();
+    for (let press = 0; press < 7; press += 1) await page.keyboard.press('Enter');
+    await expect(demo.getByRole('status')).toHaveText(last);
+    await expect(button).toBeFocused();
+    await expect(button).toHaveAttribute('aria-disabled', 'true');
+  }
+});
+
+test('failed font and project picture requests preserve the inquiry path under reduced motion', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.route('**/fonts/*.woff2', (route) => route.abort());
-  await page.route('**/images/projects/marianas-championship-*.webp', (route) => route.abort());
+  await page.route('**/*.woff2', (route) => route.abort());
+  await page.route('**/assets/*.webp', (route) => route.abort());
   await page.goto('/');
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('Modern software. Local hands.');
-  await page.getByRole('link', { name: 'Tell our team about your project', exact: true }).click();
-  await expect(page.getByRole('link', { name: /Email us hello@shimizu-technology\.com/ })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Websites and software, built on Guam.');
+  // A picture that never comes still leaves its tile, with its name.
+  const tile = page.locator('[data-tile="aire-services"]');
+  await expect(tile).toContainText('AIRE Services');
+  expect((await tile.boundingBox())?.height).toBeGreaterThan(200);
+  await page.getByRole('main').getByRole('link', { name: 'Talk to our team', exact: true }).first().click();
+  await expect(page.locator('#contact').getByRole('link', { name: 'hello@shimizu-technology.com' })).toBeInViewport();
   expect(await page.evaluate(() => getComputedStyle(document.documentElement).scrollBehavior)).toBe('auto');
 });
 
@@ -310,44 +392,45 @@ test('Hafa pages reflow at a 195px CSS viewport for increased page zoom', async 
 test('phone menu rows and toggle meet touch target sizes', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
-  const toggle = page.getByRole('button', { name: 'Toggle menu' });
+  const toggle = page.getByRole('button', { name: 'Menu' });
   const toggleBox = await toggle.boundingBox();
   expect(toggleBox?.width).toBeGreaterThanOrEqual(44);
   expect(toggleBox?.height).toBeGreaterThanOrEqual(44);
   await toggle.click();
-  const menu = page.getByRole('navigation', { name: 'Mobile navigation' });
+  const menu = page.getByRole('navigation', { name: 'Menu' });
   for (const item of await menu.locator('a, button').all()) {
     expect((await item.boundingBox())?.height).toBeGreaterThanOrEqual(48);
   }
 });
 
-test('small links and disclosures keep 44px touch targets', async ({ page }) => {
+test('every link, button and field on a phone has a 44px touch target', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/');
-  const targets = [
-    page.getByRole('link', { name: 'Explore Guam payroll' }),
-    page.getByRole('contentinfo').getByRole('link', { name: 'Services', exact: true }),
-    page.getByRole('contentinfo').getByRole('link', { name: 'Work', exact: true }),
-    page.getByRole('link', { name: /Email us hello@shimizu-technology\.com/ }),
-  ];
-  for (const target of targets) expect((await target.boundingBox())?.height).toBeGreaterThanOrEqual(44);
+  for (const path of companyPaths) {
+    await page.goto(path);
+    const small = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>('a, button, input, select, textarea')].flatMap((element) => {
+      const box = element.getBoundingClientRect();
+      // Hidden ones, and links inside a sentence, which have their own line's height.
+      if (!box.width || !box.height || getComputedStyle(element).visibility === 'hidden' || element.matches('.hd-skip')) return [];
+      const row = element.closest('li')?.getBoundingClientRect();
+      const height = getComputedStyle(element, '::after').position === 'absolute' && row ? row.height : box.height;
+      return height < 44 || box.width < 44 ? [`${element.tagName} ${element.textContent?.trim() || element.getAttribute('aria-label')} ${Math.round(box.width)}x${Math.round(height)}`] : [];
+    }));
+    expect(small, path).toEqual([]);
+  }
 
+  // A tool's whole row is its link target.
   await page.goto('/work/');
-  const recipes = page.locator('#hafa-recipes').getByRole('link', { name: 'See the project for Hafa Recipes' });
-  await expect(recipes).toHaveAttribute('href', '/work/hafa-recipes/');
-  expect((await recipes.boundingBox())?.height).toBeGreaterThanOrEqual(44);
-  // A tool's whole cell is its link target.
-  const cell = page.locator('.work-tool').filter({ hasText: 'Media Tools' });
-  await cell.scrollIntoViewIfNeeded();
-  const cellBox = await cell.boundingBox();
-  const hit = await page.evaluate(({ x, y }) => document.elementFromPoint(x, y)?.closest('a')?.getAttribute('href'), { x: (cellBox?.x ?? 0) + (cellBox?.width ?? 0) / 2, y: (cellBox?.y ?? 0) + (cellBox?.height ?? 0) - 12 });
+  const row = page.locator('#media-tools');
+  await row.scrollIntoViewIfNeeded();
+  const box = await row.boundingBox();
+  const hit = await page.evaluate(({ x, y }) => document.elementFromPoint(x, y)?.closest('a')?.getAttribute('href'), { x: box!.x + box!.width / 2, y: box!.y + box!.height - 12 });
   expect(hit).toBe('https://media.shimizu-technology.com');
 });
 
 for (const width of [320, 390, 1280]) {
   test('company pages have no horizontal overflow at ' + width + 'px', async ({ page }) => {
     await page.setViewportSize({ width, height: 844 });
-    for (const path of ['/', '/work/']) {
+    for (const path of companyPaths) {
       await page.goto(path);
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
@@ -355,55 +438,49 @@ for (const width of [320, 390, 1280]) {
   });
 }
 
-for (const width of [390, 800, 1280]) {
-  test('selected work images load with dimensions at ' + width + 'px', async ({ page }) => {
-    await page.setViewportSize({ width, height: 900 });
-    await page.goto('/');
-    const images = page.locator('#projects .story-media img');
-    await expect(images).toHaveCount(6);
-    for (const image of await images.all()) {
-      await image.scrollIntoViewIfNeeded();
-      await expect.poll(() => image.evaluate((element: HTMLImageElement) => element.complete && element.naturalWidth > 0)).toBe(true);
-      expect(await image.getAttribute('alt')).toMatch(/.{15,}/);
-      expect(await image.getAttribute('width')).toBeTruthy();
-      expect(await image.getAttribute('height')).toBeTruthy();
+// One test a page, so a busy machine has time for each.
+for (const path of companyPaths) {
+  test(`every picture on ${path} loads and holds its own space`, async ({ page }) => {
+    for (const width of [390, 800, 1280]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(path);
+      for (const image of await page.locator('main img').all()) {
+        if (!await image.isVisible()) continue;
+        await image.scrollIntoViewIfNeeded();
+        await expect.poll(() => image.evaluate((element: HTMLImageElement) => element.complete && element.naturalWidth > 0), `${width}px ${await image.getAttribute('src')}`).toBe(true);
+        expect(await image.getAttribute('width')).toBeTruthy();
+        expect(await image.getAttribute('height')).toBeTruthy();
+        // Either it's described, or the link or group around it is.
+        const described = await image.evaluate((element: HTMLImageElement) => element.alt.length >= 12 || !!element.closest('[aria-label], [aria-labelledby], [aria-hidden="true"]'));
+        expect(described, `${width}px ${await image.getAttribute('src')}`).toBe(true);
+      }
     }
   });
 }
 
 test('portfolio statuses, links, and counts reflect the current inventory', async ({ page }) => {
   await page.goto('/work/');
-  await expect(page.getByRole('status')).toHaveText('14 projects');
-  await expect(page.locator('.work-grid .story-card')).toHaveCount(12);
-  const card = (id: string) => page.locator('#' + id);
-  await expect(card('hafaloha-orders')).toContainText('Past event');
-  await expect(card('hafaloha-orders').getByRole('link')).toHaveAttribute('href', '/work/hafaloha-orders/');
-  await expect(card('giaa-golf-tournament')).toContainText('Past event');
-  await expect(card('giaa-golf-tournament').getByRole('link')).toHaveAttribute('href', '/work/giaa-golf-tournament/');
-  await expect(page.getByRole('heading', { name: 'Golf for Wishes', exact: true })).toHaveCount(0);
-  await expect(page.getByRole('heading', { name: /Code School of Guam/ })).toHaveCount(1);
-  await expect(page.locator('main')).not.toContainText(/Household CFO|JMI Dispatch|Three Squares/);
-  for (const [id, slug] of [
-    ['hafa-code', 'hafa-code'], ['hafagolf', 'hafagolf'], ['hafapass', 'hafapass'],
-    ['hafa-recipes', 'hafa-recipes'], ['hafagpt', 'hafagpt'], ['tracebuddy', 'tracebuddy'], ['code-school-of-guam', 'code-school-of-guam'],
-  ]) {
-    await expect(card(id).getByRole('link', { name: /^See the project for / })).toHaveAttribute('href', `/work/${slug}/`);
-    await expect(card(id).getByRole('img')).toBeAttached();
+  await expect(page.getByRole('status').filter({ hasText: 'projects' })).toHaveText('12 projects');
+  await expect(page.locator('#projects li')).toHaveCount(12);
+  await expect(page.locator('.also li')).toHaveCount(5);
+  const tile = (id: string) => page.locator('#' + id);
+  for (const id of ['hafaloha-orders', 'giaa-golf-tournament', 'hafa-code', 'hafagolf', 'hafapass', 'hafa-recipes', 'hafagpt', 'tracebuddy', 'code-school-of-guam', 'aire-services']) {
+    await expect(tile(id).getByRole('link')).toHaveAttribute('href', `/work/${id}/`);
+    await expect(tile(id).locator('img')).toBeAttached();
   }
-  await expect(card('tracebuddy').getByRole('img')).toHaveAttribute('src', '/images/tracebuddy-icon.webp');
-  await expect(card('hafapass')).not.toContainText('no upcoming events listed');
-  await expect(card('hafapass')).toContainText('Demo data · all names fictional');
-  await expect(page.locator('main')).not.toContainText(/Invoice Maker|Typr|Coming Soon|45,000\+ knowledge chunks/);
-  await expect(page.locator('.work-tool').filter({ hasText: 'Hafa Remote' })).toContainText('compatible smart TVs, now in private testing');
-  await expect(card('aire-services')).toContainText('Staff clock in');
-  await expect(card('aire-services')).not.toContainText('Fictional demo data');
-  await expect(card('aire-services').getByRole('link')).toHaveAttribute('href', '/work/aire-services/');
-  await expect(card('aire-aviation')).toHaveCount(0);
+  // Both events are over, and their tiles say when they were.
+  await expect(tile('hafaloha-orders')).toContainText('2025');
+  await expect(tile('giaa-golf-tournament')).toContainText('2026');
+  await expect(tile('aire-services')).toContainText('Website and time clock');
+  await expect(page.getByText('Golf for Wishes', { exact: true })).toHaveCount(0);
+  await expect(page.locator('main')).not.toContainText(/Household CFO|JMI Dispatch|Three Squares|Invoice Maker|Typr|Coming Soon|45,000\+ knowledge chunks|no upcoming events listed/);
+  await expect(page.locator('#hafa-remote')).toContainText('smart TVs, now in private testing');
+  await expect(page.locator('#aire-aviation')).toHaveCount(0);
 });
 
 test('older Work anchors scroll to the consolidated HafaGolf and Code School cards', async ({ page }) => {
   await page.goto('/work/?type=websites#golf-for-wishes');
-  await expect(page.getByRole('button', { name: 'All work', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('button', { name: 'All', exact: true })).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('#hafagolf')).toBeInViewport();
 
   await page.goto('/work/?type=websites#csg-learn');
@@ -411,14 +488,16 @@ test('older Work anchors scroll to the consolidated HafaGolf and Code School car
   await expect(page.locator('#code-school-of-guam')).toBeInViewport();
 });
 
-test('the Work image card has a visible keyboard focus and a clickable image', async ({ page }) => {
+test('a Work tile has a visible keyboard focus and a clickable picture', async ({ page }) => {
   await page.goto('/work/');
-  const card = page.locator('#cornerstone-payroll');
-  const link = card.getByRole('link');
-  await link.focus();
-  await expect(card).toHaveCSS('outline-width', '3px');
+  const link = page.locator('#cornerstone-payroll').getByRole('link');
+  await page.locator('#hafaloha-orders').getByRole('link').focus();
+  await page.keyboard.press('Tab');
+  await expect(link).toBeFocused();
+  await expect(link).toHaveCSS('outline-style', 'solid');
+  await expect(link).toHaveCSS('outline-width', '2px');
   await expect(link).toHaveAttribute('href', '/work/cornerstone-payroll/');
-  const image = card.getByRole('img');
+  const image = link.locator('img');
   await image.scrollIntoViewIfNeeded();
   const target = await image.evaluate((element) => {
     const { x, y, width, height } = element.getBoundingClientRect();
@@ -427,40 +506,64 @@ test('the Work image card has a visible keyboard focus and a clickable image', a
   expect(target).toBe('/work/cornerstone-payroll/');
 });
 
-test('contact band and its dark form card show keyboard focus', async ({ page }) => {
+test('the contact section and its form show keyboard focus', async ({ page }) => {
   await page.goto('/#contact');
+  const contact = page.locator('#contact');
+  await contact.getByRole('link', { name: '(671) 483-0219' }).focus();
   await page.keyboard.press('Tab');
-  const link = page.getByRole('link', { name: /Email us hello@shimizu-technology\.com/ });
-  await link.focus();
-  await expect(link).toHaveCSS('outline-color', 'rgb(184, 223, 229)');
-  await expect(link).toHaveCSS('outline-width', '3px');
-  const nameField = page.getByLabel('Your name');
-  await nameField.focus();
-  await expect(nameField).toHaveCSS('outline-color', 'rgb(164, 231, 223)');
-  await expect(nameField).toHaveCSS('outline-width', '3px');
+  await expect(contact.getByRole('link', { name: 'hello@shimizu-technology.com' })).toBeFocused();
+  await expect(contact.getByRole('link', { name: 'hello@shimizu-technology.com' })).toHaveCSS('outline-color', 'rgb(255, 255, 255)');
+  await expect(contact.getByRole('link', { name: 'hello@shimizu-technology.com' })).toHaveCSS('outline-width', '2px');
+  await page.keyboard.press('Tab');
+  await expect(page.getByLabel('What do you need?')).toBeFocused();
+  await expect(page.getByLabel('What do you need?')).toHaveCSS('outline-color', 'rgb(255, 255, 255)');
+  await expect(page.getByLabel('What do you need?')).toHaveCSS('outline-width', '2px');
 });
 
 test('theme colors match each page header', async ({ page }) => {
-  await page.goto('/work/');
-  await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#fcfdfd');
+  for (const path of companyPaths) {
+    await page.goto(path);
+    const header = await page.locator('header').evaluate((element) => getComputedStyle(element).backgroundColor);
+    const theme = await page.locator('meta[name="theme-color"]').evaluate((element: HTMLMetaElement) => {
+      const swatch = document.createElement('i');
+      swatch.style.color = element.content;
+      document.body.append(swatch);
+      return getComputedStyle(swatch).color;
+    });
+    expect(theme, path).toBe(header);
+  }
   await page.emulateMedia({ colorScheme: 'dark' });
   await page.goto('/hafa-remote');
   await expect(page.locator('meta[name="theme-color"][media="(prefers-color-scheme: dark)"]')).toHaveAttribute('content', '#1c292b');
 });
 
-test('unknown company paths get the branded 404 page', async ({ page }) => {
-  if (isDeploymentTest) {
-    const response = await page.goto('/this-page-does-not-exist');
-    expect(response?.status()).toBe(404);
-  } else {
-    // vite preview cannot apply Netlify rules, so check the rules and the page separately.
-    const rules = readFileSync('dist/_redirects', 'utf8').split('\n').map((line) => line.trim().split(/\s+/)).filter((parts) => parts[0] && !parts[0].startsWith('#'));
-    expect(rules.at(-1)).toEqual(['/*', '/404.html', '404']);
-    for (const path of ['/', '/hafa-remote', '/hafa-remote/support', '/hafa-remote/privacy']) {
-      expect(rules.find((parts) => parts[0] === path)?.[2]).toBe('200');
-    }
-    await page.goto('/404.html');
+test('full-size screenshots from the last site open the project they were from', async ({ page }) => {
+  const rules = readFileSync('dist/_redirects', 'utf8').split('\n').map((line) => line.trim().split(/\s+/)).filter((parts) => parts[0] && !parts[0].startsWith('#'));
+  const old = rules.filter(([from]) => from.startsWith('/images/'));
+  expect(old).toHaveLength(58);
+  expect(new Set(old.map(([from]) => from)).size).toBe(58);
+  // One project's names start its pictures' names, apart from these.
+  const names: Record<string, string> = { marianas: 'marianas-open', cornerstone: 'cornerstone-payroll', payroll: 'cornerstone-payroll', hafaloha: 'hafaloha-orders', aire: 'aire-services', giaa: 'giaa-golf-tournament', csg: 'code-school-of-guam' };
+  for (const [from, to, status] of old) {
+    expect(from).toMatch(/^\/images\/(projects\/.+-1120|payroll\/(employer-review|employee-home))\.webp$/);
+    const file = from.replace(/^\/images\/(projects\/)?/, '');
+    const slug = Object.entries(names).find(([start]) => file.startsWith(start))?.[1] ?? companyPaths.map((path) => path.split('/')[2]).find((one) => one && file.startsWith(one));
+    expect([to, status], from).toEqual([`/work/${slug}/`, '301']);
+    expect(existsSync(`dist${to}index.html`), to).toBe(true);
+    // A file at that address would win over its redirect.
+    expect(existsSync(`dist${from}`), from).toBe(false);
   }
+  if (isDeploymentTest) for (const [from, to] of old) {
+    const answer = await page.request.get(from, { maxRedirects: 0 });
+    expect([answer.status(), new URL(answer.headers().location, 'https://shimizu-technology.com').pathname], from).toEqual([301, to]);
+  }
+});
+
+test('unknown company paths get the branded 404 page', async ({ page }) => {
+  const rules = readFileSync('public/_redirects', 'utf8').split('\n').map((line) => line.trim().split(/\s+/)).filter((parts) => parts[0] && !parts[0].startsWith('#'));
+  expect(rules.at(-1)).toEqual(['/*', '/404.html', '404']);
+  const response = await page.goto('/this-page-does-not-exist');
+  expect(response?.status()).toBe(404);
   await expect(page).toHaveTitle('Page not found | Shimizu Technology');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('We couldn’t find that page.');
   await expect(page.getByRole('link', { name: 'Go to the home page' })).toHaveAttribute('href', '/');
@@ -470,13 +573,13 @@ test('unknown company paths get the branded 404 page', async ({ page }) => {
 test('buttons give press feedback with transform and color only', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto('/');
-  const action = page.getByRole('link', { name: 'Tell our team about your project', exact: true });
+  const action = page.getByRole('main').getByRole('link', { name: 'Talk to our team', exact: true }).first();
   const transition = await action.evaluate((element) => getComputedStyle(element).transitionProperty);
-  expect(transition).toBe('background-color, border-color, transform');
+  expect(transition).toBe('background-color, transform');
   const box = await action.boundingBox();
   await page.mouse.move((box?.x ?? 0) + 10, (box?.y ?? 0) + 10);
   await page.mouse.down();
-  await expect.poll(() => action.evaluate((element) => getComputedStyle(element).backgroundColor)).toBe('rgb(20, 35, 49)');
+  await expect.poll(() => action.evaluate((element) => getComputedStyle(element).transform)).toBe('matrix(0.98, 0, 0, 0.98, 0, 0)');
   await page.mouse.up();
 });
 
@@ -545,7 +648,7 @@ for (const [slug, name, homeTitle, homeDesc] of [
   }
   test(`${base} product 404, trailing slash and deletion deep link`, async ({ page }) => {
     const response = await page.goto(base + '/missing');
-    expect(response?.status()).toBe(isDeploymentTest ? 404 : 200);
+    expect(response?.status()).toBe(404);
     await expect(page).toHaveTitle('Page not found — ' + name);
     await page.getByRole('link', { name: 'Return to ' + name }).click();
     await expect(page).toHaveTitle(homeTitle);
@@ -622,16 +725,10 @@ for (const slug of ['workouts', 'baby']) {
   test(`Håfa ${slug} dedicated entry does not load company analytics`, async ({ page }) => {
     const requests: string[] = [];
     page.on('request', (request) => requests.push(request.url()));
-    if (!isDeploymentTest) {
-      // Exercise Netlify's dedicated HTML entry, rather than Vite's index fallback.
-      await page.route(`**/hafa-${slug}/privacy`, (route) => route.fulfill({
-        contentType: 'text/html', body: readFileSync(`dist/hafa-${slug}-app.html`, 'utf8'),
-      }));
-    }
     await page.goto(`/hafa-${slug}/privacy`);
     await expect(page).toHaveTitle(`Håfa ${slug === 'baby' ? 'Baby' : 'Workouts'} Privacy Policy | Shimizu Technology`);
     await expect(page.getByRole('heading', { name: slug === 'baby' ? 'Companies that help us run the app' : 'Storage and service providers' })).toBeVisible();
-    expect(requests.filter((url) => /posthog|\/assets\/main-/.test(url))).toEqual([]);
+    expect(requests.filter((url) => /posthog|\/assets\/(home|inner|project)-/.test(url))).toEqual([]);
     await page.emulateMedia({ colorScheme: 'dark' });
     await expect(page.locator('meta[name="theme-color"][media="(prefers-color-scheme: dark)"]')).toHaveAttribute('content', '#1c292b');
   });
@@ -749,13 +846,6 @@ test('Little Island deployment entries, sitemap, and dedicated zero-analytics ro
 
   const requests: string[] = [];
   page.on('request', (request) => requests.push(request.url()));
-  if (!isDeploymentTest) {
-    await page.route('**/little-island**', (route) => {
-      if (/\.(png|js|css|woff2|svg|webp)(\?|$)/.test(route.request().url())) return route.continue();
-      return route.fulfill({ contentType: 'text/html', body: readFileSync('dist/little-island-app.html', 'utf8') });
-    });
-  }
-
   await page.goto('/little-island');
   await expect(page).toHaveTitle('Little Island: Family Games — Offline Kids & Family Games | Shimizu Technology');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Little Island: Family Games');
@@ -769,38 +859,45 @@ test('Little Island deployment entries, sitemap, and dedicated zero-analytics ro
   await expect(page.getByRole('heading', { name: 'Data not collected' })).toBeVisible();
   await expect(page.locator('.hafa-document')).toContainText('no user accounts, no advertising, no third-party analytics or tracking SDKs');
   await expect(page.locator('.hafa-document')).toContainText('_li-mystery._tcp');
-  expect(requests.filter((url) => /posthog|\/assets\/main-/.test(url))).toEqual([]);
+  expect(requests.filter((url) => /posthog|\/assets\/(home|inner|project)-/.test(url))).toEqual([]);
 
   await page.goto('/little-island/missing');
   await expect(page).toHaveTitle('Page not found — Little Island: Family Games');
 });
 
-test('contact links keep a note someone has started', async ({ page }) => {
+test('Contact in the header, menu and footer opens the contact page', async ({ page }) => {
   await page.route('**/__forms.html', (route) => route.abort());
-  for (const path of ['/contact/?topic=payroll', '/']) {
+  const inHeader = async (width: number) => {
+    if (width > 960) return page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Contact' });
+    await page.getByRole('button', { name: 'Menu' }).click();
+    return page.getByRole('navigation', { name: 'Menu' }).getByRole('link', { name: 'Contact' });
+  };
+  const inFooter = () => page.getByRole('contentinfo').getByRole('link', { name: 'Contact' });
+  const form = page.getByRole('form', { name: 'Send a project note' });
+  for (const path of ['/', '/services/', '/work/hafagolf/', '/payroll/', '/404.html', '/contact/?topic=payroll']) {
     for (const width of [390, 1440]) {
       await page.setViewportSize({ width, height: 844 });
-      await page.goto(path);
-      const form = page.getByRole('form', { name: 'Send a project note' });
-      await form.locator('#contact-name').fill('Sample Person');
-      await form.locator('#contact-message').fill('We track shifts on paper.');
-      const topic = await form.locator('input[name="topic"]').inputValue();
-      const url = page.url();
-
-      await page.locator('header.site-header').getByRole('link', { name: 'Let’s talk' }).filter({ visible: true }).click();
-      await expect(form.locator('#contact-info')).toBeFocused();
-      await expect(form.locator('#contact-info')).toBeInViewport();
-      expect(page.url()).toBe(url);
-      await expect(form.locator('#contact-name')).toHaveValue('Sample Person');
-      await expect(form.locator('#contact-message')).toHaveValue('We track shifts on paper.');
-      await expect(form.locator('input[name="topic"]')).toHaveValue(topic);
+      for (const link of [() => inHeader(width), inFooter]) {
+        await page.goto(path);
+        await (await link()).click();
+        await expect(page).toHaveURL(/\/contact\/$/);
+        await expect(page.getByRole('heading', { level: 1 })).toBeInViewport();
+        await expect(form.getByLabel('What do you need?')).toHaveValue('');
+      }
     }
   }
 
-  // With nothing typed, the link still opens the contact page.
-  await page.goto('/');
-  await page.locator('header.site-header').getByRole('link', { name: 'Let’s talk' }).filter({ visible: true }).click();
-  await expect(page).toHaveURL(/\/contact\/\?topic=general$/);
+  // Buttons inside a page go to that page's own form.
+  await page.goto('/contact/');
+  await page.getByRole('main').getByRole('link', { name: 'Write us a note' }).click();
+  await expect(form.getByLabel('What do you need?')).toBeFocused();
+
+  // A topic someone picked for their own note stays, whatever the next link is about.
+  await page.goto('/services/');
+  await page.getByLabel('Topic (optional)').selectOption('Events');
+  await page.getByLabel('Your name').fill('Sample Person');
+  await page.getByRole('link', { name: 'Talk about a website' }).click();
+  await expect(page.getByLabel('Topic (optional)')).toHaveValue('Events');
 });
 
 test('project pages show no open registration for a real charity event', async ({ page }) => {
@@ -809,4 +906,32 @@ test('project pages show no open registration for a real charity event', async (
   await page.goto('/work/giaa-golf-tournament/');
   await expect(page.getByText('Site offline')).toHaveCount(0);
   await expect(page.getByRole('link', { name: 'Read the tournament recap' })).toHaveAttribute('href', /guamairport\.com/);
+});
+
+test('every page gives software one price line: quoted after planning', async ({ request }) => {
+  test.skip(isDeploymentTest);
+  for (const path of companyPaths) {
+    const html = await (await request.get(path)).text();
+    expect(html, path).not.toMatch(/quoted? after a free call/i);
+    if (path === '/' || path === '/services/' || path === '/contact/' || path.startsWith('/work/')) expect(html, path).toMatch(/quoted after planning/i);
+  }
+});
+
+test('the header has room for a system that draws its letters wider', async ({ page }) => {
+  await page.goto('/');
+  // Linux already draws our name about 10px wider, so .3px there matches .8px on a Mac.
+  const spacing = process.platform === 'linux' ? .3 : .8;
+  await page.addStyleTag({ content: `.hd * { letter-spacing: ${spacing}px !important; }` });
+  await page.evaluate(() => document.fonts.ready);
+  const phones = Array.from({ length: 17 }, (_, step) => 320 + step * 5);
+  // Then both sides of every width where the header changes.
+  for (const width of [...phones, 374, 439, 440, 639, 640, 768, 899, 900, 959, 960, 1023, 1024, 1280]) {
+    await page.setViewportSize({ width, height: 844 });
+    const { across, ends } = await page.evaluate(() => ({
+      across: document.documentElement.scrollWidth,
+      ends: Math.max(...[...document.querySelectorAll('.hd-in > *')].map((part) => part.getBoundingClientRect().right)),
+    }));
+    expect(across, `${width}`).toBeLessThanOrEqual(width);
+    expect(ends, `${width}`).toBeLessThanOrEqual(width);
+  }
 });

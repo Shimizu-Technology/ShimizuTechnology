@@ -1,13 +1,11 @@
-import type { WorkCategory } from '../data';
-
-export type WorkFilter = 'all' | WorkCategory;
+export type WorkFilter = 'all' | 'websites' | 'business-software' | 'events-commerce' | 'our-products';
 
 export const workFilters: ReadonlyArray<{ id: WorkFilter; label: string }> = [
-  { id: 'all', label: 'All work' },
+  { id: 'all', label: 'All' },
   { id: 'websites', label: 'Websites' },
-  { id: 'business-software', label: 'Business software' },
-  { id: 'events-commerce', label: 'Events & commerce' },
-  { id: 'our-products', label: 'Our products' },
+  { id: 'business-software', label: 'Software' },
+  { id: 'events-commerce', label: 'Events' },
+  { id: 'our-products', label: 'Our own' },
 ];
 
 export function resolveWorkFilter(value: string | null): WorkFilter {
