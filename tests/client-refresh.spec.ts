@@ -53,7 +53,7 @@ test('inline Netlify contact form validates, submits via mocked POST, and handle
 
   // A contact detail nobody could answer is flagged on the way out of the field, and local and international numbers pass.
   const contact = form.getByLabel('Email or phone');
-  for (const [text, bad] of [['x', true], ['483-0219', false], ['call me', true], ['+81 3 1234 5678', false], ['avery@', true], ['avery@example.com', false]] as const) {
+  for (const [text, bad] of [['x', true], ['483-0219', false], ['call me', true], ['+81 3 1234 5678', false], ['671-555-0199 ext 2', false], ['671-555-0199 ext. 2', false], ['(671) 555-0199 x2', false], ['ext 2', true], ['555 ext 12345', true], ['avery@', true], ['avery@example.com', false]] as const) {
     await contact.fill(text);
     await contact.blur();
     await expect(form.getByText('Check this email or phone number.')).toHaveCount(bad ? 1 : 0);

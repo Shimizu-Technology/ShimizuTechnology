@@ -2,9 +2,13 @@ import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { trackInquirySent } from '../../lib/analytics';
 import { CONTACT_TOPICS, resolveContactTopic, topicNames, type ContactTopicSlug } from '../../lib/contactTopic';
 import { EMAIL, PHONE, TEL } from './facts';
+import { takeNote } from './form';
 
-/** Could be an email address, or has enough digits for a Guam phone number. */
-const canReach = (contact: string) => /^\S+@\S+\.\S{2,}$/.test(contact) || (/^[\d\s()+.x-]+$/i.test(contact) && contact.replace(/\D/g, '').length >= 7);
+/** Could be an email address, or has enough digits for a Guam phone number, with or without an extension. */
+const canReach = (contact: string) => {
+  const number = contact.replace(/[\s,]*(?:extension|ext\.?|x\.?)\s*\d{1,6}$/i, '');
+  return /^\S+@\S+\.\S{2,}$/.test(contact) || (/^[\d\s()+.-]+$/.test(number) && number.replace(/\D/g, '').length >= 7);
+};
 
 type Field = HTMLInputElement | HTMLTextAreaElement;
 type Status = 'idle' | 'missing' | 'sending' | 'sent' | 'failed';
@@ -41,6 +45,8 @@ export default function Inquiry({ topic, short = false, start, hint = 'A sentenc
     const linked = resolveContactTopic(new URLSearchParams(window.location.search).get('topic'));
     const field = box.current?.elements.namedItem('topic') as HTMLSelectElement | HTMLInputElement | null;
     if (field && linked && (short || !field.value)) field.value = linked;
+    // A note begun on the page they came from.
+    if (box.current && takeNote(box.current)) document.getElementById('contact')?.scrollIntoView();
     // Not a defaultValue: React would put that back over a note typed before the script arrived.
     const note = box.current?.elements.namedItem('message') as HTMLTextAreaElement | null;
     if (start && note && !note.value) note.value = start;
@@ -90,7 +96,7 @@ export default function Inquiry({ topic, short = false, start, hint = 'A sentenc
   // The thank-you lies over the form's own space, so the page keeps its height.
   return (
     <div className="iq-box">
-      <form ref={box} className="iq" name="business-inquiry" aria-label="Send a project note" method="POST" noValidate={ready} data-off={status === 'sent' || undefined} onSubmit={submit}>
+      <form ref={box} className="iq" name="business-inquiry" data-start={start} aria-label="Send a project note" method="POST" noValidate={ready} data-off={status === 'sent' || undefined} onSubmit={submit}>
         <input type="hidden" name="form-name" value="business-inquiry" />
         <p hidden><label>Do not fill this out: <input name="bot-field" tabIndex={-1} autoComplete="off" /></label></p>
         <div className="iq-f iq-wide">

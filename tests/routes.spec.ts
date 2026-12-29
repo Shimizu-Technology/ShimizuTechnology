@@ -191,13 +191,13 @@ test('resizing an open phone menu restores scrolling and visible keyboard focus'
   await expect(page.getByRole('button', { name: 'Menu' })).toHaveAttribute('aria-expanded', 'false');
 });
 
-test('phone navigation reaches the inquiry and restores scroll without overflow', async ({ page }) => {
+test('phone navigation reaches the contact page and restores scroll without overflow', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 760 });
   await page.goto('/');
   await page.getByRole('button', { name: 'Menu' }).click();
-  await page.getByRole('navigation', { name: 'Menu' }).getByRole('link', { name: 'Tell us about your project' }).click();
+  await page.getByRole('navigation', { name: 'Menu' }).getByRole('link', { name: 'Contact' }).click();
+  await expect(page).toHaveURL(/\/contact\/$/);
   await expect(page.getByRole('heading', { name: 'Tell us what slows you down.' })).toBeInViewport();
-  await expect(page.getByLabel('What do you need?')).toBeFocused();
   await expect(page.getByRole('navigation', { name: 'Menu' })).toBeHidden();
   await expect.poll(() => page.locator('body').evaluate((element) => element.style.overflow)).not.toBe('hidden');
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
@@ -836,34 +836,51 @@ test('Little Island deployment entries, sitemap, and dedicated zero-analytics ro
   await expect(page).toHaveTitle('Page not found — Little Island: Family Games');
 });
 
-test('contact links keep a note someone has started', async ({ page }) => {
+test('Contact in the header, menu and footer opens the contact page, and a note someone has started goes along', async ({ page }) => {
   await page.route('**/__forms.html', (route) => route.abort());
-  const contactLink = async (width: number) => {
+  const inHeader = async (width: number) => {
     if (width > 960) return page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Contact' });
     await page.getByRole('button', { name: 'Menu' }).click();
-    return page.getByRole('navigation', { name: 'Menu' }).getByRole('link', { name: 'Tell us about your project' });
+    return page.getByRole('navigation', { name: 'Menu' }).getByRole('link', { name: 'Contact' });
   };
-  for (const path of ['/contact/?topic=payroll', '/', '/services/', '/work/hafagolf/']) {
+  const inFooter = () => page.getByRole('contentinfo').getByRole('link', { name: 'Contact' });
+  const form = page.getByRole('form', { name: 'Send a project note' });
+  for (const path of ['/', '/services/', '/work/hafagolf/', '/payroll/', '/404.html', '/contact/?topic=payroll']) {
+    for (const width of [390, 1440]) {
+      await page.setViewportSize({ width, height: 844 });
+      for (const link of [() => inHeader(width), inFooter]) {
+        await page.goto(path);
+        await (await link()).click();
+        await expect(page).toHaveURL(/\/contact\/$/);
+        await expect(page.getByRole('heading', { level: 1 })).toBeInViewport();
+        await expect(form.getByLabel('What do you need?')).toHaveValue('');
+      }
+    }
+  }
+
+  for (const [path, topic] of [['/', ''], ['/work/hafagolf/', 'Events'], ['/contact/?topic=payroll', 'Payroll']]) {
     for (const width of [390, 1440]) {
       await page.setViewportSize({ width, height: 844 });
       await page.goto(path);
-      const form = page.getByRole('form', { name: 'Send a project note' });
       await form.getByLabel('Your name').fill('Sample Person');
       await form.getByLabel('What do you need?').fill('We track shifts on paper.');
-      const topic = await form.locator('[name="topic"]').inputValue();
-      const url = page.url();
-
-      await (await contactLink(width)).click();
-      await expect(form.getByLabel('Email or phone')).toBeFocused();
-      await expect(form.getByLabel('Email or phone')).toBeInViewport();
-      expect(page.url()).toBe(url);
-      await page.getByRole('contentinfo').getByRole('link', { name: 'Contact' }).click();
-      expect(page.url()).toBe(url);
+      await (await inHeader(width)).click();
+      await expect(page).toHaveURL(/\/contact\/$/);
       await expect(form.getByLabel('Your name')).toHaveValue('Sample Person');
       await expect(form.getByLabel('What do you need?')).toHaveValue('We track shifts on paper.');
-      await expect(form.locator('[name="topic"]')).toHaveValue(topic);
+      if (topic) await expect(form.locator('[name="topic"]')).toHaveValue(topic);
+      await expect(form.getByLabel('What do you need?')).toBeInViewport();
+      // It's handed over once, and nothing of it stays behind.
+      expect(await page.evaluate(() => sessionStorage.length)).toBe(0);
+      await page.goto('/services/');
+      await expect(form.getByLabel('What do you need?')).toHaveValue('');
     }
   }
+
+  // Buttons inside a page go to that page's own form.
+  await page.goto('/contact/');
+  await page.getByRole('main').getByRole('link', { name: 'Write us a note' }).click();
+  await expect(form.getByLabel('What do you need?')).toBeFocused();
 
   // A topic someone picked for their own note stays, whatever the next link is about.
   await page.goto('/services/');
@@ -871,11 +888,6 @@ test('contact links keep a note someone has started', async ({ page }) => {
   await page.getByLabel('Your name').fill('Sample Person');
   await page.getByRole('link', { name: 'Talk about a website' }).click();
   await expect(page.getByLabel('Topic (optional)')).toHaveValue('Events');
-
-  // A page without the form opens the contact page.
-  await page.goto('/404.html');
-  await (await contactLink(1440)).click();
-  await expect(page).toHaveURL(/\/contact\/$/);
 });
 
 test('project pages show no open registration for a real charity event', async ({ page }) => {

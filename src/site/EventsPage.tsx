@@ -31,14 +31,20 @@ export default function EventsPage() {
               <p className="ev-which"><b>HåfaPass</b>, our ticketing and check-in</p>
               <div className="ev-ticket">
                 <p>They buy a ticket.</p>
+                <figure>
+                  <figcaption>Sample data</figcaption>
                 <picture>
                   <source media="(max-width: 599px)" srcSet={img('p/pass-ticket-m')} width="1080" height="726" />
                   <img src={img('p/pass-event-m')} width="1080" height="1933" alt="A made-up event, Night Tide Live, with its date, a $30.40 ticket and a Get tickets button" />
                 </picture>
+                </figure>
               </div>
               <div className="ev-door">
                 <p>You scan it. Try it twice.</p>
-                {piece('hafapass')}
+                <figure>
+                  <figcaption>Sample data</figcaption>
+                  {piece('hafapass')}
+                </figure>
               </div>
               <p className="note">{DEMO}</p>
             </div>

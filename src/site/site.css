@@ -206,9 +206,9 @@ h3 { font-size: 20px; line-height: 1.3; }
 /* Under the header, which is dark with it. Pulled past either end, the page shows the same ground. */
 .wall { margin-top: -64px; }
 html[data-still] .wall li { animation: none; }
-html:has(.wall, .open, .ct[data-alone]) { background: #0c131b; }
+html:has(.wall, .open) { background: #0c131b; }
 /* iPhone Safari fills the strip under its toolbar with the body's color, and the page ends dark. */
-body:has(.wall, .open, .ct[data-alone]) { background: #0c131b; }
+body:has(.wall, .open) { background: #0c131b; }
 body:has(.wall, .open) main { background: var(--ground); }
 @media (max-width: 899px) {
   .wall { --tile: min(60vw, 270px); padding-bottom: 40px; }

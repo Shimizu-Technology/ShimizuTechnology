@@ -28,3 +28,30 @@ export function goToForm(event: MouseEvent) {
     next.scrollIntoView({ block: 'nearest' });
   }
 }
+
+const kept = 'half-written-note';
+const names = ['message', 'name', 'contact', 'topic'];
+
+/** The header and footer open the contact page. A note someone has begun here goes along, in this tab only. */
+export function carryNote(event: MouseEvent) {
+  if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  const form = document.querySelector<HTMLFormElement>('#contact form');
+  const begun = form && [...form.querySelectorAll<Field>('[data-field]')].some(({ value }) => value.trim() && value !== form.dataset.start);
+  if (!begun) return;
+  const data = new FormData(form);
+  try { sessionStorage.setItem(kept, JSON.stringify(names.map((name) => data.get(name) ?? ''))); } catch { /* No storage here, so the browser's own Back still has it. */ }
+}
+
+/** Puts a carried note in the form, once, and says whether there was one. */
+export function takeNote(form: HTMLFormElement) {
+  let values: string[] = [];
+  try {
+    values = JSON.parse(sessionStorage.getItem(kept) ?? '[]');
+    sessionStorage.removeItem(kept);
+  } catch { return false; }
+  names.forEach((name, index) => {
+    const field = form.elements.namedItem(name) as Field | HTMLSelectElement | null;
+    if (field && values[index] && !field.value) field.value = values[index];
+  });
+  return values.length > 0;
+}

@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { flushSync } from 'react-dom';
 import { EMAIL, PHONE, TEL } from './facts';
-import { goToForm } from './form';
+import { carryNote } from './form';
 
 const links = [
   ['/work/', 'Work'], ['/services/', 'Services'], ['/payroll/', 'Payroll'], ['/events/', 'Events'],
@@ -87,7 +86,7 @@ export default function Header({ at, start = null }: HeaderProps) {
         </a>
         <nav ref={bar} className="hd-nav" aria-label="Main">
           {all.map(([href, label]) => <a key={label} href={href} aria-current={href === at ? 'page' : undefined}>{label}</a>)}
-          <a href="/contact/" aria-current={at === '/contact/' ? 'page' : undefined} onClick={goToForm}>Contact</a>
+          <a href="/contact/" aria-current={at === '/contact/' ? 'page' : undefined} onClick={carryNote}>Contact</a>
         </nav>
         <a className="hd-call" href={TEL}><span>Call</span><b className="hd-num">{PHONE}</b></a>
         <button ref={button} className="hd-menu" type="button" aria-expanded={open} aria-controls="hd-panel" aria-label="Menu" onClick={() => setOpen(!open)}>
@@ -99,7 +98,7 @@ export default function Header({ at, start = null }: HeaderProps) {
       <nav id="hd-panel" className="hd-panel" aria-label="Menu" hidden={!open} ref={panel}>
         <div className="wrap">
           {all.map(([href, label]) => <a key={label} href={href} aria-current={href === at ? 'page' : undefined} onClick={() => setOpen(false)}>{label}</a>)}
-          <a href="/contact/" onClick={(event) => { flushSync(() => setOpen(false)); goToForm(event); }}>Tell us about your project</a>
+          <a href="/contact/" aria-current={at === '/contact/' ? 'page' : undefined} onClick={(event) => { carryNote(event); setOpen(false); }}>Contact</a>
           <a href={`mailto:${EMAIL}`}>{EMAIL}</a>
           <a href={TEL}>Call {PHONE}</a>
         </div>
@@ -118,7 +117,7 @@ export function Footer({ short = false }: { /** The phone number and email are r
           <p><b>Shimizu Technology</b> Built and supported on Guam.</p>
           {!short && <p><a href={TEL}>{PHONE}</a> <a href={`mailto:${EMAIL}`}>{EMAIL}</a></p>}
           <nav aria-label="Footer">
-            {footer.map(([href, label]) => <a key={href} href={href} onClick={href === '/contact/' ? goToForm : undefined}>{label}</a>)}
+            {footer.map(([href, label]) => <a key={href} href={href} onClick={href === '/contact/' ? carryNote : undefined}>{label}</a>)}
             <a href="/shimizu-technology-overview.pdf" download>Company overview (PDF)</a>
             <a href="https://codeschoolofguam.com">Code School of Guam</a>
           </nav>

@@ -123,7 +123,7 @@ for (const width of [390, 1440]) {
     await expect(page.locator('.pay-show')).toContainText('Demo data. All names fictional.');
     // Payroll ends with a phone, an email and one button, and the button opens the contact page with its topic picked.
     await expect(page.locator('#contact form')).toHaveCount(0);
-    for (const button of await page.getByRole('link', { name: 'Request a payroll demo' }).all()) await expect(button).toHaveAttribute('href', '/contact/?topic=payroll');
+    for (const button of await page.getByRole('link', { name: 'Request a payroll demo' }).all()) await expect(button).toHaveAttribute('href', '/contact/?topic=payroll#contact');
     if (width === 390) {
       await expect(screens.nth(1)).toBeHidden();
       await page.getByRole('button', { name: 'The employee' }).click();
@@ -313,7 +313,7 @@ test('Services shows a real screen for each job, and Care shows each change', as
   await page.goto('/services/');
   const jobs = page.locator('.jobs-names button');
   await expect(jobs).toHaveText(['A website', 'Orders', 'Staff hours', 'Payroll', 'Tickets', 'An iPhone app']);
-  for (const [job, slug] of [['Orders', 'hafaloha-orders'], ['Staff hours', 'aire-services'], ['Payroll', 'cornerstone-payroll'], ['Tickets', 'hafapass'], ['An iPhone app', 'hafa-recipes'], ['A website', 'aire-services']]) {
+  for (const [job, slug] of [['Orders', 'hafaloha-orders'], ['Staff hours', 'aire-services'], ['Payroll', 'cornerstone-payroll'], ['Tickets', 'hafapass'], ['An iPhone app', 'hafa-recipes'], ['A website', 'marianas-open']]) {
     const height = (await page.locator('.jobs-shown').boundingBox())!.height;
     await jobs.filter({ hasText: job }).press('Enter');
     const shown = page.locator('.jobs-shown article').filter({ visible: true });
@@ -333,11 +333,25 @@ test('Services shows a real screen for each job, and Care shows each change', as
   await expect(jobs.first()).toHaveAttribute('aria-pressed', 'true');
   await expect.poll(() => page.locator('.jobs-pic img').evaluateAll((images: HTMLImageElement[]) => images.filter((image) => image.naturalWidth).length)).toBe(6);
 
+  await expect(page.getByRole('main').getByRole('link', { name: 'Explore event tools' })).toHaveAttribute('href', '/events/');
+
+  // Every screen with made-up people in it says so.
+  await page.goto('/events/');
+  await expect(page.locator('main figure figcaption')).toHaveText(Array(5).fill('Sample data'));
+  await page.goto('/work/');
+  await expect(page.locator('#giaa-golf-tournament')).toContainText('Demo data. All names fictional.');
+
+  // The contact page starts with the call, one piece of work and what happens next, and the form comes last.
+  await page.goto('/contact/');
+  await expect(page.getByRole('main').getByRole('link', { name: 'Websites from $5,000. Software is quoted after a free call.' })).toHaveAttribute('href', '/services/#prices');
+  await expect(page.getByRole('img', { name: /^Hafaloha’s ordering page/ })).toBeVisible();
+  await expect(page.locator('main > section').last()).toHaveAttribute('id', 'contact');
+
   await page.goto('/services/care/');
   const site = page.getByRole('img', { name: /^Sample site/ });
-  await expect(site).toHaveAccessibleName('Sample site. Open Monday to Saturday. Front photo. No flyer yet.');
+  await expect(site).toHaveAccessibleName('Sample site for a café. Open Monday to Saturday. A photo of chicken kelaguen. No flyer yet.');
   for (const name of ['We’re closed Monday.', 'Here’s a new photo.', 'Can you post Friday’s flyer?']) await page.getByRole('button', { name }).press('Space');
-  await expect(site).toHaveAccessibleName('Sample site. Closed Monday. New front photo. Friday’s flyer is up.');
+  await expect(site).toHaveAccessibleName('Sample site for a café. Closed Monday. A new photo, of red rice. Friday’s flyer is up.');
 });
 
 for (const width of [320, 390, 440, 767]) {

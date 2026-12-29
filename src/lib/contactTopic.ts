@@ -40,7 +40,7 @@ const topicBySlug = {
 export type ContactTopicSlug = keyof typeof topicBySlug;
 
 export function contactLink(topic: ContactTopicSlug = 'general') {
-  return `/contact/?topic=${topic}`;
+  return `/contact/?topic=${topic}#contact`;
 }
 
 export function resolveContactTopic(raw: string | null | undefined): ContactTopic | '' {
