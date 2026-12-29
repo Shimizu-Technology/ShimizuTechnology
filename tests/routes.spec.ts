@@ -916,13 +916,16 @@ test('every page gives software one price line: quoted after planning', async ({
 
 test('the header has room for a system that draws its letters wider', async ({ page }) => {
   await page.goto('/');
-  // Linux draws the same font about 10px wider across our name.
-  await page.addStyleTag({ content: '.hd * { letter-spacing: .3px !important; }' });
+  // Linux already draws our name about 10px wider, so .3px there matches .8px on a Mac.
+  const spacing = process.platform === 'linux' ? .3 : .8;
+  await page.addStyleTag({ content: `.hd * { letter-spacing: ${spacing}px !important; }` });
   await page.evaluate(() => document.fonts.ready);
-  for (const width of [320, 339, 340, 360, 390, 419, 420, 440, 639, 640, 768, 959, 960, 1024, 1280]) {
+  const phones = Array.from({ length: 17 }, (_, step) => 320 + step * 5);
+  // Then both sides of every width where the header changes.
+  for (const width of [...phones, 374, 439, 440, 639, 640, 768, 899, 900, 959, 960, 1023, 1024, 1280]) {
     await page.setViewportSize({ width, height: 844 });
-    const { page: across, ends } = await page.evaluate(() => ({
-      page: document.documentElement.scrollWidth,
+    const { across, ends } = await page.evaluate(() => ({
+      across: document.documentElement.scrollWidth,
       ends: Math.max(...[...document.querySelectorAll('.hd-in > *')].map((part) => part.getBoundingClientRect().right)),
     }));
     expect(across, `${width}`).toBeLessThanOrEqual(width);
