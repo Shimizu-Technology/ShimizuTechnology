@@ -51,7 +51,7 @@ listenForFlight();
 
 mount(
   <>
-    <Header home="/_directions/d" startDark />
+    <Header home="/_directions/d" start="" />
     <main id="main" tabIndex={-1}>
       <Wall page={page} title="top-title">
         <h1 id="top-title">Websites and software, built on Guam.</h1>

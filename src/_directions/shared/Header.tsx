@@ -20,24 +20,26 @@ export function goToForm(event: React.MouseEvent) {
   (fields.find((field) => !field.value.trim()) ?? fields[0])?.focus({ preventScroll: true });
 }
 
-export default function Header({ home, startDark = false }: { home: string; /** The page opens on a dark section. */ startDark?: boolean }) {
+export default function Header({ home, start = null }: { home: string; /** What the page opens on: a dark section's data-ground, '' for the plain dark one, or null for white. */ start?: string | null }) {
   const [open, setOpen] = useState(false);
   const button = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLElement>(null);
   const all = [...links, [`${home}#about`, 'About']] as const;
 
   // The header takes the ground of the section under its middle line.
-  const [dark, setDark] = useState(startDark);
+  // A dark section with a color of its own names it in data-ground, and the header follows.
+  const [dark, setDark] = useState<string | null>(start);
   useEffect(() => {
-    const sections = [...document.querySelectorAll('.dark:not(.hd)')];
+    const sections = [...document.querySelectorAll<HTMLElement>('.dark:not(.hd)')];
     if (!sections.length) return;
     let queued = 0;
     const look = () => {
       queued = 0;
-      setDark(sections.some((section) => {
+      const under = sections.find((section) => {
         const { top, bottom } = section.getBoundingClientRect();
         return top <= 35 && bottom > 35;
-      }));
+      });
+      setDark(under ? under.dataset.ground ?? '' : null);
     };
     const queue = () => { queued ||= requestAnimationFrame(look); };
     // Measured only once the styles are in. Before that the page isn't laid out, and the answer would be wrong.
@@ -78,7 +80,7 @@ export default function Header({ home, startDark = false }: { home: string; /** 
   }, [open]);
 
   return (
-    <header className={dark ? 'hd dark' : 'hd'}>
+    <header className={dark === null ? 'hd' : 'hd dark'} data-ground={dark || undefined}>
       <a className="hd-skip" href="#main">Skip to content</a>
       {open && <div className="hd-dim" onClick={() => setOpen(false)} />}
       <div className="hd-in wrap">
