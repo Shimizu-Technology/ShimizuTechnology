@@ -27,7 +27,7 @@ function Jobs() {
   const pick = (index: number) => { setOn(index); setAll(true); };
   return (
     <div className="jobs">
-      <div className="jobs-names" role="group" aria-label="What do you need?" onPointerEnter={() => setAll(true)} onFocus={() => setAll(true)}>
+      <div className="jobs-names" role="group" aria-label="What do you need built?" onPointerEnter={() => setAll(true)} onFocus={() => setAll(true)}>
         {jobs.map(({ id, name }, index) => <button key={id} type="button" aria-pressed={on === index} onClick={() => pick(index)}>{name}</button>)}
       </div>
       {/* All six lie in one place, as tall as the tallest, so a new pick moves nothing. */}

@@ -10,11 +10,19 @@ type Field = HTMLInputElement | HTMLTextAreaElement;
 type Status = 'idle' | 'missing' | 'sending' | 'sent' | 'failed';
 const missing: Record<string, string> = { name: 'Please add your name.', contact: 'Please add an email or phone number.', message: 'Please tell us a little about it.' };
 
+interface InquiryProps {
+  topic?: ContactTopicSlug;
+  /** Leaves the topic out of view. */
+  short?: boolean;
+  /** A first line for the note, when the page knows what it’s likely about. */
+  start?: string;
+}
+
 /**
  * The site's one inquiry form. `public/__forms.html` registers it with Netlify, under the same names.
  * The fields keep their own values, so anything typed before the script arrives survives it.
  */
-export default function Inquiry({ topic, short = false }: { topic?: ContactTopicSlug; /** Leaves the topic out of view. */ short?: boolean }) {
+export default function Inquiry({ topic, short = false, start }: InquiryProps) {
   const id = useId();
   const box = useRef<HTMLFormElement>(null);
   const done = useRef<HTMLDivElement>(null);
@@ -31,7 +39,10 @@ export default function Inquiry({ topic, short = false }: { topic?: ContactTopic
     const linked = resolveContactTopic(new URLSearchParams(window.location.search).get('topic'));
     const field = box.current?.elements.namedItem('topic') as HTMLSelectElement | HTMLInputElement | null;
     if (field && linked && (short || !field.value)) field.value = linked;
-  }, [short]);
+    // Not a defaultValue: React would put that back over a note typed before the script arrived.
+    const note = box.current?.elements.namedItem('message') as HTMLTextAreaElement | null;
+    if (start && note && !note.value) note.value = start;
+  }, [short, start]);
   useEffect(() => { if (status === 'sent') done.current?.focus(); }, [status]);
 
   const problem = ({ name, value }: Field) => {
@@ -80,6 +91,12 @@ export default function Inquiry({ topic, short = false }: { topic?: ContactTopic
       <form ref={box} className="iq" name="business-inquiry" aria-label="Send a project note" method="POST" noValidate={ready} data-off={status === 'sent' || undefined} onSubmit={submit}>
         <input type="hidden" name="form-name" value="business-inquiry" />
         <p hidden><label>Do not fill this out: <input name="bot-field" tabIndex={-1} autoComplete="off" /></label></p>
+        <div className="iq-f iq-wide">
+          <label htmlFor={`${id}m`}>What do you need?</label>
+          <small id={`${id}h`}>A sentence or two is plenty. Please leave out account or customer data.</small>
+          <textarea id={`${id}m`} data-field name="message" rows={short ? 3 : 4} required {...watch('message')} />
+          {warning('message')}
+        </div>
         <div className="iq-f">
           <label htmlFor={`${id}n`}>Your name</label>
           <input id={`${id}n`} data-field name="name" autoComplete="name" required {...watch('name')} />
@@ -89,12 +106,6 @@ export default function Inquiry({ topic, short = false }: { topic?: ContactTopic
           <label htmlFor={`${id}c`}>Email or phone</label>
           <input id={`${id}c`} data-field name="contact" autoComplete="email" required {...watch('contact')} />
           {warning('contact')}
-        </div>
-        <div className="iq-f iq-wide">
-          <label htmlFor={`${id}m`}>What would you like to improve?</label>
-          <small id={`${id}h`}>A sentence or two is plenty. Please leave out account or customer data.</small>
-          <textarea id={`${id}m`} data-field name="message" rows={short ? 3 : 4} required {...watch('message')} />
-          {warning('message')}
         </div>
         {/* A text box out of view, not type="hidden": React would put that kind's first value back on every update. */}
         {short ? <p hidden><input name="topic" aria-label="Topic" defaultValue={preset} tabIndex={-1} autoComplete="off" /></p> : <div className="iq-f iq-wide">

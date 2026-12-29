@@ -135,8 +135,9 @@ export function Servings() {
         <div className="serve-top">
           <p><b>Chicken Kelaguen</b><span role="status">{people} servings</span></p>
           <div role="group" aria-label="Servings">
-            <button type="button" aria-label="Two fewer servings" disabled={people === 2} onClick={() => setPeople(people - 2)}>−</button>
-            <button type="button" aria-label="Two more servings" disabled={people === 12} onClick={() => setPeople(people + 2)}>+</button>
+            {/* Not `disabled`, which would drop the keyboard’s place at the last step. */}
+            <button type="button" aria-label="Two fewer servings" aria-disabled={people === 2} onClick={() => { if (people > 2) setPeople(people - 2); }}>−</button>
+            <button type="button" aria-label="Two more servings" aria-disabled={people === 12} onClick={() => { if (people < 12) setPeople(people + 2); }}>+</button>
           </div>
         </div>
         <ul>

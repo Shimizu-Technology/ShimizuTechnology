@@ -41,9 +41,9 @@ test('inline Netlify contact form validates, submits via mocked POST, and handle
   // Sending empty fields marks each one and says so, without posting.
   await form.getByRole('button', { name: 'Send your note' }).click();
   await expect(form.getByRole('status')).toContainText('Not sent yet. Check the marked boxes.');
-  await expect(form.getByLabel('Your name')).toBeFocused();
+  await expect(form.getByLabel('What do you need?')).toBeFocused();
   for (const [label, warning] of [
-    ['Your name', 'Please add your name.'], ['Email or phone', 'Please add an email or phone number.'], ['What would you like to improve?', 'Please tell us a little about it.'],
+    ['Your name', 'Please add your name.'], ['Email or phone', 'Please add an email or phone number.'], ['What do you need?', 'Please tell us a little about it.'],
   ]) {
     await expect(form.getByLabel(label)).toHaveAttribute('aria-invalid', 'true');
     await expect(form.getByLabel(label)).toHaveAccessibleDescription(new RegExp(warning.replace(/\./g, '\\.')));
@@ -60,7 +60,7 @@ test('inline Netlify contact form validates, submits via mocked POST, and handle
   }
   await contact.fill('x');
   await form.getByLabel('Your name').fill('Avery Lindqvist');
-  await form.getByLabel('What would you like to improve?').fill('Replace weekly spreadsheet tracking for our office.');
+  await form.getByLabel('What do you need?').fill('Replace weekly spreadsheet tracking for our office.');
   await form.getByRole('button', { name: 'Send your note' }).click();
   await expect(contact).toBeFocused();
   expect(requests).toHaveLength(0);
@@ -68,7 +68,7 @@ test('inline Netlify contact form validates, submits via mocked POST, and handle
   // Fill fields and test error handling (no page reload, typed values preserved).
   await form.getByLabel('Your name').fill('Avery Lindqvist');
   await form.getByLabel('Email or phone').fill('avery@example.com');
-  await form.getByLabel('What would you like to improve?').fill('Replace weekly spreadsheet tracking for our office.');
+  await form.getByLabel('What do you need?').fill('Replace weekly spreadsheet tracking for our office.');
 
   shouldFail = true;
   await form.getByRole('button', { name: 'Send your note' }).click();
@@ -106,7 +106,7 @@ test('a form with its topic out of view still sends the topic', async ({ page })
   const form = page.getByRole('form', { name: 'Send a project note' });
   await form.getByLabel('Your name').fill('Avery Lindqvist');
   await form.getByLabel('Email or phone').fill('483-0219');
-  await form.getByLabel('What would you like to improve?').fill('Our site needs looking after.');
+  await form.getByLabel('What do you need?').fill('Our site needs looking after.');
   await form.getByRole('button', { name: 'Send your note' }).click();
   await expect(page.getByRole('heading', { name: 'Note received.' })).toBeVisible();
   expect(new URLSearchParams(body).get('topic')).toBe('Ongoing Support');

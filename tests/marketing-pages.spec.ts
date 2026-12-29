@@ -102,7 +102,7 @@ for (const width of [390, 1440]) {
       await expect(ask).toHaveAttribute('href', `/contact/?topic=${slug}`);
       await ask.press('Enter');
       await expect(page.locator('#ct-title')).toBeInViewport();
-      await expect(page.getByLabel('Your name')).toBeFocused();
+      await expect(page.getByLabel('What do you need?')).toBeFocused();
       await expect(page.locator('#contact [name="topic"]')).toHaveValue(topic);
       await page.goto(`/contact/?topic=${slug}`);
       await expect(page.getByLabel('Topic (optional)')).toHaveValue(topic);
@@ -224,7 +224,7 @@ test('contact sends no analytics while a visitor fills in the form', async ({ pa
   await page.goto('/contact/?topic=payroll');
   await page.getByLabel('Your name').fill('Demo visitor');
   await page.getByLabel('Email or phone').fill('demo@example.invalid');
-  await page.getByLabel('What would you like to improve?').fill('This text stays in the form.');
+  await page.getByLabel('What do you need?').fill('This text stays in the form.');
   await page.getByLabel('Topic (optional)').selectOption('Events');
   expect(analyticsRequests).toEqual([]);
 });
@@ -243,7 +243,7 @@ test('the home page keeps its ten projects in order, five to try, and a way to t
   await expect(page.locator('#free-concept')).toContainText('paid planning');
   const ask = page.getByRole('link', { name: 'Ask our team for a demo' });
   await ask.click();
-  await expect(page.getByLabel('What would you like to improve?')).toBeInViewport();
+  await expect(page.getByLabel('What do you need?')).toBeInViewport();
 
   await page.goto('/services/');
   await expect(page.getByText(/we build a free working demo/)).toBeVisible();

@@ -11,13 +11,15 @@ interface ContactProps {
   topic?: ContactTopicSlug;
   /** Leaves the topic out of view. The page already says what it's about. */
   short?: boolean;
+  /** A first line for the note, there however they reach the form. */
+  start?: string;
   /** Where the prices are, on a page that doesn't show them. */
   prices?: string;
   /** The contact page itself. */
   alone?: boolean;
 }
 
-export default function Contact({ title, topic, short = false, prices, alone = false }: ContactProps) {
+export default function Contact({ title, topic, short = false, start, prices, alone = false }: ContactProps) {
   const Title = alone ? 'h1' : 'h2';
   return (
     <section id="contact" className="ct dark" data-alone={alone || undefined} aria-labelledby="ct-title">
@@ -31,7 +33,7 @@ export default function Contact({ title, topic, short = false, prices, alone = f
             <a href={`mailto:${EMAIL}`}><Mark d="M3.5 6.5h17v11h-17zM4 7l8 6 8-6" />{EMAIL}</a>
           </p>
         </div>
-        <Inquiry topic={topic} short={short} />
+        <Inquiry topic={topic} short={short} start={start} />
       </div>
     </section>
   );

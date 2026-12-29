@@ -106,6 +106,7 @@ export function grounds(project: Project) {
 export default function StoryPage({ project, workUrl = '/work/' }: { project: Project; /** Back to the list as they left it. */ workUrl?: string }) {
   const story = stories[project.slug];
   const next = after(project);
+  const wish = `We’d like something like ${project.name}.`;
   return (
     <>
       <Header start="top" />
@@ -127,7 +128,7 @@ export default function StoryPage({ project, workUrl = '/work/' }: { project: Pr
               </div>
               <div className="px-act">
                 {project.link && <a className="btn" href={project.link.href}>{project.link.label}</a>}
-                <a className={project.link ? 'more-link' : 'btn'} href="#contact" onClick={(event) => askFor(event, `We’d like something like ${project.name}.`)}>Ask about a similar project</a>
+                <a className={project.link ? 'more-link' : 'btn'} href="#contact" onClick={(event) => askFor(event, wish)}>Ask about a similar project</a>
               </div>
             </div>
           </div>
@@ -146,7 +147,7 @@ export default function StoryPage({ project, workUrl = '/work/' }: { project: Pr
             <span className="px-next-pic"><img src={img(colors[next.slug].tile ?? `tile/${next.slug}`)} width="780" height="1520" alt={next.tileAlt} decoding="async" /></span>
           </a>
         </nav>
-        <Contact title="Need something like this?" short topic={project.topic} prices="/services/#prices" />
+        <Contact title="Need something like this?" short topic={project.topic} start={wish} prices="/services/#prices" />
       </main>
       <Footer short />
     </>

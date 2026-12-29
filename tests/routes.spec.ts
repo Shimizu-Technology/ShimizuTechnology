@@ -117,7 +117,7 @@ test('contact deep link lands on the inquiry panel after the home page loads', a
   await expect(page.locator('#contact').getByRole('link', { name: 'hello@shimizu-technology.com' })).toHaveAttribute('href', 'mailto:hello@shimizu-technology.com');
   await expect(page.locator('#contact').getByRole('link', { name: '(671) 483-0219' })).toHaveAttribute('href', 'tel:+16714830219');
   await expect.poll(async () => page.locator('#contact').evaluate((element) => element.getBoundingClientRect().top)).toBeLessThan(120);
-  await expect(page.getByLabel('Your name')).toBeInViewport();
+  await expect(page.getByLabel('What do you need?')).toBeInViewport();
 });
 
 test('names from older links still lead to their part of the page', async ({ page }) => {
@@ -197,7 +197,7 @@ test('phone navigation reaches the inquiry and restores scroll without overflow'
   await page.getByRole('button', { name: 'Menu' }).click();
   await page.getByRole('navigation', { name: 'Menu' }).getByRole('link', { name: 'Tell us about your project' }).click();
   await expect(page.getByRole('heading', { name: 'Tell us what slows you down.' })).toBeInViewport();
-  await expect(page.getByLabel('Your name')).toBeFocused();
+  await expect(page.getByLabel('What do you need?')).toBeFocused();
   await expect(page.getByRole('navigation', { name: 'Menu' })).toBeHidden();
   await expect.poll(() => page.locator('body').evaluate((element) => element.style.overflow)).not.toBe('hidden');
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
@@ -233,6 +233,54 @@ test('project inquiry is reachable by keyboard with Payroll selected', async ({ 
   await expect(page.getByRole('heading', { name: 'Need something like this?' })).toBeInViewport();
   await expect(page.getByLabel('Your name')).toBeFocused();
   await expect(page.locator('#contact [name="topic"]')).toHaveValue('Payroll');
+  await expect(page.getByLabel('What do you need?')).toHaveValue('We’d like something like Cornerstone Payroll.');
+});
+
+test('a project page starts the note, but never over what someone wrote', async ({ page }) => {
+  const note = page.getByLabel('What do you need?');
+  const ask = page.getByRole('main').getByRole('link', { name: 'Ask about a similar project' }).first();
+  // It's there for someone who scrolls to the form without pressing anything.
+  await page.goto('/work/hafagolf/');
+  await expect(note).toHaveValue('We’d like something like HafaGolf.');
+  await note.fill('Our club runs two tournaments a year.');
+  await ask.click();
+  await expect(note).toHaveValue('Our club runs two tournaments a year.');
+  await note.fill('');
+  await ask.click();
+  await expect(note).toHaveValue('We’d like something like HafaGolf.');
+
+  // Words typed before the script arrives stay too.
+  let allowScript!: () => void;
+  const held = new Promise<void>((resolve) => { allowScript = resolve; });
+  await page.route('**/assets/*.js', async (route) => { await held; await route.continue(); });
+  await page.goto('/work/hafapass/', { waitUntil: 'commit' });
+  await note.fill('We sell tickets at the door.');
+  allowScript();
+  // The form checks itself once the script is running.
+  await expect(page.getByRole('form', { name: 'Send a project note' })).toHaveAttribute('novalidate', '');
+  await expect(note).toHaveValue('We sell tickets at the door.');
+});
+
+test('asking about a project on a large phone shows the note, already started', async ({ page }) => {
+  await page.setViewportSize({ width: 440, height: 768 });
+  await page.goto('/work/hafagolf/');
+  await page.getByRole('main').getByRole('link', { name: 'Ask about a similar project' }).first().click();
+  const note = page.getByLabel('What do you need?');
+  await expect(note).toHaveValue('We’d like something like HafaGolf.');
+  await expect(note).toBeInViewport({ ratio: 1 });
+});
+
+test('the recipe demo keeps the keyboard’s place at its first and last step', async ({ page }) => {
+  await page.goto('/work/hafa-recipes/');
+  const demo = page.locator('.serve');
+  for (const [name, last] of [['Two fewer servings', '2 servings'], ['Two more servings', '12 servings']]) {
+    const button = demo.getByRole('button', { name });
+    await button.focus();
+    for (let press = 0; press < 7; press += 1) await page.keyboard.press('Enter');
+    await expect(demo.getByRole('status')).toHaveText(last);
+    await expect(button).toBeFocused();
+    await expect(button).toHaveAttribute('aria-disabled', 'true');
+  }
 });
 
 test('failed font and project picture requests preserve the inquiry path under reduced motion', async ({ page }) => {
@@ -460,9 +508,9 @@ test('the contact section and its form show keyboard focus', async ({ page }) =>
   await expect(contact.getByRole('link', { name: 'hello@shimizu-technology.com' })).toHaveCSS('outline-color', 'rgb(255, 255, 255)');
   await expect(contact.getByRole('link', { name: 'hello@shimizu-technology.com' })).toHaveCSS('outline-width', '2px');
   await page.keyboard.press('Tab');
-  await expect(page.getByLabel('Your name')).toBeFocused();
-  await expect(page.getByLabel('Your name')).toHaveCSS('outline-color', 'rgb(255, 255, 255)');
-  await expect(page.getByLabel('Your name')).toHaveCSS('outline-width', '2px');
+  await expect(page.getByLabel('What do you need?')).toBeFocused();
+  await expect(page.getByLabel('What do you need?')).toHaveCSS('outline-color', 'rgb(255, 255, 255)');
+  await expect(page.getByLabel('What do you need?')).toHaveCSS('outline-width', '2px');
 });
 
 test('theme colors match each page header', async ({ page }) => {
@@ -801,7 +849,7 @@ test('contact links keep a note someone has started', async ({ page }) => {
       await page.goto(path);
       const form = page.getByRole('form', { name: 'Send a project note' });
       await form.getByLabel('Your name').fill('Sample Person');
-      await form.getByLabel('What would you like to improve?').fill('We track shifts on paper.');
+      await form.getByLabel('What do you need?').fill('We track shifts on paper.');
       const topic = await form.locator('[name="topic"]').inputValue();
       const url = page.url();
 
@@ -812,7 +860,7 @@ test('contact links keep a note someone has started', async ({ page }) => {
       await page.getByRole('contentinfo').getByRole('link', { name: 'Contact' }).click();
       expect(page.url()).toBe(url);
       await expect(form.getByLabel('Your name')).toHaveValue('Sample Person');
-      await expect(form.getByLabel('What would you like to improve?')).toHaveValue('We track shifts on paper.');
+      await expect(form.getByLabel('What do you need?')).toHaveValue('We track shifts on paper.');
       await expect(form.locator('[name="topic"]')).toHaveValue(topic);
     }
   }
