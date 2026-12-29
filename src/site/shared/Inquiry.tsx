@@ -20,6 +20,8 @@ export default function Inquiry({ topic, short = false }: { topic?: ContactTopic
   const done = useRef<HTMLDivElement>(null);
   const [wrong, setWrong] = useState<Record<string, string>>({});
   const [status, setStatus] = useState<Status>('idle');
+  // Its message keeps its room while another try is on the way, so the page stays put.
+  const [failed, setFailed] = useState(false);
   // Until the script is here, the browser checks the fields itself.
   const [ready, setReady] = useState(false);
   const preset = resolveContactTopic(topic);
@@ -28,8 +30,8 @@ export default function Inquiry({ topic, short = false }: { topic?: ContactTopic
     setReady(true);
     const linked = resolveContactTopic(new URLSearchParams(window.location.search).get('topic'));
     const field = box.current?.elements.namedItem('topic') as HTMLSelectElement | HTMLInputElement | null;
-    if (field && linked && (field.type === 'hidden' || !field.value)) field.value = linked;
-  }, []);
+    if (field && linked && (short || !field.value)) field.value = linked;
+  }, [short]);
   useEffect(() => { if (status === 'sent') done.current?.focus(); }, [status]);
 
   const problem = ({ name, value }: Field) => {
@@ -46,7 +48,7 @@ export default function Inquiry({ topic, short = false }: { topic?: ContactTopic
     const fields = [...form.querySelectorAll<Field>('[data-field]')];
     fields.forEach(mark);
     const first = fields.find(problem);
-    if (first) { setStatus('missing'); first.focus(); return; }
+    if (first) { setFailed(false); setStatus('missing'); first.focus(); return; }
 
     setStatus('sending');
     const body = new URLSearchParams();
@@ -58,6 +60,7 @@ export default function Inquiry({ topic, short = false }: { topic?: ContactTopic
       form.reset();
       setStatus('sent');
     } catch {
+      setFailed(true);
       setStatus('failed');
     }
   }
@@ -93,7 +96,8 @@ export default function Inquiry({ topic, short = false }: { topic?: ContactTopic
           <textarea id={`${id}m`} data-field name="message" rows={short ? 3 : 4} required {...watch('message')} />
           {warning('message')}
         </div>
-        {short ? <input type="hidden" name="topic" defaultValue={preset} /> : <div className="iq-f iq-wide">
+        {/* A text box out of view, not type="hidden": React would put that kind's first value back on every update. */}
+        {short ? <p hidden><input name="topic" aria-label="Topic" defaultValue={preset} tabIndex={-1} autoComplete="off" /></p> : <div className="iq-f iq-wide">
           <label htmlFor={`${id}t`}>Topic <span>(optional)</span></label>
           <select id={`${id}t`} name="topic" defaultValue={preset}>
             <option value="">Pick one if it helps</option>
@@ -103,14 +107,14 @@ export default function Inquiry({ topic, short = false }: { topic?: ContactTopic
         <button className="btn" type="submit" aria-disabled={status === 'sending' || undefined}>{status === 'sending' ? 'Sending' : 'Send your note'}</button>
         <p className="iq-status" role="status">
           {status === 'missing' && 'Not sent yet. Check the marked boxes.'}
-          {status === 'failed' && <>That didn’t send, and your note is still here. Try again, email <a href={`mailto:${EMAIL}`}>{EMAIL}</a> or call <a href={TEL}>{PHONE}</a>.</>}
+          {failed && <span data-off={status !== 'failed' || undefined}>That didn’t send, and your note is still here. Try again, email <a href={`mailto:${EMAIL}`}>{EMAIL}</a> or call <a href={TEL}>{PHONE}</a>.</span>}
         </p>
       </form>
       {status === 'sent' && (
         <div className="iq-done" ref={done} tabIndex={-1} role="status">
           <h3>Note received.</h3>
           <p>Thank you. We reply within 2 Guam business days.</p>
-          <button type="button" className="more-link" onClick={() => setStatus('idle')}>Send another note</button>
+          <button type="button" className="more-link" onClick={() => { setFailed(false); setStatus('idle'); }}>Send another note</button>
         </div>
       )}
     </div>

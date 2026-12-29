@@ -1,5 +1,6 @@
-import { previousWorkUrl, workFilterIds } from '../lib/workFilter';
+// First, so its styles come before the page's own.
 import mount from './shared/mount';
+import { previousWorkUrl, workFilterIds } from '../lib/workFilter';
 import { projects, pagePath } from './shared/projects';
 import StoryPage, { grounds } from './StoryPage';
 

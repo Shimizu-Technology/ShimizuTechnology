@@ -241,8 +241,8 @@ body:has(.wall, .open) main { background: var(--ground); }
 .yours-lines [data-on] path:nth-child(2) { stroke-dashoffset: 0; transition: stroke-dashoffset .38s cubic-bezier(.45, 0, .2, 1); }
 .yours-lines circle { fill: var(--accent); }
 .yours-lines [data-on] circle { fill: #fff; }
-.yours-phone { overflow: clip; padding: 0 18px 6px; border: 7px solid #0c131b; border-top: 0; border-radius: 30px; background: linear-gradient(#0c131b 40px, #fff 0); color: #10181f; font-size: 16px; line-height: 1.35; }
-.yours-tag { margin-inline: -18px; padding-block: 7px 8px; color: #fff; font-size: 15px; text-align: center; }
+.yours-phone { overflow: clip; padding: 0 18px 6px; border: 7px solid #0c131b; border-top: 0; border-radius: 30px; background: #fff linear-gradient(#0c131b, #0c131b) no-repeat 0 0 / 100% 40px; color: #10181f; font-size: 16px; line-height: 1.35; }
+.yours-tag { margin-inline: -18px; background: #0c131b; padding-block: 7px 8px; color: #fff; font-size: 15px; text-align: center; }
 .yours-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 56px; border-bottom: 1px solid #e2e6e9; }
 .yours-bar b, .yours-big span { overflow: hidden; text-overflow: ellipsis; }
 .yours-bar b { white-space: nowrap; }

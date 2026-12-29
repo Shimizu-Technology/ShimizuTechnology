@@ -19,6 +19,7 @@ export default function Header({ at, start = null }: HeaderProps) {
   const [open, setOpen] = useState(false);
   const button = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLElement>(null);
+  const bar = useRef<HTMLElement>(null);
 
   // The header takes the ground of the section under its middle line.
   // A dark section with a color of its own names it in data-ground, and the header follows.
@@ -53,6 +54,8 @@ export default function Header({ at, start = null }: HeaderProps) {
     panel.current?.querySelector('a')?.focus();
     const wide = window.matchMedia('(min-width: 960px)');
     const shut = () => setOpen(false);
+    // The menu's own links are gone at this width, so the cursor moves to the same ones in the header.
+    const widen = () => { shut(); bar.current?.querySelector('a')?.focus(); };
     const onKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape') { shut(); button.current?.focus(); }
       if (event.key !== 'Tab') return;
@@ -64,12 +67,12 @@ export default function Header({ at, start = null }: HeaderProps) {
       }
     };
     document.addEventListener('keydown', onKey);
-    wide.addEventListener('change', shut);
+    wide.addEventListener('change', widen);
     return () => {
       behind.forEach((element) => element.toggleAttribute('inert', false));
       document.body.style.overflow = before;
       document.removeEventListener('keydown', onKey);
-      wide.removeEventListener('change', shut);
+      wide.removeEventListener('change', widen);
     };
   }, [open]);
 
@@ -82,7 +85,7 @@ export default function Header({ at, start = null }: HeaderProps) {
           <img src="/images/shimizu-logo.png" width="34" height="34" alt="" />
           Shimizu Technology
         </a>
-        <nav className="hd-nav" aria-label="Main">
+        <nav ref={bar} className="hd-nav" aria-label="Main">
           {all.map(([href, label]) => <a key={label} href={href} aria-current={href === at ? 'page' : undefined}>{label}</a>)}
           <a href="/contact/" aria-current={at === '/contact/' ? 'page' : undefined} onClick={goToForm}>Contact</a>
         </nav>

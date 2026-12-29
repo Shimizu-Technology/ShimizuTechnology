@@ -30,15 +30,22 @@ export default function WorkPage() {
   const [filter, setFilter] = useState<WorkFilter>('all');
 
   useEffect(() => {
+    let frame = 0;
     const restore = () => setFilter(readFilter());
-    restore();
     // After the filter has drawn, so the place it lands on is the final one.
-    const frame = requestAnimationFrame(() => requestAnimationFrame(() => {
-      const slug = wanted();
-      if (slug && (slug in oldNames || slug !== window.location.hash.slice(1) || readFilter() !== 'all')) document.getElementById(slug)?.scrollIntoView({ behavior: 'instant' });
-    }));
+    const land = () => {
+      frame = requestAnimationFrame(() => {
+        frame = requestAnimationFrame(() => {
+          const slug = wanted();
+          if (slug && (slug !== window.location.hash.slice(1) || readFilter() !== 'all')) document.getElementById(slug)?.scrollIntoView();
+        });
+      });
+    };
+    restore();
+    land();
     window.addEventListener('popstate', restore);
-    return () => { cancelAnimationFrame(frame); window.removeEventListener('popstate', restore); };
+    window.addEventListener('hashchange', land);
+    return () => { cancelAnimationFrame(frame); window.removeEventListener('popstate', restore); window.removeEventListener('hashchange', land); };
   }, []);
 
   function pick(next: WorkFilter) {

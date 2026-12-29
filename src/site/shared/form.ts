@@ -18,7 +18,7 @@ export function goToForm(event: MouseEvent) {
   const { href } = event.currentTarget as HTMLAnchorElement;
   const about = resolveContactTopic(new URL(href, window.location.href).searchParams.get('topic'));
   const topic = form.elements.namedItem('topic') as HTMLSelectElement | HTMLInputElement | null;
-  if (about && topic && !(topic.value && topic.type !== 'hidden' && fields.some((field) => field.value.trim()))) topic.value = about;
+  if (about && topic && !(topic.value && topic instanceof HTMLSelectElement && fields.some((field) => field.value.trim()))) topic.value = about;
 
   document.getElementById('contact')?.scrollIntoView();
   if (window.matchMedia('(pointer: coarse)').matches) document.getElementById('ct-title')?.focus({ preventScroll: true });
