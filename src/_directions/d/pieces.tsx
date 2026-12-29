@@ -15,21 +15,12 @@ const languages = [
   ['en', 'English'], ['ja', '日本語'], ['ko', '한국어'], ['zh', '简体中文'], ['zh-Hant', '繁體中文'], ['tl', 'Tagalog'], ['pt', 'Português'],
 ] as const;
 
-const wideScreen = '(min-width: 600px)';
-
 /** marianasopen.com itself, captured in each of its seven languages. A picture is fetched when its language is picked. */
 function MarianasOpen({ load }: Load) {
   const [at, setAt] = useState('en');
   const [asked, setAsked] = useState(['en']);
   // The last picture stays until the next one can be drawn.
   const [shown, setShown] = useState('en');
-  const [wide, setWide] = useState(() => typeof window !== 'undefined' && window.matchMedia(wideScreen).matches);
-  useEffect(() => {
-    const query = window.matchMedia(wideScreen);
-    const change = () => setWide(query.matches);
-    query.addEventListener('change', change);
-    return () => query.removeEventListener('change', change);
-  }, []);
   const pick = (code: string) => {
     setAt(code);
     if (asked.includes(code)) setShown(code);
@@ -40,8 +31,11 @@ function MarianasOpen({ load }: Load) {
     <div className="mo">
       <div className="mo-screen">
         {load && languages.filter(([code]) => asked.includes(code)).map(([code, name]) => (
-          <img key={code} src={img(`lang/${wide ? 'w' : 'm'}-${code}`)} width={wide ? 1500 : 900} height={wide ? 1175 : 1140} data-on={shown === code || undefined}
-            alt={shown === code ? `Marianas Open’s homepage in ${name}` : ''} onLoad={() => { if (at === code) setShown(code); }} />
+          <picture key={code}>
+            <source media="(min-width: 600px)" srcSet={img(`lang/w-${code}`)} width="1500" height="1175" />
+            <img src={img(`lang/m-${code}`)} width="900" height="1140" data-on={shown === code || undefined}
+              alt={shown === code ? `Marianas Open’s homepage in ${name}` : ''} onLoad={() => { if (at === code) setShown(code); }} />
+          </picture>
         ))}
       </div>
       <div className="mo-langs" role="group" aria-label="Language">
@@ -91,9 +85,13 @@ function TimeClock() {
             {jobs.map((name) => <button key={name} type="button" aria-pressed={job === name} disabled={start !== null} onClick={() => setJob(name)}>{name}</button>)}
           </div>
         </div>
-        <p className="aire-boss" role="status"><span>What the manager sees</span> <b>Maria</b> {done ? `worked ${time}. Ready to review.` : on ? `is on the clock, ${short(job)}.` : 'is off the clock.'}</p>
+        <div className="aire-boss">
+          <p>What the manager sees</p>
+          <p role="status" data-on={on || undefined}><b>Maria</b> <span>{done ? `${time}, ready to review` : on ? `On the clock, ${short(job)}` : 'Off the clock'}</span></p>
+          <p data-on><b>Ellis</b> <span>On the clock, Maintenance</span></p>
+        </div>
       </div>
-      <div className="aire-foot"><button type="button" onClick={once(press)}>{done ? 'Start over' : on ? 'Clock out' : 'Clock in'}</button></div>
+      <div className="aire-foot"><button type="button" {...once(press)}>{done ? 'Start over' : on ? 'Clock out' : 'Clock in'}</button></div>
     </div>
   );
 }
@@ -103,6 +101,13 @@ function GolfCheckIn() {
   const [signed, setSigned] = useState(() => golfers.filter((golfer) => golfer.signed).map(({ id }) => id));
   const [here, setHere] = useState(['abara']);
   const once = usePress();
+  const list = useRef<HTMLUListElement>(null);
+  // The button goes away with the press, so the keyboard moves on to the first golfer left to check in.
+  const again = () => {
+    setSigned(['abara', 'halvorsen']);
+    setHere(['abara']);
+    list.current?.querySelectorAll('button')[1].focus({ preventScroll: true });
+  };
   return (
     <div className="golf">
       <div className="golf-bar">
@@ -111,10 +116,10 @@ function GolfCheckIn() {
       </div>
       <div className="golf-count">
         <p role="status"><strong>{here.length}</strong> of {golfers.length} checked in</p>
-        <button type="button" disabled={here.length === 1 && signed.length === 2} onClick={() => { setSigned(['abara', 'halvorsen']); setHere(['abara']); }}>Start over</button>
+        <button type="button" disabled={here.length === 1 && signed.length === 2} onClick={again}>Start over</button>
         <div className="golf-meter" aria-hidden="true"><i style={{ transform: `scaleX(${here.length / golfers.length})` }} /></div>
       </div>
-      <ul>
+      <ul ref={list}>
         {golfers.map(({ id, name, spot }) => {
           const ok = signed.includes(id);
           const inside = here.includes(id);
@@ -123,7 +128,7 @@ function GolfCheckIn() {
               <p><b>{name}</b><span>{spot}</span></p>
               <span className="golf-waiver" data-ok={ok || undefined}>{ok ? <><Check size={16} />Waiver signed</> : 'No waiver yet'}</span>
               <button type="button" data-done={inside || undefined} aria-disabled={inside} aria-label={`${inside ? 'Checked in' : ok ? 'Check in' : 'Sign waiver'}, ${name}`}
-                onClick={once(() => { if (inside) return; if (ok) setHere([...here, id]); else setSigned([...signed, id]); }, id)}>
+                {...once(() => { if (inside) return; if (ok) setHere([...here, id]); else setSigned([...signed, id]); }, id)}>
                 {inside ? <><Check size={16} />Checked in</> : ok ? 'Check in' : 'Sign waiver'}
               </button>
             </li>
@@ -172,7 +177,7 @@ function DoorScanner() {
         </div>
       </div>
       <p className="pass-count" role="status"><span>What the organizer sees</span> <b><i key={inside}>{inside}</i> checked in</b></p>
-      <div className="pass-foot"><button type="button" onClick={once(press)}>{scan === 'in' ? 'Scan it again' : scan === 'twice' ? 'Start over' : 'Scan the ticket'}</button></div>
+      <div className="pass-foot"><button type="button" {...once(press)}>{scan === 'in' ? 'Scan it again' : scan === 'twice' ? 'Start over' : 'Scan the ticket'}</button></div>
     </div>
   );
 }
@@ -190,7 +195,7 @@ export function OrderGuest({ order, setOrder, load = true }: Side & Partial<Load
       <div className="food-pic">{load && <img src={img('musubi-spam')} width="865" height="590" alt="Hafaloha musubi, Spam on rice wrapped in seaweed" />}</div>
       <div className="food-item">
         <p><b>Musubi Spam</b><span>$5.00</span></p>
-        <button type="button" aria-disabled={sent} onClick={once(() => { if (!sent) setOrder(order === 'browse' ? 'cart' : 'sent'); })}>
+        <button type="button" aria-disabled={sent} {...once(() => { if (!sent) setOrder(order === 'browse' ? 'cart' : 'sent'); })}>
           {order === 'browse' ? 'Add to cart' : order === 'cart' ? 'Place the order' : order === 'sent' ? 'Order sent' : 'Ready for pickup'}
         </button>
       </div>
@@ -208,7 +213,7 @@ export function OrderCrew({ order, setOrder }: Side) {
       <div className="food-line" role="status">
         {sent ? <p className="food-new"><b>Rowan</b><span>1 Musubi Spam</span></p> : <p className="food-none">No orders yet.</p>}
       </div>
-      <button type="button" data-done={order === 'ready' || undefined} disabled={!sent} onClick={once(() => setOrder(order === 'ready' ? 'browse' : 'ready'))}>
+      <button type="button" data-done={order === 'ready' || undefined} aria-disabled={!sent} {...once(() => { if (sent) setOrder(order === 'ready' ? 'browse' : 'ready'); })}>
         {order === 'ready' ? 'Start over' : 'Mark it ready'}
       </button>
       <p className="food-tell">{order === 'ready' ? 'Rowan’s phone says it’s ready.' : 'The crew works from one list.'}</p>

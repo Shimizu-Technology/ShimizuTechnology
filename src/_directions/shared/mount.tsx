@@ -1,10 +1,12 @@
 import { StrictMode, type ReactNode } from 'react';
 import { flushSync } from 'react-dom';
-import { createRoot } from 'react-dom/client';
+import { createRoot, hydrateRoot } from 'react-dom/client';
 import './base.css';
 
-/** Draws the page before the browser shows it, as the real build's finished HTML will. */
+/** Takes over the finished HTML of a built page. On the dev server the page is empty, so it's drawn here before it shows. */
 export default function mount(page: ReactNode) {
-  const root = createRoot(document.getElementById('root')!);
-  flushSync(() => root.render(<StrictMode>{page}</StrictMode>));
+  const root = document.getElementById('root')!;
+  const app = <StrictMode>{page}</StrictMode>;
+  if (root.firstElementChild) hydrateRoot(root, app);
+  else flushSync(() => createRoot(root).render(app));
 }

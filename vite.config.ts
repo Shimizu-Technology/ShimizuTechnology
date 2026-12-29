@@ -2,11 +2,12 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { fileURLToPath, URL } from 'node:url';
 import netlifyRedirects from './scripts/netlify-redirects';
+import previewPages from './scripts/preview-pages';
 import { projectSlugs } from './src/data/projectPages';
 
 // https://vitejs.dev/config/
 export default defineConfig({
-  plugins: [react(), netlifyRedirects()],
+  plugins: [react(), previewPages(), netlifyRedirects()],
   build: {
     rollupOptions: {
       input: {

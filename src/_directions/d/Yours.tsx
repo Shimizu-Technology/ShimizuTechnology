@@ -33,12 +33,11 @@ export default function Yours() {
       <div className="wrap yours-in">
         <div className="yours-say">
           <h2 id="yours-title">You can try yours first, too.</h2>
-          <p>When there’s a clear starting point, we build you a free working demo of the main part. Bigger or unclear projects start with paid planning, and you keep the written scope.</p>
-          <a className="btn" href="#contact" onClick={ask}>Ask our team for a demo</a>
+          <p>When there’s a clear starting point, we build you a free working demo of the main part. Bigger or unclear projects start with paid planning, and you keep a written plan of what we’d build.</p>
         </div>
         <div className="yours-play">
           <label htmlFor="yours-name">Put your business on it</label>
-          <input id="yours-name" value={name} maxLength={40} autoComplete="organization" placeholder="Your business name" onChange={(event) => setName(event.target.value)} />
+          <input id="yours-name" value={name} maxLength={80} autoComplete="organization" placeholder="Your business name" onChange={(event) => setName(event.target.value)} />
           <div className="yours-kinds" role="group" aria-label="What to show">
             {kinds.map((kind, index) => <button key={kind.id} type="button" aria-pressed={on === index} onClick={() => setOn(index)}>{kind.name}</button>)}
           </div>
@@ -47,7 +46,8 @@ export default function Yours() {
               <g key={id} data-on={on === index || undefined}><path d={trace} /><path d={trace} pathLength="1" /><circle cx={50 + index * 100} cy="8" r="6" /></g>
             ))}
           </svg>
-          <div className="yours-phone" role="img" aria-label={`A sketch of a first screen for ${business}: ${kinds[on].name.toLowerCase()}`}>
+          <div className="yours-phone" role="img" aria-label={`Sample screen for ${business}: ${kinds[on].name.toLowerCase()}`}>
+            <p className="yours-tag">Sample screen</p>
             <p className="yours-bar"><b>{business}</b><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M4 8.5h16M4 15.5h16" /></svg></p>
             <div className="yours-screen" key={on}>
               {on === 0 && <><p className="yours-big"><span>{business}</span></p><p className="yours-soft">Open today until 6:00</p><p className="yours-do"><b>Call us</b><b>Directions</b></p><ul className="yours-menu"><li><b>What we do</b></li><li><b>Prices</b></li><li><b>Where to find us</b></li></ul></>}
@@ -56,6 +56,7 @@ export default function Yours() {
             </div>
           </div>
         </div>
+        <p className="yours-ask"><a className="btn" href="#contact" onClick={ask}>Ask our team for a demo</a></p>
       </div>
     </section>
   );

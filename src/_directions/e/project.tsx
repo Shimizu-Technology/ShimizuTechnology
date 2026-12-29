@@ -4,11 +4,11 @@ import { DEMO } from '../shared/facts';
 import { img } from '../shared/images';
 import mount from '../shared/mount';
 import Picture from '../shared/Picture';
-import { altFor, fromAddress, projects } from '../shared/projects';
+import { altFor, bySlug, projects } from '../shared/projects';
 import { page } from './links';
 import './e.css';
 
-const project = fromAddress('marianas-open');
+const project = bySlug(new URLSearchParams(window.location.search).get('p') ?? '') ?? bySlug('marianas-open');
 const next = projects[(projects.indexOf(project) + 1) % projects.length];
 document.title = `${project.name} | Shimizu Technology`;
 

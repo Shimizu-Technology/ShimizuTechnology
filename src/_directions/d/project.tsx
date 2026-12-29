@@ -1,12 +1,15 @@
-import './d.css';
 import mount from '../shared/mount';
-import { fromAddress, projects } from '../shared/projects';
-import StoryPage, { paint } from './StoryPage';
-import { stories } from './stories';
+import { bySlug } from '../shared/projects';
+import StoryPage, { grounds } from './StoryPage';
 
-const project = fromAddress('aire-services');
-const next = projects[(projects.indexOf(project) + 1) % projects.length];
+// The dev server answers all twelve addresses with one empty page. In the built preview each has its own, already filled in.
+const slug = window.location.pathname.split('/').pop() || '';
+const project = bySlug(slug) ?? bySlug('aire-services');
+const root = document.documentElement;
 
-document.title = `${project.name} | Shimizu Technology`;
-paint(project.slug, next.slug);
-mount(<StoryPage project={project} story={stories[project.slug]} next={next} />);
+if (!root.classList.contains('px-page')) {
+  document.title = `${project.name} | Shimizu Technology`;
+  root.className = 'px-page';
+  root.style.cssText = grounds(project);
+}
+mount(<StoryPage project={project} />);

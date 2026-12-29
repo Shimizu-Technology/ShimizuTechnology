@@ -3,8 +3,9 @@ import Contact from '../shared/Contact';
 import { DEMO } from '../shared/facts';
 import Header, { Footer } from '../shared/Header';
 import { img } from '../shared/images';
-import { altFor, type Project } from '../shared/projects';
-import { colors, type Part, type Screen, type Story } from './stories';
+import { after, altFor, type Project } from '../shared/projects';
+import { colors, stories, type Part, type Screen, type Story } from './stories';
+import './d.css';
 import './project.css';
 
 const Arrow = () => (
@@ -77,11 +78,9 @@ function Section({ part, id, project, story }: { part: Part; id: string; project
   );
 }
 
-/** The page's grounds live on <html>, since iPhone Safari paints the strip under its toolbar with the body's color. */
-export function paint(slug: string, after: string) {
-  const [own, next] = [colors[slug], colors[after]];
-  const root = document.documentElement;
-  root.classList.add('px-page');
+/** The page's grounds, for <html>, since iPhone Safari paints the strip under its toolbar with the body's color. */
+export function grounds(project: Project) {
+  const [own, next] = [colors[project.slug], colors[after(project).slug]];
   // A button in the ground's own color would vanish, so there it takes the ground's ink.
   const same = own.mark === own.top;
   const names = {
@@ -89,11 +88,13 @@ export function paint(slug: string, after: string) {
     color: own.color ?? own.top, 'color-ink': own.colorInk ?? own.topInk,
     dark: own.dark, light: own.light, mark: own.mark, 'on-mark': own.onMark, next: next.top, 'next-ink': next.topInk,
   };
-  Object.entries(names).forEach(([name, value]) => root.style.setProperty(`--px-${name}`, value));
+  return Object.entries(names).map(([name, value]) => `--px-${name}:${value}`).join(';');
 }
 
 /** One project, told in its own colors and its own order. */
-export default function StoryPage({ project, story, next }: { project: Project; story: Story; next: Project }) {
+export default function StoryPage({ project }: { project: Project }) {
+  const story = stories[project.slug];
+  const next = after(project);
   return (
     <>
       <Header home="/_directions/d" start="top" />
@@ -120,7 +121,7 @@ export default function StoryPage({ project, story, next }: { project: Project; 
         {story.parts.map((part, index) => <Section key={part.title} part={part} id={`px-part-${index}`} project={project} story={story} />)}
 
         <nav className="px-next dark" data-ground="next" aria-label="Next project">
-          <a className="wrap" href={`/_directions/d-project?p=${next.slug}`}>
+          <a className="wrap" href={`/_directions/d/${next.slug}`}>
             <span className="px-next-say">
               <span>Next project</span>
               <b>{next.name}</b>

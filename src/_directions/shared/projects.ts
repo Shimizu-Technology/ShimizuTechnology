@@ -42,7 +42,7 @@ export const projects: Project[] = [
       'Staff update events, results and translations themselves.',
     ],
     link: { href: 'https://marianasopen.com/', label: 'Visit Marianas Open' },
-    tileAlt: 'Marianas Open on a phone: Guam’s premier international Brazilian jiu-jitsu championship',
+    tileAlt: 'Marianas Open’s events on a phone',
     shots: [
       { src: 'mo-calendar', width: 1800, height: 620, alt: 'The 2027 calendar with tournaments in Guam, Tokyo and Manila', caption: 'The calendar gives each tournament its date, venue and the right registration links.' },
       { src: 'mo-rank-m', width: 780, height: 1520, alt: 'Official ASJJF Marianas Pro Ranking 2026 on a phone, with filters', caption: 'Official rankings, by season, age group and belt.' },
@@ -208,13 +208,10 @@ export const projects: Project[] = [
   },
 ];
 
-/** The project named in the address. Previews use one page for all twelve. */
-export function fromAddress(fallback: string) {
-  const slug = new URLSearchParams(window.location.search).get('p');
-  return projects.find((project) => project.slug === slug) ?? bySlug(fallback);
-}
-
 export const bySlug = (slug: string) => projects.find((project) => project.slug === slug)!;
+
+/** The one its page leads on to. */
+export const after = (project: Project) => projects[(projects.indexOf(project) + 1) % projects.length];
 
 export const altFor = ({ alt, demo }: { alt: string; demo?: boolean }) => (demo ? `${alt}. ${DEMO}` : alt);
 
