@@ -74,7 +74,7 @@ export default function EventsPage() {
             <div className="tool-two">
               <div>
                 <p>You see who’s here.</p>
-                <figure><figcaption>Sample data</figcaption><img src={img('p/golf-roster-m')} width="1080" height="1630" loading="lazy" alt="A made-up golf tournament’s roster: nine paid or sponsored, two pending, three checked in" /></figure>
+                <figure><figcaption>Sample data</figcaption><img src={img('p/golf-roster-m')} width="1080" height="1806" loading="lazy" alt="Check-in for a made-up golf tournament: three teams checked in, nine paid and two not paid, with a badge by each team’s name" /></figure>
               </div>
               <div>
                 <p>You draw the prizes.</p>

@@ -130,7 +130,7 @@ export function Servings() {
   const [have, setHave] = useState<string[]>([]);
   return (
     <div className="serve">
-      <div className="serve-pic"><img src={img('p/kelaguen')} width="1000" height="598" alt="Chicken Kelaguen in a bowl, with a wedge of lime" /></div>
+      <div className="serve-pic"><img src={img('p/kelaguen')} width="1000" height="598" alt="Chicken kelaguen in a bowl" /></div>
       <div className="serve-in">
         <div className="serve-top">
           <p><b>Chicken Kelaguen</b><span role="status">{people} servings</span></p>

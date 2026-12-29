@@ -176,7 +176,7 @@ export const stories: Record<string, Story> = {
       },
       {
         kind: 'wide', ground: 'dark', title: 'Who’s paid, who’s waiting, who’s here.', text: 'Sign-ups, payments and the waitlist share one roster.',
-        screens: [{ src: 'p/golf-roster', under: '#eef3f9', alt: 'A made-up tournament’s roster: nine paid or sponsored, two pending, one on the waitlist and three checked in' }],
+        screens: [{ src: 'p/golf-roster', under: '#eef3f9', alt: 'A made-up tournament’s teams: nine paid, two not paid yet, one on the waitlist and three checked in' }],
       },
       {
         kind: 'close', ground: 'color', flip: true, title: 'Then draw the prizes.', text: 'The committee draws each prize from here. With one switch, the winner stays up on the projector until the next draw.',

@@ -68,7 +68,7 @@ export default function WorkPage() {
       <main id="main" tabIndex={-1}>
         <section className="open dark" aria-labelledby="top-title">
           <div className="wrap work-in">
-            <h1 id="top-title">Twelve projects, each with something to try.</h1>
+            <h1 id="top-title">Twelve projects. <span>Try a demo or compare screens.</span></h1>
             <div id="projects">
               <div className="picks" role="group" aria-label="Show">
                 {workFilters.map(({ id, label }) => <button key={id} type="button" aria-pressed={id === filter} onClick={() => pick(id)}>{label}</button>)}

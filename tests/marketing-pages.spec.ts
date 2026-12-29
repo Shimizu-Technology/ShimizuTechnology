@@ -5,7 +5,7 @@ const deploymentTest = process.env.DEPLOY_ROUTE_TEST === '1';
 
 const pages = [
   { path: '/', title: /^Websites and software, built on Guam\.$/, share: 'home' },
-  { path: '/work/', title: /^Twelve projects, each with something to try\.$/, share: 'work' },
+  { path: '/work/', title: /^Twelve projects\. Try a demo or compare screens\.$/, share: 'work' },
   { path: '/services/', title: /^What do you need built\?$/, share: 'services' },
   { path: '/services/care/', title: /^Someone to call after launch\.$/, share: 'care' },
   { path: '/payroll/', title: /Guam payroll with Cornerstone Accounting/, share: 'payroll' },
