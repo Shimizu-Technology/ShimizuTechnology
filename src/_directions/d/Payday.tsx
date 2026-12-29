@@ -18,7 +18,7 @@ export default function Payday() {
         {sides.map(({ id, name, src, alt }) => (
           <div key={id} data-on={at === id || undefined}>
             <p aria-hidden="true">{name}</p>
-            <img src={img(src)} width="1170" height="1395" alt={alt} />
+            <span className="two-pic"><img src={img(src)} width="1170" height="1395" alt={alt} /></span>
           </div>
         ))}
       </div>
