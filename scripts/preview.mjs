@@ -26,6 +26,5 @@ await rm(`${out}/_directions/d-project.html`);
 // Files come before these rules. The rest of the site is the live one.
 await writeFile(`${out}/_redirects`, `/ /_directions/d 302
 /_directions/d-project p=:slug /_directions/d/:slug 302
-/_directions/* /_directions/d 302
 /* https://shimizu-technology.com/:splat 302
 `);

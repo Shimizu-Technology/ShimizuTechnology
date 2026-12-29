@@ -18,7 +18,8 @@
           const { top, bottom } = tile.getBoundingClientRect();
           if (bottom < 0 || top > window.innerHeight) return;
           tile.style.viewTransitionName = 'frame';
-          move.finished.finally(() => { tile.style.viewTransitionName = ''; });
+          const done = () => { tile.style.viewTransitionName = ''; };
+          move.finished.then(done, done);
         };
         addEventListener('pageswap', (event) => lend(event.activation?.entry?.url, event.viewTransition));
         addEventListener('pagereveal', (event) => lend(window.navigation?.activation?.from?.url, event.viewTransition));
