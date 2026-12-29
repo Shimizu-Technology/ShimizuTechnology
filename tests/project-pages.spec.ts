@@ -5,7 +5,7 @@ const projectRoutes = [
   { slug: 'cornerstone-payroll', name: 'Cornerstone Payroll', topic: 'payroll', screenCount: 3 },
   { slug: 'hafaloha-orders', name: 'Hafaloha Orders', topic: 'events', screenCount: 2 },
   { slug: 'aire-services', name: 'AIRE Services', topic: 'software', screenCount: 6 },
-  { slug: 'hafagolf', name: 'HafaGolf', topic: 'events', screenCount: 5, demoCount: 6, outcomeCount: 5, ownProduct: true },
+  { slug: 'hafagolf', name: 'HafaGolf', topic: 'events', screenCount: 4, demoCount: 5, outcomeCount: 5, ownProduct: true },
   { slug: 'giaa-golf-tournament', name: 'GIAA Golf Tournament', topic: 'events', screenCount: 3, demoCount: 4 },
   { slug: 'hafapass', name: 'HafaPass', topic: 'events', screenCount: 4, demoCount: 5, ownProduct: true, phoneRows: 1 },
   { slug: 'hafa-code', name: 'Hafa Code', topic: 'software', screenCount: 3, demoCount: 2, ownProduct: true },
@@ -48,7 +48,7 @@ for (const { slug, name, topic, screenCount, demoCount, outcomeCount = 4, ownPro
     await expect(page.locator('.project-facts dt')).toHaveText([ownProduct ? 'Owner' : 'Client', 'Type', 'Status', 'Link']);
     if (slug === 'giaa-golf-tournament') {
       await expect(page.locator('.project-facts')).toContainText('Past event');
-      await expect(page.locator('.project-facts a')).toHaveCount(0);
+      await expect(page.locator('.project-facts a')).toHaveText('Read the tournament recap');
       await expect(page.locator('a[href*="giaa-tournament.com"]')).toHaveCount(0);
     }
     await expect(page.getByRole('heading', { name: /The Challenge|The Result|Who This Is For/ })).toHaveCount(0);
