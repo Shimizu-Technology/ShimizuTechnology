@@ -9,7 +9,7 @@ function lend(slug: string | null, event: Swap) {
   const { top, bottom } = tile.getBoundingClientRect();
   if (bottom < 0 || top > window.innerHeight) return;
   // Only one thing on the page may carry the name, and it usually belongs to the frame.
-  const frame = document.querySelector<HTMLElement>('.frame');
+  const frame = document.querySelector<HTMLElement>('.try-one:not([hidden]) .try-demo');
   if (frame) frame.style.viewTransitionName = 'none';
   tile.style.viewTransitionName = 'frame';
   event.viewTransition.finished.finally(() => {

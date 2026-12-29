@@ -1,16 +1,21 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { EMAIL, PHONE, TEL } from './facts';
 
 const links = [
   ['/work/', 'Work'], ['/services/', 'Services'], ['/payroll/', 'Payroll'], ['/events/', 'Events'],
 ] as const;
 
-/** Moves to the form on this page and focuses the first empty field, so a half-written note is never lost. */
+/**
+ * Moves to the form on this page. With a mouse or keyboard the cursor goes to the first empty field. On a touch screen
+ * that would open the keyboard over the phone number, so only the reading position moves.
+ */
 export function goToForm(event: React.MouseEvent) {
   const form = document.querySelector<HTMLFormElement>('#contact form');
   if (!form) return;
   event.preventDefault();
   document.getElementById('contact')?.scrollIntoView();
+  if (window.matchMedia('(pointer: coarse)').matches) { document.getElementById('ct-title')?.focus({ preventScroll: true }); return; }
   const fields = [...form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('[data-field]')];
   (fields.find((field) => !field.value.trim()) ?? fields[0])?.focus({ preventScroll: true });
 }
@@ -23,28 +28,30 @@ export default function Header({ home }: { home: string }) {
 
   // The header takes the ground of the section under its middle line.
   const [dark, setDark] = useState(false);
-  useEffect(() => {
-    const sections = document.querySelectorAll('.dark:not(.hd)');
+  useLayoutEffect(() => {
+    const sections = [...document.querySelectorAll('.dark:not(.hd)')];
     if (!sections.length) return;
-    let watcher: IntersectionObserver;
-    const watch = () => {
-      watcher?.disconnect();
-      const under = new Set<Element>();
-      watcher = new IntersectionObserver((entries) => {
-        entries.forEach(({ target, isIntersecting }) => { if (isIntersecting) under.add(target); else under.delete(target); });
-        setDark(under.size > 0);
-      }, { rootMargin: `-34px 0px -${window.innerHeight - 36}px 0px` });
-      sections.forEach((section) => watcher.observe(section));
+    let queued = 0;
+    const look = () => {
+      queued = 0;
+      setDark(sections.some((section) => {
+        const { top, bottom } = section.getBoundingClientRect();
+        return top <= 35 && bottom > 35;
+      }));
     };
-    watch();
-    window.addEventListener('resize', watch);
-    return () => { watcher.disconnect(); window.removeEventListener('resize', watch); };
+    const queue = () => { queued ||= requestAnimationFrame(look); };
+    look();
+    window.addEventListener('scroll', queue, { passive: true });
+    return () => { window.removeEventListener('scroll', queue); cancelAnimationFrame(queued); };
   }, []);
 
   useEffect(() => {
     if (!open) return;
     const before = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
+    // Nothing behind the menu can be reached until it closes.
+    const behind = document.querySelectorAll('main, .ft');
+    behind.forEach((element) => element.toggleAttribute('inert', true));
     panel.current?.querySelector('a')?.focus();
     const wide = window.matchMedia('(min-width: 960px)');
     const shut = () => setOpen(false);
@@ -61,6 +68,7 @@ export default function Header({ home }: { home: string }) {
     document.addEventListener('keydown', onKey);
     wide.addEventListener('change', shut);
     return () => {
+      behind.forEach((element) => element.toggleAttribute('inert', false));
       document.body.style.overflow = before;
       document.removeEventListener('keydown', onKey);
       wide.removeEventListener('change', shut);
@@ -69,6 +77,8 @@ export default function Header({ home }: { home: string }) {
 
   return (
     <header className={dark ? 'hd dark' : 'hd'}>
+      <a className="hd-skip" href="#main">Skip to content</a>
+      {open && <div className="hd-dim" onClick={() => setOpen(false)} />}
       <div className="hd-in wrap">
         <a className="hd-brand" href={home}>
           <img src="/images/shimizu-logo.png" width="34" height="34" alt="" />
@@ -88,7 +98,7 @@ export default function Header({ home }: { home: string }) {
       <nav id="hd-panel" className="hd-panel" aria-label="Menu" hidden={!open} ref={panel}>
         <div className="wrap">
           {all.map(([href, label]) => <a key={label} href={href} onClick={() => setOpen(false)}>{label}</a>)}
-          <a href="#contact" onClick={(event) => { setOpen(false); goToForm(event); }}>Tell us about your project</a>
+          <a href="#contact" onClick={(event) => { flushSync(() => setOpen(false)); goToForm(event); }}>Tell us about your project</a>
           <a href={`mailto:${EMAIL}`}>{EMAIL}</a>
           <a href={TEL}>Call {PHONE}</a>
         </div>
@@ -102,7 +112,7 @@ export function Footer({ dark = false, short = false }: { dark?: boolean; /** Th
     <footer className={dark ? 'ft dark' : 'ft'}>
       <div className="wrap">
         <div className="ft-in">
-          <p><b>Shimizu Technology</b> Built and supported in Guam.</p>
+          <p><b>Shimizu Technology</b> Built and supported on Guam.</p>
           {!short && <p><a href={TEL}>{PHONE}</a> <a href={`mailto:${EMAIL}`}>{EMAIL}</a></p>}
           <nav aria-label="Footer">
             {links.map(([href, label]) => <a key={href} href={href}>{label}</a>)}
