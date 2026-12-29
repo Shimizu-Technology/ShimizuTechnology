@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { EMAIL, PHONE, TEL } from './facts';
-import { carryNote } from './form';
+import { carryNote, dropStrayNote } from './form';
 
 const links = [
   ['/work/', 'Work'], ['/services/', 'Services'], ['/payroll/', 'Payroll'], ['/events/', 'Events'],
@@ -16,7 +16,10 @@ interface HeaderProps {
 
 export default function Header({ at, start = null }: HeaderProps) {
   const [open, setOpen] = useState(false);
-  const button = useRef<HTMLButtonElement>(null);
+  const button = useRef<HTMLAnchorElement>(null);
+  // Until the script is here, Menu is a plain link to the same pages in the footer.
+  const [ready, setReady] = useState(false);
+  useEffect(() => { setReady(true); dropStrayNote(); }, []);
   const panel = useRef<HTMLElement>(null);
   const bar = useRef<HTMLElement>(null);
 
@@ -89,11 +92,14 @@ export default function Header({ at, start = null }: HeaderProps) {
           <a href="/contact/" aria-current={at === '/contact/' ? 'page' : undefined} onClick={carryNote}>Contact</a>
         </nav>
         <a className="hd-call" href={TEL}><span>Call</span><b className="hd-num">{PHONE}</b></a>
-        <button ref={button} className="hd-menu" type="button" aria-expanded={open} aria-controls="hd-panel" aria-label="Menu" onClick={() => setOpen(!open)}>
+        <a ref={button} className="hd-menu" href="#ft-links" aria-label="Menu" draggable={false}
+          {...(ready && { role: 'button', 'aria-expanded': open, 'aria-controls': 'hd-panel' })}
+          onClick={(event) => { event.preventDefault(); setOpen(!open); }}
+          onKeyDown={(event) => { if (event.key === ' ') { event.preventDefault(); setOpen(!open); } }}>
           <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
             {open ? <path d="M6 6l12 12M18 6L6 18" /> : <path d="M4 8.5h16M4 15.5h16" />}
           </svg>
-        </button>
+        </a>
       </div>
       <nav id="hd-panel" className="hd-panel" aria-label="Menu" hidden={!open} ref={panel}>
         <div className="wrap">
@@ -116,7 +122,7 @@ export function Footer({ short = false }: { /** The phone number and email are r
         <div className="ft-in">
           <p><b>Shimizu Technology</b> Built and supported on Guam.</p>
           {!short && <p><a href={TEL}>{PHONE}</a> <a href={`mailto:${EMAIL}`}>{EMAIL}</a></p>}
-          <nav aria-label="Footer">
+          <nav id="ft-links" aria-label="Footer">
             {footer.map(([href, label]) => <a key={href} href={href} onClick={href === '/contact/' ? carryNote : undefined}>{label}</a>)}
             <a href="/shimizu-technology-overview.pdf" download>Company overview (PDF)</a>
             <a href="https://codeschoolofguam.com">Code School of Guam</a>

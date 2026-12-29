@@ -129,6 +129,13 @@ test('names from older links still lead to their part of the page', async ({ pag
     const target = page.locator(new URL(path, 'https://shimizu-technology.com').hash);
     await expect(target.getByRole('heading', { name: heading }).first(), path).toBeInViewport();
   }
+  // The old Work page's five groups are one list now.
+  for (const group of ['business-operations-finance', 'commerce-payments-ordering', 'events-sports', 'ai-education-local-culture', 'civic-membership-community-systems']) {
+    await page.goto('about:blank');
+    await page.goto(`/work/#portfolio-${group}`);
+    await expect(page.locator(`#portfolio-${group}`)).toHaveCount(1);
+    await expect(page.getByRole('heading', { name: 'Also built' }), group).toBeInViewport();
+  }
 });
 
 test('malformed fragments leave the homepage available', async ({ page }) => {

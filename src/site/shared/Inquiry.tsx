@@ -2,7 +2,7 @@ import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { trackInquirySent } from '../../lib/analytics';
 import { CONTACT_TOPICS, resolveContactTopic, topicNames, type ContactTopicSlug } from '../../lib/contactTopic';
 import { EMAIL, PHONE, TEL } from './facts';
-import { takeNote } from './form';
+import { dropNote, takeNote } from './form';
 
 /** Could be an email address, or has enough digits for a Guam phone number, with or without an extension. */
 const canReach = (contact: string) => {
@@ -12,6 +12,8 @@ const canReach = (contact: string) => {
 
 type Field = HTMLInputElement | HTMLTextAreaElement;
 type Status = 'idle' | 'missing' | 'sending' | 'sent' | 'failed';
+/** A send with no answer by now has failed, so the note can be changed again. */
+const patience = 30_000;
 const missing: Record<string, string> = { name: 'Please add your name.', contact: 'Please add an email or phone number.', message: 'Please tell us a little about it.' };
 
 interface InquiryProps {
@@ -69,22 +71,29 @@ export default function Inquiry({ topic, short = false, start, hint = 'A sentenc
     const first = fields.find(problem);
     if (first) { setFailed(false); setStatus('missing'); first.focus(); return; }
 
-    setStatus('sending');
     const body = new URLSearchParams();
     new FormData(form).forEach((value, key) => body.append(key, String(value)));
+    setStatus('sending');
+    const stop = new AbortController();
+    const wait = window.setTimeout(() => stop.abort(), patience);
     try {
-      const response = await fetch('/__forms.html', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: body.toString() });
+      const response = await fetch('/__forms.html', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: body.toString(), signal: stop.signal });
       if (!response.ok) throw new Error(`The form answered ${response.status}`);
       trackInquirySent(resolveContactTopic(body.get('topic')));
       form.reset();
+      dropNote();
       setStatus('sent');
     } catch {
       setFailed(true);
       setStatus('failed');
+    } finally {
+      window.clearTimeout(wait);
     }
   }
+  const sending = status === 'sending';
   /** Leaving a filled box checks it, and typing clears a warning once it's fixed. An empty box is only marked on send. */
   const watch = (name: string) => ({
+    readOnly: sending,
     'aria-invalid': !!wrong[name] || undefined,
     'aria-describedby': [wrong[name] && `${id}${name}`, name === 'message' && `${id}h`].filter(Boolean).join(' ') || undefined,
     onBlur: ({ target }: { target: Field }) => { if (target.value.trim()) mark(target); },
@@ -96,7 +105,7 @@ export default function Inquiry({ topic, short = false, start, hint = 'A sentenc
   // The thank-you lies over the form's own space, so the page keeps its height.
   return (
     <div className="iq-box">
-      <form ref={box} className="iq" name="business-inquiry" data-start={start} aria-label="Send a project note" method="POST" noValidate={ready} data-off={status === 'sent' || undefined} onSubmit={submit}>
+      <form ref={box} className="iq" name="business-inquiry" data-start={start} data-sending={sending || undefined} aria-label="Send a project note" method="POST" noValidate={ready} data-off={status === 'sent' || undefined} onSubmit={submit}>
         <input type="hidden" name="form-name" value="business-inquiry" />
         <p hidden><label>Do not fill this out: <input name="bot-field" tabIndex={-1} autoComplete="off" /></label></p>
         <div className="iq-f iq-wide">
@@ -118,12 +127,12 @@ export default function Inquiry({ topic, short = false, start, hint = 'A sentenc
         {/* A text box out of view, not type="hidden": React would put that kind's first value back on every update. */}
         {short ? <p hidden><input name="topic" aria-label="Topic" defaultValue={preset} tabIndex={-1} autoComplete="off" /></p> : <div className="iq-f iq-wide">
           <label htmlFor={`${id}t`}>Topic <span>(optional)</span></label>
-          <select id={`${id}t`} name="topic" defaultValue={preset}>
+          <select id={`${id}t`} name="topic" defaultValue={preset} disabled={sending}>
             <option value="">Pick one if it helps</option>
             {CONTACT_TOPICS.map((option) => <option key={option} value={option}>{topicNames[option]}</option>)}
           </select>
         </div>}
-        <button className="btn" type="submit" aria-disabled={status === 'sending' || undefined}>{status === 'sending' ? 'Sending' : 'Send your note'}</button>
+        <button className="btn" type="submit" aria-disabled={sending || undefined}>{sending ? 'Sending' : 'Send your note'}</button>
         <p className="iq-status" role="status">
           {status === 'missing' && 'Not sent yet. Check the marked boxes.'}
           {failed && <span data-off={status !== 'failed' || undefined}>That didn’t send, and your note is still here. Try again, email <a href={`mailto:${EMAIL}`}>{EMAIL}</a> or call <a href={TEL}>{PHONE}</a>.</span>}

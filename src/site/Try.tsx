@@ -43,7 +43,7 @@ export default function Try({ stops, children }: { stops: Stop[]; children: Reac
             <article key={id} className="try-one" data-size={size} data-show={id} data-off={on !== id || undefined} aria-label={name}>
               <div className="try-words"><h3>{name}</h3><p>{text}</p><p className="try-hint">{hint}</p></div>
               <div className="try-show">
-                <div className="try-demo">{piece(id, seen.includes(id))}</div>
+                <div className="try-demo">{piece(id, seen.includes(id), on === id)}</div>
                 {note && <p className="note">{note}</p>}
               </div>
               <div className="try-more">

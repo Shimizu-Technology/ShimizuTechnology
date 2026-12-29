@@ -128,6 +128,26 @@ test.describe('without JavaScript', () => {
     await page.goto('/contact/');
     await expect(page.getByRole('form', { name: 'Send a project note' }).getByRole('button', { name: 'Send your note' })).toBeVisible();
   });
+
+  test('on a phone, Menu leads to the footer’s links and every project tile has its picture', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    for (const path of ['/', '/work/hafapass/', '/404.html']) {
+      await page.goto(path);
+      const menu = page.locator('header').getByRole('link', { name: 'Menu' });
+      const box = (await menu.boundingBox())!;
+      expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44);
+      await menu.click();
+      await expect(page.getByRole('navigation', { name: 'Footer' }).getByRole('link', { name: 'Services' }), path).toBeInViewport();
+    }
+
+    await page.goto('/');
+    const tiles = page.locator('#projects img').filter({ visible: true });
+    await expect(tiles).toHaveCount(5);
+    for (const tile of await tiles.all()) {
+      await tile.evaluate((image) => image.scrollIntoView());
+      await expect.poll(() => tile.evaluate((image: HTMLImageElement) => Boolean(image.currentSrc) && image.naturalWidth)).toBe(780);
+    }
+  });
 });
 
 test('the browser takes over each finished page without changing it', async ({ page }) => {

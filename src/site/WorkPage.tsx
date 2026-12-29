@@ -14,6 +14,9 @@ const kinds: Record<Exclude<WorkFilter, 'all'>, string[]> = {
   'our-products': ['hafapass', 'hafagolf', 'hafagpt', 'hafa-recipes', 'tracebuddy', 'hafa-code', 'code-school-of-guam'],
 };
 
+/** The old page's five groups. They're one list now, and links to them still lead there. */
+const oldGroups = ['business-operations-finance', 'commerce-payments-ordering', 'events-sports', 'ai-education-local-culture', 'civic-membership-community-systems'];
+
 /** Names that older links to this page still use. */
 const oldNames: Record<string, string> = { 'golf-for-wishes': 'hafagolf', 'csg-learn': 'code-school-of-guam' };
 const wanted = () => { const id = window.location.hash.slice(1); return oldNames[id] ?? id; };
@@ -77,6 +80,7 @@ export default function WorkPage() {
         </section>
 
         <section id="more-projects" className="also" aria-labelledby="also-title">
+          {oldGroups.map((group) => <span key={group} id={`portfolio-${group}`} />)}
           <div id="work-tools" className="wrap">
             <h2 id="also-title">Also built</h2>
             <ul>

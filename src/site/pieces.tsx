@@ -51,8 +51,8 @@ const jobs = ['Aircraft Maintenance', 'Dispatch\u00a0/ Operations'];
 const short = (job: string) => (job === jobs[0] ? 'Maintenance' : 'Dispatch');
 const two = (value: number) => String(value).padStart(2, '0');
 
-/** AIRE's phone clock-in. */
-function TimeClock() {
+/** AIRE's phone clock-in. Its time counts from the press, so the clock can rest while nobody sees it. */
+function TimeClock({ shown }: { shown: boolean }) {
   const [job, setJob] = useState(jobs[1]);
   const [start, setStart] = useState<number | null>(null);
   const [now, setNow] = useState(0);
@@ -61,10 +61,19 @@ function TimeClock() {
   const once = usePress();
 
   useEffect(() => {
-    if (!on) return;
-    const tick = window.setInterval(() => setNow(Date.now()), 250);
-    return () => window.clearInterval(tick);
-  }, [on]);
+    if (!on || !shown) return;
+    let tick = 0;
+    const look = () => setNow(Date.now());
+    const run = () => {
+      window.clearInterval(tick);
+      if (document.hidden) return;
+      look();
+      tick = window.setInterval(look, 250);
+    };
+    run();
+    document.addEventListener('visibilitychange', run);
+    return () => { window.clearInterval(tick); document.removeEventListener('visibilitychange', run); };
+  }, [on, shown]);
 
   const seconds = start === null ? 0 : Math.max(0, Math.floor((now - start) / 1000));
   const time = `${Math.floor(seconds / 3600)}:${two(Math.floor(seconds / 60) % 60)}:${two(seconds % 60)}`;
@@ -228,10 +237,10 @@ function ConcertOrder({ load }: Load) {
 }
 
 /** The piece for a project, if it has one. */
-export function piece(slug: string, load = true) {
+export function piece(slug: string, load = true, shown = true) {
   switch (slug) {
     case 'marianas-open': return <MarianasOpen load={load} />;
-    case 'aire-services': return <TimeClock />;
+    case 'aire-services': return <TimeClock shown={shown} />;
     case 'hafagolf': return <GolfCheckIn />;
     case 'hafapass': return <DoorScanner />;
     case 'hafaloha-orders': return <ConcertOrder load={load} />;

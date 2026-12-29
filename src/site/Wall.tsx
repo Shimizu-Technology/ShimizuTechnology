@@ -24,7 +24,8 @@ const screens: Screen[] = [
  */
 export default function Wall({ children, title }: { children: ReactNode; title: string }) {
   const row = useRef<HTMLUListElement>(null);
-  // On a phone the tiles past the first three wait for the first touch, scroll or key, or until one is in view.
+  // On a phone the tiles past the first three load at the first touch, scroll or key, or once one is in view.
+  // Without the script, the browser fetches them by itself.
   const [all, setAll] = useState(false);
   useEffect(() => {
     if (all) return;
@@ -50,8 +51,8 @@ export default function Wall({ children, title }: { children: ReactNode; title: 
                 <span className="wall-kind" aria-hidden="true">{kind}</span>
                 {/* The ones a phone doesn't show are only named to a wide screen, so a phone never fetches them. */}
                 <picture>
-                  {(!phone || later) && <source media="(min-width: 900px)" srcSet={img(`tile/${slug}-wall`)} />}
-                  <img src={phone && (!later || all) ? img(`tile/${slug}-wall`) : undefined} width="780" height="1400" alt="" loading={index < 2 ? 'eager' : 'lazy'} />
+                  {!phone && <source media="(min-width: 900px)" srcSet={img(`tile/${slug}-wall`)} />}
+                  <img src={phone ? img(`tile/${slug}-wall`) : undefined} width="780" height="1400" alt="" loading={index < 2 || all ? 'eager' : 'lazy'} />
                 </picture>
                 <span className="wall-line" aria-hidden="true">{line}</span>
               </a>

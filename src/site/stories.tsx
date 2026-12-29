@@ -225,7 +225,7 @@ export const stories: Record<string, Story> = {
         kind: 'why', ground: 'light', title: 'A ticket has to work at the door.',
         rows: [
           ['For guests', 'They check out without an account, and get tickets on their phone.'],
-          ['For the door crew', 'Any phone can scan, with no app to install. Set up before the event, it keeps scanning if the Wi-Fi drops.'],
+          ['For the door crew', 'Scan with a phone’s browser, with no app to install. Set up before the event, it keeps scanning if the Wi-Fi drops.'],
           ['Now', 'It’s open to organizers. Its first events are still ahead.'],
         ],
       },

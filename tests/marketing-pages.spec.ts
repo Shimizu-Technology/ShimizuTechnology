@@ -124,12 +124,21 @@ for (const width of [390, 1440]) {
     await expect(page.locator('.pay-show')).toContainText('Demo data. All names fictional.');
     // Payroll ends with a phone, an email and one button, and the button opens the contact page with its topic picked.
     await expect(page.locator('#contact form')).toHaveCount(0);
-    for (const button of await page.getByRole('link', { name: 'Request a payroll demo' }).all()) await expect(button).toHaveAttribute('href', '/contact/?topic=payroll#contact');
+    const demos = page.getByRole('link', { name: 'Request a payroll demo' });
+    await expect(demos).toHaveCount(2);
+    for (const demo of await demos.all()) {
+      await expect(demo).toBeVisible();
+      await expect(demo).toHaveAttribute('href', '/contact/?topic=payroll#contact');
+    }
     if (width === 390) {
       await expect(screens.nth(1)).toBeHidden();
       await page.getByRole('button', { name: 'The employee' }).click();
     }
     await expect(screens.nth(1)).toBeVisible();
+
+    await demos.first().click();
+    await expect(page).toHaveURL(/\/contact\/\?topic=payroll#contact$/);
+    await expect(page.getByLabel('Topic (optional)')).toHaveValue('Payroll');
   });
 }
 
@@ -373,3 +382,33 @@ for (const width of [320, 390, 440, 767]) {
     await expect(said).toHaveText('The sample site says Monday to Saturday again.');
   });
 }
+
+test('the AIRE clock rests while nobody can see it, and has the right time when they come back', async ({ page }) => {
+  await page.clock.install();
+  await page.goto('/');
+  const tab = (name: string) => page.locator('.try-tabs').getByRole('button', { name });
+  const time = page.locator('.aire-time');
+  await tab('AIRE').click();
+  await page.getByRole('button', { name: 'Clock in' }).click();
+  await page.clock.runFor(3000);
+  await expect(time).toHaveText('0:00:03');
+
+  await tab('HafaGolf').click();
+  await page.clock.runFor(60_000);
+  await expect(time).toHaveText('0:00:03');
+  await tab('AIRE').click();
+  await expect(time).toHaveText('0:01:03');
+
+  const setHidden = (hidden: boolean) => page.evaluate((value) => {
+    Object.defineProperty(document, 'hidden', { configurable: true, get: () => value });
+    Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => (value ? 'hidden' : 'visible') });
+    document.dispatchEvent(new Event('visibilitychange'));
+  }, hidden);
+  await setHidden(true);
+  await page.clock.runFor(60_000);
+  await expect(time).toHaveText('0:01:03');
+  await setHidden(false);
+  await expect(time).toHaveText('0:02:03');
+  await page.clock.runFor(2000);
+  await expect(time).toHaveText('0:02:05');
+});
