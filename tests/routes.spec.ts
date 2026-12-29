@@ -383,20 +383,21 @@ for (const width of [320, 390, 1280]) {
   });
 }
 
-for (const width of [390, 800, 1280]) {
-  test('every picture loads and holds its own space at ' + width + 'px', async ({ page }) => {
-    await page.setViewportSize({ width, height: 900 });
-    for (const path of companyPaths) {
+// One test a page, so a busy machine has time for each.
+for (const path of companyPaths) {
+  test(`every picture on ${path} loads and holds its own space`, async ({ page }) => {
+    for (const width of [390, 800, 1280]) {
+      await page.setViewportSize({ width, height: 900 });
       await page.goto(path);
       for (const image of await page.locator('main img').all()) {
         if (!await image.isVisible()) continue;
         await image.scrollIntoViewIfNeeded();
-        await expect.poll(() => image.evaluate((element: HTMLImageElement) => element.complete && element.naturalWidth > 0), `${path} ${await image.getAttribute('src')}`).toBe(true);
-        expect(await image.getAttribute('width'), path).toBeTruthy();
-        expect(await image.getAttribute('height'), path).toBeTruthy();
+        await expect.poll(() => image.evaluate((element: HTMLImageElement) => element.complete && element.naturalWidth > 0), `${width}px ${await image.getAttribute('src')}`).toBe(true);
+        expect(await image.getAttribute('width')).toBeTruthy();
+        expect(await image.getAttribute('height')).toBeTruthy();
         // Either it's described, or the link or group around it is.
         const described = await image.evaluate((element: HTMLImageElement) => element.alt.length >= 12 || !!element.closest('[aria-label], [aria-labelledby], [aria-hidden="true"]'));
-        expect(described, `${path} ${await image.getAttribute('src')}`).toBe(true);
+        expect(described, `${width}px ${await image.getAttribute('src')}`).toBe(true);
       }
     }
   });

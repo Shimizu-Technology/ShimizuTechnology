@@ -37,6 +37,8 @@ html:has(.open[data-ground='navy']) { background: #0f2548; }
 
 /* Work */
 .work-in h1 { max-width: 13em; }
+/* A little smaller, so "with Cornerstone" stays on one line of a phone. */
+@media (max-width: 899px) { .pay-say h1 { font-size: clamp(36px, 11.8vw, 72px); } }
 .work-in > div { scroll-margin-top: 76px; }
 .picks { display: flex; justify-content: space-between; margin: 14px -6px 12px; }
 .picks button { min-width: 44px; min-height: 48px; padding-inline: 6px; font-size: 16px; font-weight: 550; color: var(--soft); white-space: nowrap; }
@@ -162,6 +164,7 @@ html:has(.open[data-ground='navy']) { background: #0f2548; }
 .ev-show .note { margin-top: 14px; }
 .tool .wrap { display: grid; gap: 30px; padding-block: 52px; }
 .tool p { margin-top: 14px; }
+.tool-what span { white-space: nowrap; }
 .tool .tool-what { font-size: 21px; font-weight: 550; line-height: 1.35; }
 .tool .row { margin-top: 22px; }
 .tool figure { width: 100%; max-width: 480px; margin-inline: auto; overflow: clip; border-radius: 20px; background: #f3f7fb; box-shadow: 0 0 0 1px rgb(0 0 0 / .12), 0 28px 56px -24px rgb(0 0 0 / .5); }

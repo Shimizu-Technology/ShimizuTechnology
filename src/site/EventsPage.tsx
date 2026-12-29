@@ -56,7 +56,7 @@ export default function EventsPage() {
           <div className="wrap">
             <div>
               <h2 id="golf-title">HafaGolf</h2>
-              <p className="tool-what">Golf tournaments, from sign-up to the raffle.</p>
+              <p className="tool-what">Golf tournaments, from <span>sign-up</span> to the raffle.</p>
               <p>Players and teams, sponsors, payments and check-in stay in one place as your tournament gets closer.</p>
               <p className="row"><a className="btn" href="https://golf.shimizu-technology.com/">Explore HafaGolf</a><a className="more-link" href={pagePath('hafagolf')}>Try morning check-in</a></p>
             </div>
