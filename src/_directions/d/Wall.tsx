@@ -48,7 +48,7 @@ export default function Wall({ page, children, hero = false, title }: { page: (s
                 {/* The ones a phone doesn't show are only named to a wide screen, so a phone never fetches them. */}
                 <picture>
                   {!phone && <source media="(min-width: 900px)" srcSet={img(`tile/${slug}`)} />}
-                  <img src={phone && img(`tile/${picture ?? slug}`)} width="780" height="1400" alt="" loading={hero && index < 2 ? 'eager' : 'lazy'} />
+                  <img src={phone ? img(`tile/${picture ?? slug}`) : undefined} width="780" height="1400" alt="" loading={hero && index < 2 ? 'eager' : 'lazy'} />
                 </picture>
                 <span className="wall-line" aria-hidden="true">{line}</span>
               </a>
