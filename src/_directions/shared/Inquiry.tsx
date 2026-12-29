@@ -5,7 +5,7 @@ import { CONTACT_TOPICS, type ContactTopic } from '../../lib/contactTopic';
 const canReach = (contact: string) => /^\S+@\S+\.\S{2,}$/.test(contact) || (/^[\d\s()+.x-]+$/i.test(contact) && contact.replace(/\D/g, '').length >= 7);
 
 type Field = HTMLInputElement | HTMLTextAreaElement;
-const missing: Record<string, string> = { name: 'Please add your name.', contact: 'Please add an email address or a phone number.', message: 'Please tell us a little about it.' };
+const missing: Record<string, string> = { name: 'Please add your name.', contact: 'Please add an email or phone number.', message: 'Please tell us a little about it.' };
 
 /**
  * The site's inquiry form with its real form name, field names and spam trap.
@@ -19,7 +19,7 @@ export default function Inquiry({ topic = '', button = 'Send your note', short =
   const problem = ({ name, value }: Field) => {
     const text = value.trim();
     if (!text) return missing[name];
-    return name === 'contact' && !canReach(text) ? 'This doesn’t look like an email address or a phone number.' : '';
+    return name === 'contact' && !canReach(text) ? 'Please check this email or phone number.' : '';
   };
   const mark = (field: Field) => setWrong((now) => ({ ...now, [field.name]: problem(field) }));
 
@@ -38,7 +38,8 @@ export default function Inquiry({ topic = '', button = 'Send your note', short =
     onBlur: ({ target }: { target: Field }) => { if (target.value.trim()) mark(target); },
     onChange: ({ target }: { target: Field }) => { if (wrong[name] && !problem(target)) mark(target); },
   });
-  const warning = (name: string) => wrong[name] ? <small id={`${id}${name}`} className="iq-bad">{wrong[name]}</small> : null;
+  /** Its line is always there, so a warning never moves the page. */
+  const warning = (name: string) => <small id={`${id}${name}`} className="iq-bad">{wrong[name]}</small>;
 
   return (
     <form className="iq" name="business-inquiry" aria-label="Send a project note" noValidate onSubmit={submit}>
@@ -56,9 +57,9 @@ export default function Inquiry({ topic = '', button = 'Send your note', short =
       </div>
       <div className="iq-f iq-wide">
         <label htmlFor={`${id}m`}>What would you like to improve?</label>
+        <small id={`${id}h`}>A sentence or two is plenty. Please leave out account or customer data.</small>
         <textarea id={`${id}m`} data-field name="message" rows={short ? 3 : 4} required {...watch('message')} />
         {warning('message')}
-        <small id={`${id}h`}>A sentence or two is plenty. Please leave out account or customer data.</small>
       </div>
       {!short && <div className="iq-f iq-wide">
         <label htmlFor={`${id}t`}>Topic <span>(optional)</span></label>
@@ -69,8 +70,8 @@ export default function Inquiry({ topic = '', button = 'Send your note', short =
       </div>}
       <button className="btn" type="submit">{button}</button>
       <p className="iq-status" role="status">
-        {status === 'missing' && 'Not sent yet. Please check the marked boxes.'}
-        {status === 'ok' && 'This is a design preview, so nothing was sent.'}
+        {status === 'missing' && 'Not sent yet. Check the marked boxes.'}
+        {status === 'ok' && 'This is a preview. Nothing was sent.'}
       </p>
     </form>
   );

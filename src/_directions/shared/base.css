@@ -49,14 +49,15 @@ main:focus-visible { outline: none; box-shadow: none; }
 .hd-panel a:last-child { border: 0; }
 
 /* The form */
-.iq { display: grid; gap: 20px; }
+.iq { display: grid; gap: 6px 20px; }
 .iq-f { display: grid; gap: 7px; align-content: start; }
 .iq label { font-size: 16px; font-weight: 550; }
 .iq label span { font-weight: 400; color: var(--soft); }
 .iq small { font-size: 15px; line-height: 1.45; color: var(--soft); }
 .iq input:not([type='hidden']), .iq select, .iq textarea { width: 100%; min-height: 50px; padding: 11px 14px; border: 1px solid var(--field-line); border-radius: 9px; background: var(--field); font-size: 17px; }
 .iq textarea { resize: vertical; }
-.iq small.iq-bad { color: #a32030; }
+/* One line is always kept for the warning. */
+.iq small.iq-bad { min-height: 1.45em; color: #a32030; }
 .dark .iq small.iq-bad { color: #ffb4a8; }
 .iq [aria-invalid] { border: 2px solid #a32030; }
 .dark .iq [aria-invalid] { border-color: #ffb4a8; }
@@ -67,7 +68,7 @@ main:focus-visible { outline: none; box-shadow: none; }
 .ft { font-size: 16px; }
 .ft-in { display: grid; gap: 14px; padding-block: 32px 40px; border-top: 1px solid var(--line); }
 .ft nav, .ft p { display: flex; flex-wrap: wrap; gap: 0 22px; }
-.ft a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
+.ft a { display: inline-flex; align-items: center; min-width: 44px; min-height: 44px; text-decoration: none; }
 .ft a:hover { text-decoration: underline; text-underline-offset: .3em; }
 
 @media (min-width: 640px) {

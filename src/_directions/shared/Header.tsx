@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { EMAIL, PHONE, TEL } from './facts';
 
@@ -20,15 +20,15 @@ export function goToForm(event: React.MouseEvent) {
   (fields.find((field) => !field.value.trim()) ?? fields[0])?.focus({ preventScroll: true });
 }
 
-export default function Header({ home }: { home: string }) {
+export default function Header({ home, startDark = false }: { home: string; /** The page opens on a dark section. */ startDark?: boolean }) {
   const [open, setOpen] = useState(false);
   const button = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLElement>(null);
   const all = [...links, [`${home}#about`, 'About']] as const;
 
   // The header takes the ground of the section under its middle line.
-  const [dark, setDark] = useState(false);
-  useLayoutEffect(() => {
+  const [dark, setDark] = useState(startDark);
+  useEffect(() => {
     const sections = [...document.querySelectorAll('.dark:not(.hd)')];
     if (!sections.length) return;
     let queued = 0;
@@ -40,9 +40,11 @@ export default function Header({ home }: { home: string }) {
       }));
     };
     const queue = () => { queued ||= requestAnimationFrame(look); };
-    look();
+    // Measured only once the styles are in. Before that the page isn't laid out, and the answer would be wrong.
+    if (document.readyState === 'complete') queue();
+    else window.addEventListener('load', queue);
     window.addEventListener('scroll', queue, { passive: true });
-    return () => { window.removeEventListener('scroll', queue); cancelAnimationFrame(queued); };
+    return () => { window.removeEventListener('load', queue); window.removeEventListener('scroll', queue); cancelAnimationFrame(queued); };
   }, []);
 
   useEffect(() => {

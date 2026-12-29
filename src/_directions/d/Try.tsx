@@ -1,4 +1,4 @@
-import { useRef, useState, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { piece } from './pieces';
 
 export interface Stop {
@@ -15,32 +15,33 @@ export interface Stop {
   link: string;
 }
 
-/** One panel, and a button for each project in it. What shows depends only on what was pressed, never on scrolling. */
-export default function Try({ stops, children, after }: { stops: Stop[]; children: ReactNode; after: ReactNode }) {
+/**
+ * One panel, and a button for each project in it. What shows depends only on what was pressed, never on scrolling.
+ * All five buttons are always in view: a row that glides sideways loses taps in Safari.
+ */
+export default function Try({ stops, children }: { stops: Stop[]; children: ReactNode }) {
   const [on, setOn] = useState(stops[0].id);
-  // A demo is built the first time it's asked for, then keeps its state.
+  // Its pictures are fetched the first time it's asked for.
   const [seen, setSeen] = useState([stops[0].id]);
-  const row = useRef<HTMLDivElement>(null);
-  const pick = (id: string, button: HTMLElement) => {
+  const pick = (id: string) => {
     setOn(id);
     setSeen((ids) => (ids.includes(id) ? ids : [...ids, id]));
-    const middle = button.offsetLeft - (row.current!.clientWidth - button.offsetWidth) / 2;
-    row.current!.scrollTo({ left: middle, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
   };
 
   return (
     <section id="try" className="try" aria-labelledby="try-title">
       <div className="wrap">
         <div className="try-say">{children}</div>
-        <div className="try-tabs" role="group" aria-label="Projects to try" ref={row}>
-          {stops.map(({ id, name }) => <button key={id} type="button" aria-pressed={on === id} onClick={(event) => pick(id, event.currentTarget)}>{name}</button>)}
+        <div className="try-tabs" role="group" aria-label="Projects to try">
+          {stops.map(({ id, name }) => <button key={id} type="button" aria-pressed={on === id} onClick={() => pick(id)}>{name}</button>)}
         </div>
         <div className="try-in">
-          {stops.filter(({ id }) => seen.includes(id)).map(({ id, name, size, text, hint, link, result, note }) => (
-            <article key={id} className="try-one" data-size={size} data-show={id} hidden={on !== id} aria-label={name}>
+          {/* All five lie in one grid cell, so the panel is as tall as the tallest and switching moves nothing. */}
+          {stops.map(({ id, name, size, text, hint, link, result, note }) => (
+            <article key={id} className="try-one" data-size={size} data-show={id} data-off={on !== id || undefined} aria-label={name}>
               <div className="try-words"><h3>{name}</h3><p>{text}</p><p className="try-hint">{hint}</p></div>
               <div className="try-show">
-                <div className="try-demo">{piece(id)}</div>
+                <div className="try-demo">{piece(id, seen.includes(id))}</div>
                 {note && <p className="note">{note}</p>}
               </div>
               <div className="try-more">
@@ -50,7 +51,6 @@ export default function Try({ stops, children, after }: { stops: Stop[]; childre
             </article>
           ))}
         </div>
-        {after}
       </div>
     </section>
   );
