@@ -8,6 +8,8 @@ const onPhones: Record<string, [string, number, number]> = {
   'golf-wide': ['golf-wide-m', 1000, 1068],
   'gpt-wide': ['gpt-wide-m', 1000, 1068],
   'aire-wide': ['aire-wide-m', 1000, 1068],
+  'aire-approvals': ['aire-approvals-m', 624, 446],
+  'aire-kiosk': ['aire-kiosk-m', 430, 470],
   'mo-wide': ['mo-wide-m', 1000, 1068],
 };
 

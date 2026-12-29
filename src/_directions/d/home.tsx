@@ -4,7 +4,7 @@ import { planningNote, steps } from '../shared/facts';
 import { img } from '../shared/images';
 import mount from '../shared/mount';
 import Picture from '../shared/Picture';
-import { altFor, bySlug, projects } from '../shared/projects';
+import { altFor, bySlug } from '../shared/projects';
 import Scene, { type Stop } from './Scene';
 import './d.css';
 
@@ -26,7 +26,7 @@ const stops: Stop[] = [
   {
     id: 'hafagolf', name: 'HafaGolf', size: 'wide', link: page('hafagolf'),
     title: 'Everyone in before the carts roll.',
-    text: <>Our own product for golf committees. We also built the airport authority’s tournament sign-up, where <b>nearly 140 golfers</b> played on January 9, 2026.</>,
+    text: <>Our own product for golf committees. We also built the tools for the airport authority’s tournament, where <b>nearly 140 golfers</b> played on January 9, 2026.</>,
     hint: 'Get the last three golfers signed and checked in.',
   },
   {
@@ -43,8 +43,7 @@ const stops: Stop[] = [
   },
 ];
 
-const inScene = stops.map(({ id }) => id);
-const rest = projects.filter(({ slug }) => !inScene.includes(slug) && slug !== 'cornerstone-payroll');
+const rest = ['code-school-of-guam', 'hafa-recipes', 'hafagpt', 'tracebuddy', 'hafa-code', 'giaa-golf-tournament'].map(bySlug);
 const payroll = bySlug('cornerstone-payroll');
 
 mount(
@@ -65,7 +64,7 @@ mount(
               <h2 id="payroll-title">Guam payroll runs on it.</h2>
             </div>
             <div>
-              <p>Cornerstone Accounting runs payroll for Guam businesses on software we built. It prepares W-2GU, Form 500, 941 and 1099-NEC forms.</p>
+              <p>Cornerstone Accounting runs payroll for Guam businesses on software we built. It prepares W-2GU, Form 500, 941 and 1099 forms.</p>
               <a className="more-link" href={page(payroll.slug)}>See the project<span className="sr"> for {payroll.name}</span></a>
             </div>
           </div>

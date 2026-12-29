@@ -48,7 +48,7 @@ function MarianasOpen({ told = false }: { told?: boolean }) {
   );
 }
 
-const jobs = ['Aircraft Maintenance', 'Dispatch / Operations'];
+const jobs = ['Aircraft Maintenance', 'Dispatch\u00a0/\u00a0Operations'];
 const two = (value: number) => String(value).padStart(2, '0');
 
 /** AIRE's phone clock-in. */
@@ -177,7 +177,7 @@ function ConcertOrder() {
         <div className="food-bar"><img src="/images/clients/hafaloha-white.webp" width="320" height="102" alt="Hafaloha" /><span>{order === 'cart' ? '1 in cart' : ''}</span></div>
         <img className="food-pic" src={img('musubi')} width="1180" height="560" alt="Three kinds of Hafaloha musubi" />
         <div className="food-item">
-          <p><b>Musubi Spam</b><span>$5.00</span></p>
+          <p><b>Musubi Spam</b><span className="food-about">Grab one of our four delicious musubi options to satisfy your cravings while you keep the party going!</span><span>$5.00</span></p>
           <button type="button" aria-disabled={sent} onClick={() => { if (!sent) guard(() => setOrder(order === 'browse' ? 'cart' : 'sent')); }}>
             {order === 'browse' ? 'Add to cart' : order === 'cart' ? 'Place the order' : order === 'sent' ? 'Order sent' : 'Ready for pickup'}
           </button>

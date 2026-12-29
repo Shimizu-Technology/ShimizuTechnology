@@ -44,7 +44,7 @@ export const projects: Project[] = [
     link: { href: 'https://marianasopen.com/', label: 'Visit Marianas Open' },
     tileAlt: 'Marianas Open on a phone: Guam’s premier international Brazilian jiu-jitsu championship',
     shots: [
-      { src: 'mo-calendar', width: 1800, height: 1139, alt: 'The 2027 calendar with tournaments in Guam, Tokyo, Manila and Taiwan', caption: 'The calendar gives each tournament its date, venue and the right registration links.' },
+      { src: 'mo-calendar', width: 1800, height: 620, alt: 'The 2027 calendar with tournaments in Guam, Tokyo and Manila', caption: 'The calendar gives each tournament its date, venue and the right registration links.' },
       { src: 'mo-rank-m', width: 780, height: 1520, alt: 'Official ASJJF Marianas Pro Ranking 2026 on a phone, with filters', caption: 'Official rankings, by season, age group and belt.' },
     ],
   },
@@ -78,7 +78,7 @@ export const projects: Project[] = [
     ],
     link: { href: 'https://payroll.shimizu-technology.com/', label: 'Visit Cornerstone Payroll' },
     tileAlt: 'Payroll for Guam businesses, run by Cornerstone Accounting, on a phone',
-    shots: [{ src: 'pay-wide', width: 2000, height: 1007, alt: 'Cornerstone Payroll’s public homepage', caption: 'The public homepage for Guam employers.' }],
+    shots: [{ src: 'pay-wide', width: 2000, height: 918, alt: 'Cornerstone Payroll’s public homepage', caption: 'The public homepage for Guam employers.' }],
   },
   {
     slug: 'hafaloha-orders', name: 'Hafaloha Orders', who: 'Hafaloha', kind: 'VIP event ordering and pickup', status: 'Past events. Online ordering paused',

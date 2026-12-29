@@ -46,7 +46,7 @@ mount(
 
       <section className="facts" aria-label="Project facts">
         <dl className="wrap">
-          <div><dt>For</dt><dd>{project.who}</dd></div>
+          {project.who !== project.name && <div><dt>For</dt><dd>{project.who}</dd></div>}
           <div><dt>What it is</dt><dd>{project.kind}</dd></div>
           <div><dt>Status</dt><dd>{project.status}</dd></div>
           <div><dt>Built by</dt><dd>Shimizu Technology, Guam</dd></div>
