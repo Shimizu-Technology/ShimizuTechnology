@@ -29,7 +29,7 @@ export default function PayrollPage() {
           <div className="wrap pay-in">
             <div className="pay-say">
               <h1 id="top-title">Guam payroll with Cornerstone Accounting</h1>
-              <p className="lede">Cornerstone runs payroll for Guam businesses on software we built.</p>
+              <p className="lede">Cornerstone runs payroll for Guam businesses on software we built. Cornerstone quotes your payroll after the demo.</p>
               <p className="row"><a className="btn" href={contactLink('payroll')}>Request a payroll demo</a><a className="more-link" href="https://payroll.shimizu-technology.com/login">Existing client sign-in</a></p>
             </div>
             <div className="pay-show">

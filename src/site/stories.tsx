@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import Payday from './Payday';
 import { piece } from './pieces';
+import { DEMO } from './shared/facts';
 import { FillIn, Foursome, Grading, Servings, TapAWord, WebPage } from './tries';
 
 /** A dark screen goes on a light or bright ground, and a light screen on a dark one. */
@@ -109,7 +110,7 @@ export const stories: Record<string, Story> = {
     say: 'Cornerstone Accounting runs Guam payroll on software we built.',
     star: <Payday />,
     hint: 'Look at payday from both sides.',
-    note: `Both screens are rolling out now. ${madeUp}`,
+    note: `Both screens are rolling out now. ${DEMO}`,
     parts: [
       {
         kind: 'why', ground: 'light', title: 'Clients send their hours in different ways.',

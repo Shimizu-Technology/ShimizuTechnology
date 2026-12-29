@@ -120,6 +120,7 @@ for (const width of [390, 1440]) {
     const screens = page.locator('.pay-show img');
     await expect(screens).toHaveCount(2);
     for (const image of await screens.all()) await expect.poll(() => image.evaluate((el: HTMLImageElement) => el.naturalWidth)).toBeGreaterThan(0);
+    await expect(page.getByText('Cornerstone quotes your payroll after the demo.')).toHaveCount(1);
     await expect(page.locator('.pay-show')).toContainText('Demo data. All names fictional.');
     // Payroll ends with a phone, an email and one button, and the button opens the contact page with its topic picked.
     await expect(page.locator('#contact form')).toHaveCount(0);

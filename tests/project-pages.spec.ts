@@ -51,7 +51,7 @@ for (const [index, { slug, name, topic, frames, madeUp, ownProduct, ourSchool, p
     if (ownProduct || ourSchool) await expect(facts.locator('dt').first()).toHaveText(ourSchool ? 'The school' : 'Made by');
     await expect(page.locator('main dt').filter({ hasText: /^(Now|Status)$/ })).toHaveCount(1);
     if (past) await expect(page.getByRole('main')).toContainText(/over|played|paused/);
-    if (madeUp) await expect(page.getByRole('main')).toContainText('Names in this demo are made up');
+    if (madeUp) await expect(page.getByRole('main')).toContainText(slug === 'cornerstone-payroll' ? 'Demo data. All names fictional.' : 'Names in this demo are made up');
     if (slug === 'giaa-golf-tournament') await expect(page.locator('a[href*="giaa-tournament.com"]')).toHaveCount(0);
     await expect(page.getByRole('heading', { name: /The Challenge|The Result|Who This Is For/ })).toHaveCount(0);
 
@@ -181,7 +181,7 @@ test('client proof uses approved screens and a dated Hafaloha result', async ({ 
   // Payroll shows its public homepage, the demo sign-in and the two approved demo screens, and nothing else.
   await page.goto('/work/cornerstone-payroll/');
   await expect(page.locator('.two-pic img')).toHaveCount(2);
-  await expect(page.locator('main')).toContainText('Names in this demo are made up');
+  await expect(page.locator('main')).toContainText('Demo data. All names fictional.');
   await expect(page.locator('video, iframe')).toHaveCount(0);
   await expect(page.locator('main')).not.toContainText(/\$\d{1,3}(,\d{3})*\.\d{2}/);
 
