@@ -99,6 +99,8 @@ for (const width of [390, 1440]) {
       await page.goto(path);
       const ask = page.getByRole('main').getByRole('link', { name: label, exact: true }).first();
       await expect(ask).toHaveAttribute('href', '#contact');
+      // Before the script is running, the link only jumps to the form.
+      await expect(page.locator('#contact form')).toHaveAttribute('novalidate', '');
       await ask.press('Enter');
       await expect(page.locator('#ct-title')).toBeInViewport();
       await expect(page.getByLabel('What do you need?')).toBeFocused();

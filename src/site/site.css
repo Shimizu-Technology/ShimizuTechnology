@@ -325,7 +325,8 @@ body:has(.wall, .open) main { background: var(--ground); }
 .ct-prices { margin-top: 18px; line-height: 1.4; }
 .ct-prices a { display: inline-block; padding-block: 10px; text-decoration-color: var(--link-line); text-decoration-thickness: 1px; text-underline-offset: .25em; }
 
-@media (max-width: 339px) { .hd-brand { font-size: 16px; } .hd-call { justify-content: center; min-width: 44px; padding-inline: 2px; } }
+/* Room to spare: some systems draw the same letters a few pixels wider. */
+@media (max-width: 339px) { .hd-in { gap: 2px; } .hd-brand { gap: 8px; font-size: 15px; } .hd-call { justify-content: center; min-width: 44px; padding-inline: 2px; } }
 @media (max-width: 639px) { .hd-num { font-size: 15px; } }
 @media (max-width: 419px) { .hd-num { display: none; } .hd-call span { display: inline; } }
 

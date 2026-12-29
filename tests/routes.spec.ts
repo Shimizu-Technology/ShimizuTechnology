@@ -913,3 +913,19 @@ test('every page gives software one price line: quoted after planning', async ({
     if (path === '/' || path === '/services/' || path === '/contact/' || path.startsWith('/work/')) expect(html, path).toMatch(/quoted after planning/i);
   }
 });
+
+test('the header has room for a system that draws its letters wider', async ({ page }) => {
+  await page.goto('/');
+  // Linux draws the same font about 10px wider across our name.
+  await page.addStyleTag({ content: '.hd * { letter-spacing: .3px !important; }' });
+  await page.evaluate(() => document.fonts.ready);
+  for (const width of [320, 339, 340, 360, 390, 419, 420, 440, 639, 640, 768, 959, 960, 1024, 1280]) {
+    await page.setViewportSize({ width, height: 844 });
+    const { page: across, ends } = await page.evaluate(() => ({
+      page: document.documentElement.scrollWidth,
+      ends: Math.max(...[...document.querySelectorAll('.hd-in > *')].map((part) => part.getBoundingClientRect().right)),
+    }));
+    expect(across, `${width}`).toBeLessThanOrEqual(width);
+    expect(ends, `${width}`).toBeLessThanOrEqual(width);
+  }
+});

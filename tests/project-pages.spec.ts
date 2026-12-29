@@ -97,7 +97,7 @@ for (const [index, { slug, name, topic, frames, madeUp, ownProduct, ourSchool, p
       await page.evaluate(() => document.fonts.ready);
       for (const section of await page.locator('main section').all()) {
         if (!await section.isVisible()) continue;
-        await section.scrollIntoViewIfNeeded();
+        await section.evaluate((element) => element.scrollIntoView());
         expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
       }
     });
