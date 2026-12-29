@@ -55,6 +55,35 @@ test('a note can’t change while it’s being sent, and all of it is back when 
   await expect(page.getByRole('heading', { name: 'Note received.' })).toBeVisible();
 });
 
+test('with no answer in 30 seconds, it says so without calling the note unsent', async ({ page }) => {
+  await page.clock.install();
+  const sends = await holdSends(page);
+  await page.goto('/contact/');
+  const form = formOn(page);
+  await expect(form).toHaveAttribute('novalidate', '');
+  await form.getByLabel('What do you need?').fill('We track shifts on paper.');
+  await form.getByLabel('Your name').fill('Sample Person');
+  await form.getByLabel('Email or phone').fill('483-0219');
+  await form.getByRole('button', { name: 'Send your note' }).click();
+  await expect.poll(() => sends.length).toBe(1);
+  await page.clock.runFor(29_000);
+  await expect(form.getByRole('button')).toHaveText('Sending');
+  await page.clock.runFor(1_500);
+
+  const says = form.getByRole('status');
+  await expect(says).toHaveText('We couldn’t confirm that went through, and your note is still here. Call or text us at (671) 483-0219 to check, or send it again.');
+  await expect(says.getByRole('link', { name: '(671) 483-0219' })).toHaveAttribute('href', 'tel:+16714830219');
+  await expect(form.getByLabel('What do you need?')).toHaveValue('We track shifts on paper.');
+  await expect(form.getByLabel('What do you need?')).toBeEditable();
+
+  // An answer that says no keeps the plain words.
+  await form.getByRole('button', { name: 'Send your note' }).click();
+  await expect.poll(() => sends.length).toBe(2);
+  await sends[1].answer(500);
+  await expect(says).toContainText('That didn’t send, and your note is still here.');
+  await expect(says).not.toContainText('couldn’t confirm');
+});
+
 test('the topic waits while its note is being sent', async ({ page }) => {
   const sends = await holdSends(page);
   await page.goto('/services/');
@@ -94,7 +123,7 @@ test('a link to the form leaves the hidden topic of a note being sent alone', as
 });
 
 test.describe('a note on its way to the contact page', () => {
-  /** Starts a note, presses Contact, and loses the connection before the page arrives. */
+  /** Starts a note, presses Contact, and loses the connection before the page arrives. Says which address it was going to. */
   async function strand(page: Page) {
     await page.goto('/work/cornerstone-payroll/');
     const form = formOn(page);
@@ -103,11 +132,11 @@ test.describe('a note on its way to the contact page', () => {
     await form.getByLabel('Email or phone').fill('sample@example.com');
     const arriving = (url: URL) => url.pathname === '/contact/';
     await page.route(arriving, (route) => route.abort());
-    const stopped = page.waitForEvent('requestfailed', (request) => request.url().endsWith('/contact/'));
+    const stopped = page.waitForEvent('requestfailed', (request) => new URL(request.url()).pathname === '/contact/');
     await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Contact' }).click();
-    await stopped;
+    const going = (await stopped).url();
     await page.unroute(arriving);
-    return new URL('/work/cornerstone-payroll/', page.url().startsWith('http') ? page.url() : 'http://127.0.0.1').href;
+    return going;
   }
   async function expectEmpty(page: Page) {
     await expect(formOn(page)).toHaveAttribute('novalidate', '');
@@ -133,16 +162,43 @@ test.describe('a note on its way to the contact page', () => {
     await expect.poll(() => kept(page)).toBe(0);
   });
 
-  test('is dropped when the contact page is opened from somewhere else', async ({ page }) => {
-    const from = await strand(page);
-    await page.goto('/contact/', { referer: new URL('/hafa-remote', from).href });
+  test('comes back once at the address it was sent to, under its own topic', async ({ page }) => {
+    const going = await strand(page);
+    await page.goto(going);
+    await expect(formOn(page).getByLabel('What do you need?')).toHaveValue('Payroll for nine people.');
+    await expect(formOn(page).getByLabel('Your name')).toHaveValue('Sample Person');
+    await expect(formOn(page).getByLabel('Topic (optional)')).toHaveValue('Payroll');
+    expect(new URL(page.url()).search).toBe('');
+    expect(await kept(page)).toBe(0);
+    // A second visit to that address, in a new page, has nothing to bring back.
+    await page.goto('/');
+    await page.goto(going);
+    await expectEmpty(page);
+  });
+
+  // Typed, saved or from another page of ours: none of them is the note's own visit.
+  for (const referer of ['', '/work/cornerstone-payroll/', '/hafa-remote']) {
+    test(`is dropped when the contact page is opened ${referer ? `from ${referer}` : 'directly'}`, async ({ page }) => {
+      const going = await strand(page);
+      await page.goto('/contact/?topic=software#contact', referer ? { referer: new URL(referer, going).href } : {});
+      await expectEmpty(page);
+      await expect(formOn(page).getByLabel('Topic (optional)')).toHaveValue('Business Software');
+    });
+  }
+
+  test('never comes back under another topic, or with another note’s number', async ({ page }) => {
+    const going = await strand(page);
+    await page.goto(`${going}&topic=software`);
+    await expectEmpty(page);
+    await strand(page);
+    await page.goto('/contact/?note=something-else');
     await expectEmpty(page);
   });
 
   test('is dropped after a few minutes', async ({ page }) => {
-    const from = await strand(page);
+    const going = await strand(page);
     await page.clock.setSystemTime(Date.now() + 6 * 60_000);
-    await page.goto('/contact/', { referer: from });
+    await page.goto(going);
     await expectEmpty(page);
   });
 

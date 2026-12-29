@@ -40,7 +40,6 @@ export function goToForm(event: MouseEvent) {
 const kept = 'half-written-note';
 const names = ['message', 'name', 'contact', 'topic'];
 const fresh = 5 * 60_000;
-const path = (url: string) => url.replace(/[?#].*/, '');
 const onContact = () => /^\/contact(\/|$)/.test(window.location.pathname);
 
 export function dropNote() {
@@ -48,7 +47,8 @@ export function dropNote() {
 }
 
 /**
- * The header and footer open the contact page. A note someone has begun here goes along, for that one visit.
+ * The header and footer open the contact page. A note someone has begun here goes along, for that one visit:
+ * the address it opens carries a one-time number, and only that address gets the note back.
  * A note that's being sent stays put, and the link shows it instead, so they see whether it arrived.
  */
 export function carryNote(event: MouseEvent) {
@@ -60,8 +60,11 @@ export function carryNote(event: MouseEvent) {
   const begun = [...form.querySelectorAll<Field>('[data-field]')].some(({ value }) => value.trim() && value !== form.dataset.start);
   if (!begun) return;
   const data = new FormData(form);
-  const note = { at: Date.now(), from: path(window.location.href), values: names.map((name) => data.get(name) ?? '') };
-  try { sessionStorage.setItem(kept, JSON.stringify(note)); } catch { /* No storage here, so the browser's own Back still has it. */ }
+  const id = Math.random().toString(36).slice(2);
+  const note = { id, at: Date.now(), values: names.map((name) => data.get(name) ?? '') };
+  try { sessionStorage.setItem(kept, JSON.stringify(note)); } catch { return; /* No storage here, so the browser's own Back still has it. */ }
+  event.preventDefault();
+  window.location.assign(`/contact/?note=${id}`);
 }
 
 /** Any page but the contact page means they went elsewhere, so a note on its way there is let go. */
@@ -69,17 +72,23 @@ export const dropStrayNote = () => { if (!onContact()) dropNote(); };
 
 /**
  * Puts a carried note in the contact page's form, once, and says whether there was one.
- * Only on the visit it was meant for: straight from the page it was written on, and within a few minutes.
+ * Only at the address that carries its number, within a few minutes, and never under another topic.
  */
 export function takeNote(form: HTMLFormElement) {
-  let note: { at: number; from: string; values: string[] } | null = null;
+  const url = new URL(window.location.href);
+  const id = url.searchParams.get('note');
+  if (id !== null) {
+    url.searchParams.delete('note');
+    window.history.replaceState(window.history.state, '', url);
+  }
+  let note: { id: string; at: number; values: string[] } | null = null;
   try { note = JSON.parse(sessionStorage.getItem(kept) ?? 'null'); } catch { /* Not a note of ours. */ }
   dropNote();
-  if (!onContact() || !Array.isArray(note?.values)) return false;
+  if (!onContact() || !id || note?.id !== id || !Array.isArray(note.values)) return false;
   const age = Date.now() - note.at;
-  // Some browsers don't say which page someone came from. Then the time has to do.
-  if (!(age >= 0 && age < fresh) || (document.referrer && path(document.referrer) !== note.from)) return false;
   const { values } = note;
+  const linked = resolveContactTopic(url.searchParams.get('topic'));
+  if (!(age >= 0 && age < fresh) || (linked && linked !== values[names.indexOf('topic')])) return false;
   names.forEach((name, index) => {
     const field = form.elements.namedItem(name) as Field | HTMLSelectElement | null;
     if (field && values[index] && !field.value) field.value = values[index];

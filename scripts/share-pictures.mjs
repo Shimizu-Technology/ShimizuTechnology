@@ -30,7 +30,7 @@ const cards = [
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 1200, height: 630 } });
 for (const { file, top, topInk, title, line, note, screens } of cards) {
-  const pictures = await Promise.all(screens.map(async (name) => `<img class="s" src="${await data(`src/site/img/${name}.webp`, 'image/webp')}">`));
+  const pictures = await Promise.all(screens.map(async (name) => `<img class="s" onload="if (this.naturalHeight < 1000) this.className = 's low'" src="${await data(`src/site/img/${name}.webp`, 'image/webp')}">`));
   await page.setContent(`<style>
     @font-face { font-family: I; src: url(${font}); font-weight: 400 700; font-stretch: 75% 100%; }
     * { box-sizing: border-box; margin: 0; }
@@ -41,9 +41,11 @@ for (const { file, top, topInk, title, line, note, screens } of cards) {
     h1 { font-size: ${title.length > 34 ? 70 : title.length > 21 ? 78 : 92}px; font-weight: 700; font-stretch: 92%; line-height: 1.02; letter-spacing: -.035em; text-wrap: balance; }
     p { margin-top: 24px; font-size: 32px; font-weight: 500; line-height: 1.3; text-wrap: balance; }
     small { display: block; margin-top: 14px; font-size: 22px; }
-    .r { position: absolute; right: 64px; top: ${screens.length > 1 ? 180 : 72}px; display: flex; gap: 24px; }
-    .s { width: ${screens.length > 1 ? 254 : 356}px; aspect-ratio: 780 / 1400; border-radius: 28px; object-fit: cover; object-position: 50% 0; box-shadow: 0 0 0 1px rgb(255 255 255 / .18), 0 30px 60px -20px rgb(0 0 0 / .6); }
+    .r { position: absolute; bottom: 0; right: 64px; top: ${screens.length > 1 ? 180 : 72}px; display: flex; align-items: flex-start; gap: 24px; }
+    .s { width: ${screens.length > 1 ? 254 : 356}px; aspect-ratio: 780 / 1400; border-radius: 28px 28px 0 0; object-fit: cover; object-position: 50% 0; box-shadow: 0 0 0 1px rgb(255 255 255 / .18), 0 30px 60px -20px rgb(0 0 0 / .6); }
     .s + .s { margin-top: 48px; }
+    /* A short screen stands on the bottom edge, whole. */
+    .s.low { align-self: flex-end; aspect-ratio: auto; }
   </style><div class="b"><img src="${logo}">Shimizu Technology</div><div class="t"><h1>${title}</h1><p>${line}</p>${note ? `<small>${note}</small>` : ''}</div><div class="r">${pictures.join('')}</div>`);
   await page.evaluate(() => Promise.all([document.fonts.load('700 80px I'), ...[...document.images].map((image) => image.decode())]));
   await page.screenshot({ path: `public/images/${file}.png` });

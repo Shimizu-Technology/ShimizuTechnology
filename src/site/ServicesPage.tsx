@@ -9,13 +9,13 @@ import './site.css';
 import './inner.css';
 
 /** What people ask for, and one of each that we've already built. */
-interface Job { id: string; name: string; slug: string; pic: string; alt: string; says: string; price: string; /** Its picture has made-up people in it. */ sample?: boolean }
+interface Job { id: string; name: string; slug: string; pic: string; alt: string; says: string; price: string; /** The height of a shorter screen, 780 wide. The others are 1400 and run off the bottom. */ tall?: number; /** Its picture has made-up people in it. */ sample?: boolean }
 const jobs: Job[] = [
-  { id: 'website', name: 'A website', slug: 'marianas-open', pic: 'tile/marianas-open', alt: 'Marianas Open’s website on a phone: Brazilian Jiu-Jitsu Championship', says: 'A jiu-jitsu tournament’s site, in seven languages.', price: 'Websites start at $5,000.' },
+  { id: 'website', name: 'A website', slug: 'marianas-open', pic: 'tile/marianas-open', alt: 'Marianas Open’s website on a phone: Brazilian Jiu-Jitsu Championship', says: 'A jiu-jitsu tournament’s site, in seven languages.', price: 'Websites start at $5,000.', tall: 924 },
   { id: 'orders', name: 'Orders', slug: 'hafaloha-orders', pic: 'p/hafaloha-tile', alt: 'Hafaloha’s ordering page on a phone, with an Order Now button', says: 'It took 850+ VIP orders at one concert on March 29, 2025.', price: '' },
-  { id: 'hours', name: 'Staff hours', slug: 'aire-services', pic: 'tile/aire-clock', alt: 'AIRE’s time clock on a phone, with someone on the clock', says: 'Staff clock in on a phone or a shared kiosk, and managers check the hours before payroll.', price: '', sample: true },
+  { id: 'hours', name: 'Staff hours', slug: 'aire-services', pic: 'tile/aire-clock', alt: 'AIRE’s time clock on a phone: 3 hours and 23 minutes worked since 8:15 AM', says: 'Staff clock in on a phone or a shared kiosk, and managers check the hours before payroll.', price: '', sample: true },
   { id: 'payroll', name: 'Payroll', slug: 'cornerstone-payroll', pic: 'tile/cornerstone-payroll-wall', alt: 'Cornerstone Payroll’s homepage on a phone', says: 'Cornerstone Accounting runs Guam payroll on it.', price: 'Cornerstone quotes it after a demo.' },
-  { id: 'tickets', name: 'Tickets', slug: 'hafapass', pic: 'tile/hafapass-admitted', alt: 'The green screen a door crew sees: Admitted, General Admission, Rowan Fairgrove', says: 'Tickets online, and a phone that scans them at the door.', price: '', sample: true },
+  { id: 'tickets', name: 'Tickets', slug: 'hafapass', pic: 'tile/hafapass-admitted', alt: 'HåfaPass’s door scanner with a big check mark: Admitted, General Admission, Rowan Fairgrove. The organizer sees 5 checked in.', says: 'Tickets online, and a phone that scans them at the door.', price: '', tall: 1173, sample: true },
   { id: 'app', name: 'An iPhone app', slug: 'hafa-recipes', pic: 'tile/hafa-recipes-wall', alt: 'The recipe library in the Håfa Recipes app', says: 'Our own recipe app. It plans the week and shares one grocery list.', price: '' },
 ];
 
@@ -47,7 +47,7 @@ function Jobs() {
       </div>
       {/* All six lie in one place, as tall as the tallest, so a new pick moves nothing. */}
       <div className="jobs-shown">
-        {jobs.map(({ id, slug, pic, alt, says, price, sample }, index) => (
+        {jobs.map(({ id, slug, pic, alt, says, price, sample, tall }, index) => (
           <article key={id} data-off={on !== index || undefined} style={{ '--tile': colors[slug].top, '--tile-ink': colors[slug].topInk } as CSSProperties}>
             <div>
               <h2>{bySlug(slug).name}</h2>
@@ -55,7 +55,7 @@ function Jobs() {
               <p className="jobs-price">{price || `The first call is free. ${quoted}.`}</p>
               <a className="more-link" href={pagePath(slug)}>See the project<span className="sr"> for {bySlug(slug).name}, {id}</span></a>
             </div>
-            <span className="jobs-pic">{sample && <small>Sample data</small>}{(index === 0 || all) && <img src={img(pic)} width="780" height="1400" alt={alt} decoding="async" />}</span>
+            <span className="jobs-pic" data-whole={tall ? true : undefined}>{sample && <small>Sample data</small>}{(index === 0 || all) && <img src={img(pic)} width="780" height={tall ?? 1400} alt={alt} decoding="async" />}</span>
           </article>
         ))}
       </div>

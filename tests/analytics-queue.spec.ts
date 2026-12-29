@@ -95,7 +95,7 @@ test('the event that leaves the browser carries nothing from the address or the 
   for (const { event, properties } of events) {
     expect(event).toBe('contact_form_submitted');
     expect(properties.topic).toBe('Payroll');
-    expect(properties.$current_url).toMatch(/^http:\/\/127\.0\.0\.1:\d+\/contact\/$/);
+    expect(properties.$current_url).toBe(new URL('/contact/', baseURL).href);
     expect(properties.$referrer).toBe('https://mail.example.org');
   }
   await context.close();

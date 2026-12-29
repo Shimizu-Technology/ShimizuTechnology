@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 
 const isDeploymentTest = process.env.DEPLOY_ROUTE_TEST === '1';
@@ -535,6 +535,28 @@ test('theme colors match each page header', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'dark' });
   await page.goto('/hafa-remote');
   await expect(page.locator('meta[name="theme-color"][media="(prefers-color-scheme: dark)"]')).toHaveAttribute('content', '#1c292b');
+});
+
+test('full-size screenshots from the last site open the project they were from', async ({ page }) => {
+  const rules = readFileSync('dist/_redirects', 'utf8').split('\n').map((line) => line.trim().split(/\s+/)).filter((parts) => parts[0] && !parts[0].startsWith('#'));
+  const old = rules.filter(([from]) => from.startsWith('/images/'));
+  expect(old).toHaveLength(58);
+  expect(new Set(old.map(([from]) => from)).size).toBe(58);
+  // One project's names start its pictures' names, apart from these.
+  const names: Record<string, string> = { marianas: 'marianas-open', cornerstone: 'cornerstone-payroll', payroll: 'cornerstone-payroll', hafaloha: 'hafaloha-orders', aire: 'aire-services', giaa: 'giaa-golf-tournament', csg: 'code-school-of-guam' };
+  for (const [from, to, status] of old) {
+    expect(from).toMatch(/^\/images\/(projects\/.+-1120|payroll\/(employer-review|employee-home))\.webp$/);
+    const file = from.replace(/^\/images\/(projects\/)?/, '');
+    const slug = Object.entries(names).find(([start]) => file.startsWith(start))?.[1] ?? companyPaths.map((path) => path.split('/')[2]).find((one) => one && file.startsWith(one));
+    expect([to, status], from).toEqual([`/work/${slug}/`, '301']);
+    expect(existsSync(`dist${to}index.html`), to).toBe(true);
+    // A file at that address would win over its redirect.
+    expect(existsSync(`dist${from}`), from).toBe(false);
+  }
+  if (isDeploymentTest) for (const [from, to] of old) {
+    const answer = await page.request.get(from, { maxRedirects: 0 });
+    expect([answer.status(), new URL(answer.headers().location, 'https://shimizu-technology.com').pathname], from).toEqual([301, to]);
+  }
 });
 
 test('unknown company paths get the branded 404 page', async ({ page }) => {

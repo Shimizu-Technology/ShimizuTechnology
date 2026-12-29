@@ -33,8 +33,11 @@ export default function ContactPage() {
               <Prices href="/services/#prices" />
             </div>
             <figure className="talk-work" style={{ '--tile': top, '--tile-ink': topInk } as CSSProperties}>
-              <img src={img('p/hafaloha-menu')} width="916" height="855" alt="Hafaloha’s ordering page: Musubi Spam for $5.00, with an Add to Cart button" />
-              <figcaption><b>Hafaloha took 850+ VIP orders at one concert.</b> We built the ordering. <a className="more-link" href={pagePath('hafaloha-orders')}>See the project</a></figcaption>
+              <div role="img" aria-label="Hafaloha’s ordering page: Musubi Spam for $5.00, with an Add to Cart button">
+                <img src={img('musubi-spam')} width="865" height="590" alt="" />
+                <p><b>Musubi Spam <span>$5.00</span></b><i>Add to Cart</i></p>
+              </div>
+              <figcaption><b>Hafaloha took 850+ VIP orders at one concert on March 29, 2025.</b> We built the ordering. <a className="more-link" href={pagePath('hafaloha-orders')}>See the project</a></figcaption>
             </figure>
           </div>
         </section>

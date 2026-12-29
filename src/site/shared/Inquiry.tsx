@@ -12,7 +12,7 @@ const canReach = (contact: string) => {
 
 type Field = HTMLInputElement | HTMLTextAreaElement;
 type Status = 'idle' | 'missing' | 'sending' | 'sent' | 'failed';
-/** A send with no answer by now has failed, so the note can be changed again. */
+/** With no answer by now, the note can be changed again. It may still have arrived, so we don't say it failed. */
 const patience = 30_000;
 const missing: Record<string, string> = { name: 'Please add your name.', contact: 'Please add an email or phone number.', message: 'Please tell us a little about it.' };
 
@@ -37,7 +37,7 @@ export default function Inquiry({ topic, short = false, start, hint = 'A sentenc
   const [wrong, setWrong] = useState<Record<string, string>>({});
   const [status, setStatus] = useState<Status>('idle');
   // Its message keeps its room while another try is on the way, so the page stays put.
-  const [failed, setFailed] = useState(false);
+  const [failed, setFailed] = useState<'no' | 'unsure' | false>(false);
   // Until the script is here, the browser checks the fields itself.
   const [ready, setReady] = useState(false);
   const preset = resolveContactTopic(topic);
@@ -84,7 +84,7 @@ export default function Inquiry({ topic, short = false, start, hint = 'A sentenc
       dropNote();
       setStatus('sent');
     } catch {
-      setFailed(true);
+      setFailed(stop.signal.aborted ? 'unsure' : 'no');
       setStatus('failed');
     } finally {
       window.clearTimeout(wait);
@@ -135,7 +135,8 @@ export default function Inquiry({ topic, short = false, start, hint = 'A sentenc
         <button className="btn" type="submit" aria-disabled={sending || undefined}>{sending ? 'Sending' : 'Send your note'}</button>
         <p className="iq-status" role="status">
           {status === 'missing' && 'Not sent yet. Check the marked boxes.'}
-          {failed && <span data-off={status !== 'failed' || undefined}>That didn’t send, and your note is still here. Try again, email <a href={`mailto:${EMAIL}`}>{EMAIL}</a> or call <a href={TEL}>{PHONE}</a>.</span>}
+          {failed === 'unsure' && <span data-off={status !== 'failed' || undefined}>We couldn’t confirm that went through, and your note is still here. Call or text us at <a href={TEL}>{PHONE}</a> to check, or send it again.</span>}
+          {failed === 'no' && <span data-off={status !== 'failed' || undefined}>That didn’t send, and your note is still here. Try again, email <a href={`mailto:${EMAIL}`}>{EMAIL}</a> or call <a href={TEL}>{PHONE}</a>.</span>}
         </p>
       </form>
       {status === 'sent' && (

@@ -78,7 +78,12 @@ export default function EventsPage() {
               </div>
               <div>
                 <p>You draw the prizes.</p>
-                <figure><figcaption>Sample data</figcaption><img src={img('p/golf-raffle-m')} width="1080" height="1684" loading="lazy" alt="A raffle’s prize list, with Hold Winner on Projector switched on, and a prize with its Draw button" /></figure>
+                <figure><figcaption>Sample data</figcaption>
+                  <picture>
+                    <source media="(max-width: 599px)" srcSet={img('p/golf-prize-m')} width="1080" height="414" />
+                    <img src={img('p/golf-raffle-m')} width="1080" height="1684" loading="lazy" alt="A prize in a raffle’s list, Coastal resort weekend, with its Draw button" />
+                  </picture>
+                </figure>
               </div>
             </div>
           </div>
