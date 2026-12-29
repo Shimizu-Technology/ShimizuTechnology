@@ -30,22 +30,28 @@ const tiles: Tile[] = [
   { slug: 'code-school-of-guam', kind: 'School and lessons', wide: 'p/csg-home' },
 ];
 
-/** Projects as colored tiles. All twelve make a pattern with three wide ones, and any fewer still fill their rows. */
+/** Projects as colored tiles. The ones with a desktop screen go wide where that fills a row, three to a row or two. */
 export default function Tiles({ slugs, eager = 0 }: { slugs?: string[]; /** How many are in the first view. */ eager?: number }) {
   const shown = slugs ? tiles.filter(({ slug }) => slugs.includes(slug)) : tiles;
+  const able = shown.filter(({ wide }) => wide).map(({ slug }) => slug);
+  const spare = shown.length % 3 ? 3 - (shown.length % 3) : slugs ? 0 : 3;
+  const twoWide = able.slice(able.length - spare);
+  const rowWide = shown.length % 2 ? able[able.length - 1] : undefined;
   return (
-    <ul className="tiles" data-all={!slugs || undefined}>
+    <ul className="tiles">
       {shown.map(({ slug, kind, pic = `tile/${slug}`, wide, from }, index) => {
         const { name, line } = bySlug(slug);
         const { top, topInk } = colors[slug];
-        const big = !slugs && wide;
+        const big = wide && twoWide.includes(slug);
+        const row = wide && slug === rowWide;
         return (
-          <li key={slug} id={slug} data-wide={big ? true : undefined} style={{ '--tile': top, '--tile-ink': topInk, '--from': from } as CSSProperties}>
+          <li key={slug} id={slug} data-wide={big ? true : undefined} data-row={row ? true : undefined} style={{ '--tile': top, '--tile-ink': topInk, '--from': from } as CSSProperties}>
             <a href={pagePath(slug)} data-tile={slug} aria-label={`${name}, ${kind}. ${line}`}>
               <b aria-hidden="true">{name}</b>
               <span aria-hidden="true">{kind}</span>
               <picture>
                 {big && <source media="(min-width: 900px)" srcSet={img(wide)} />}
+                {row && <source media="(max-width: 899px)" srcSet={img(wide)} />}
                 <img src={img(pic)} width="780" height="1400" alt="" loading={index < eager ? 'eager' : 'lazy'} />
               </picture>
             </a>

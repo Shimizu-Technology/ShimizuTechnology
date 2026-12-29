@@ -84,7 +84,7 @@ export default function CarePage() {
           </div>
         </section>
 
-        <section className="dark two-up" aria-label="Care questions">
+        <section className="two-up dark" data-ground="amber" aria-label="Care questions">
           <div className="wrap">
             <div>
               <h2>What can an hour cover?</h2>

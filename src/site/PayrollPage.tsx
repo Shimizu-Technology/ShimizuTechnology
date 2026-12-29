@@ -44,16 +44,14 @@ export default function PayrollPage() {
           <div className="wrap">
             <h2 id="forms-title">Forms it prepares</h2>
             <ul><li>W-2GU</li><li>Form 500</li><li>Form 941</li><li>1099-NEC</li></ul>
+            <a className="more-link" href={pagePath('cornerstone-payroll')}>See how we built it<span className="sr">: Cornerstone Payroll</span></a>
           </div>
         </section>
 
         <section className="stub" aria-labelledby="stub-title">
           <div className="wrap">
             <h2 id="stub-title">Looking for a pay stub?</h2>
-            <div>
-              <p>Use the employee link from your employer. Ask your manager for help getting access.</p>
-              <a className="more-link" href={pagePath('cornerstone-payroll')}>How we built it<span className="sr">: Cornerstone Payroll</span></a>
-            </div>
+            <p>Use the employee link from your employer. Ask your manager for help getting access.</p>
           </div>
         </section>
         <Contact title="See how the payroll review works." topic="payroll" short />

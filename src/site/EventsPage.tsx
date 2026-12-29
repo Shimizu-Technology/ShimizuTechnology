@@ -31,12 +31,12 @@ export default function EventsPage() {
               <p className="lede">Tell us your date, how guests sign up, and what your crew needs on the day.</p>
               <p className="row"><Ask topic="events">Ask about your event</Ask></p>
             </div>
-            <ul className="ev-phones">
+            <div className="ev-show"><ul className="ev-phones">
               {phones.map(({ src, width, height, says, alt }) => (
                 <li key={src}><b>{says}</b><img src={img(src)} width={width} height={height} alt={alt} /></li>
               ))}
             </ul>
-            <p className="note ev-note">{DEMO}</p>
+            <p className="note">{DEMO}</p></div>
           </div>
         </section>
 

@@ -17,14 +17,14 @@ interface ContactProps {
   alone?: boolean;
 }
 
-export default function Contact({ title = 'Tell us what slows you down.', topic, short = false, prices, alone = false }: ContactProps) {
+export default function Contact({ title, topic, short = false, prices, alone = false }: ContactProps) {
   const Title = alone ? 'h1' : 'h2';
   return (
     <section id="contact" className="ct dark" data-alone={alone || undefined} aria-labelledby="ct-title">
       <div className="wrap ct-in">
         <div>
-          <Title id="ct-title" tabIndex={-1}>{title}</Title>
-          <p className="soft">{!prices && 'Or the website you need. '}The first 20-minute call is free, and we reply within 2 Guam business days.</p>
+          <Title id="ct-title" tabIndex={-1}>{title ?? 'Tell us what slows you down.'}</Title>
+          <p className="soft">{!title && !prices && 'Or the website you need. '}The first 20-minute call is free, and we reply within 2 Guam business days.</p>
           {prices && <p className="ct-prices"><a href={prices}>Websites from $5,000. Software is quoted after a free call.</a></p>}
           <p className="ct-ways">
             <a href={TEL}><Mark d="M6.6 3.5h3l1.5 4-2 1.6a12 12 0 005.8 5.8l1.6-2 4 1.5v3a2 2 0 01-2.2 2A16.6 16.6 0 014.6 5.7a2 2 0 012-2.2z" />{PHONE}</a>

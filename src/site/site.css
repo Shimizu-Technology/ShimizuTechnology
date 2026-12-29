@@ -280,7 +280,7 @@ body:has(.wall, .open) main { background: var(--ground); }
   .two-screens { grid-template-columns: 1fr 1fr; }
   .two-screens > div { grid-area: auto; visibility: visible; opacity: 1; }
   .two-screens > div + div { border-left: 1px solid #d9dfe8; }
-  .two-screens p { display: flex; justify-content: space-between; padding: 14px 20px; font-size: 17px; }
+  .two-screens p { display: grid; padding: 12px 18px; line-height: 1.4; }
   .two-screens p b { display: block; }
 }
 
@@ -391,11 +391,11 @@ body:has(.wall, .open) main { background: var(--ground); }
   .price { margin-block: 12px 14px; font-size: 20px; }
   .price b { font-size: clamp(40px, 4.5vw, 60px); }
   .price-words b { font-size: clamp(24px, 2.4vw, 31px); }
-  .ct-in { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 96px; }
+  .ct-in { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: min(96px, 7vw); }
   .about-pic { max-width: 360px; }
   .ways { margin-top: 44px; padding-top: 20px; }
   .about p { font-size: 20px; }
-  .ct-ways a { font-size: 24px; }
+  .ct-ways a { font-size: clamp(19px, 2.1vw, 24px); white-space: nowrap; }
 }
 
 /* Room for the longest name on the narrowest tiles, such as on an iPad held sideways. */
