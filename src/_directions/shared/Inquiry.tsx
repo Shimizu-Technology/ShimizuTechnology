@@ -19,7 +19,7 @@ export default function Inquiry({ topic = '', button = 'Send your note', short =
   const problem = ({ name, value }: Field) => {
     const text = value.trim();
     if (!text) return missing[name];
-    return name === 'contact' && !canReach(text) ? 'Please check this email or phone number.' : '';
+    return name === 'contact' && !canReach(text) ? 'Check this email or phone number.' : '';
   };
   const mark = (field: Field) => setWrong((now) => ({ ...now, [field.name]: problem(field) }));
 

@@ -41,7 +41,7 @@ main:focus-visible { outline: none; box-shadow: none; }
 .hd-nav { display: none; }
 .hd-call { display: inline-flex; align-items: center; min-height: 44px; padding-inline: 10px; font-size: 16px; font-weight: 550; text-decoration: none; white-space: nowrap; }
 .hd-call span { display: none; }
-.hd-menu { display: grid; place-items: center; width: 44px; height: 44px; margin-right: -10px; }
+.hd-menu { flex: none; display: grid; place-items: center; width: 44px; height: 44px; margin-right: -10px; }
 /* Its own scrolling, so the last link can be reached on a phone held sideways. */
 .hd-panel { position: absolute; inset: 100% 0 auto; max-height: calc(100dvh - 64px); overflow-y: auto; overscroll-behavior: contain; background: var(--ground); border-block: 1px solid var(--line); }
 .hd-panel .wrap { display: grid; padding-block: 8px 20px; }
@@ -59,10 +59,11 @@ main:focus-visible { outline: none; box-shadow: none; }
 /* One line is always kept for the warning. */
 .iq small.iq-bad { min-height: 1.45em; color: #a32030; }
 .dark .iq small.iq-bad { color: #ffb4a8; }
-.iq [aria-invalid] { border: 2px solid #a32030; }
-.dark .iq [aria-invalid] { border-color: #ffb4a8; }
+.iq [aria-invalid] { border-color: #a32030; box-shadow: inset 0 0 0 1px #a32030; }
+.dark .iq [aria-invalid] { border-color: #ffb4a8; box-shadow: inset 0 0 0 1px #ffb4a8; }
 #ct-title:focus-visible { outline: none; box-shadow: none; }
-.iq-status { min-height: 1.5em; font-size: 16px; }
+.iq-status { min-height: 1.55em; font-size: 16px; }
+@media (max-width: 339px) { .iq-status { min-height: 3.1em; } }
 
 /* Footer */
 .ft { font-size: 16px; }
