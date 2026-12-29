@@ -58,7 +58,7 @@ export interface Story {
 const ours: [string, string] = ['Made by', 'Shimizu Technology'];
 
 export const colors: Record<string, Colors> = {
-  'marianas-open': { top: '#d9ab45', topInk: '#0b0b0c', dark: '#0b0b0c', light: '#f5f4f0', mark: '#d9ab45', onMark: '#0b0b0c' },
+  'marianas-open': { top: '#d9ab45', topInk: '#0b0b0c', dark: '#0b0b0c', light: '#f5f4f0', mark: '#d9ab45', onMark: '#0b0b0c', tile: 'p/mo-dates' },
   'aire-services': { top: '#38c3e8', topInk: '#08131f', dark: '#0a1524', light: '#f1f6f9', mark: '#38c3e8', onMark: '#08131f' },
   'cornerstone-payroll': { top: '#0f2548', topInk: '#fff', dark: '#0f2548', light: '#f9f7f1', mark: '#f7a823', onMark: '#0f2548' },
   'hafaloha-orders': { top: '#d2a13a', topInk: '#17130d', dark: '#17130d', light: '#fbf7ee', mark: '#d2a13a', onMark: '#17130d', tile: 'p/hafaloha-store' },
@@ -203,7 +203,7 @@ export const stories: Record<string, Story> = {
     ],
   },
   'giaa-golf-tournament': {
-    say: 'Nearly 140 golfers played the airport’s memorial tournament on January 9, 2026.',
+    say: 'Nearly 140 golfers played the airport’s memorial tournament on January\u00a09,\u00a02026.',
     star: <Foursome />,
     hint: `Put the last four golfers on a hole. Staff drag them there, and here you tap. ${DEMO}`,
     parts: [
@@ -277,7 +277,7 @@ export const stories: Record<string, Story> = {
     big: '10,000+',
     say: 'words in a Chamorro dictionary anyone can search, plus stories and short lessons.',
     star: <TapAWord />,
-    hint: 'Tap a word to see what it means. In the app, you can hear it too. HåfaGPT labels this story “Developing material”, because it’s still being checked.',
+    hint: 'Tap a word to see what it means. In the app, an AI voice reads it too. HåfaGPT labels this story “Developing material”, because it’s still being checked.',
     who: ours,
     parts: [
       {
@@ -289,7 +289,7 @@ export const stories: Record<string, Story> = {
         ],
       },
       {
-        kind: 'wide', ground: 'dark', title: 'A new word every day.', text: 'With its meaning, its audio and its label.',
+        kind: 'wide', ground: 'dark', title: 'A new word every day.', text: 'With its meaning, its label and an AI voice to hear. A native speaker’s review of the voice is still to come.',
         screens: [{ src: 'p/gpt-home', under: '#fdfaf5', alt: 'HåfaGPT’s homepage, with the day’s word: Åmariyu, yellow' }],
       },
       {

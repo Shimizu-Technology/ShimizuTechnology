@@ -60,7 +60,7 @@ export function Grading() {
           {grades.map((name) => <button key={name} type="button" aria-pressed={grade === name} disabled={sent} onClick={() => setGrade(name)}>{name}</button>)}
         </div>
         <label htmlFor="mark-words">Feedback for Maya</label>
-        <input id="mark-words" value={words} maxLength={60} disabled={sent} autoComplete="off" placeholder="Type a few words" onChange={(event) => setWords(event.target.value)} />
+        <input id="mark-words" value={words} maxLength={40} disabled={sent} autoComplete="off" placeholder="Type a few words" onChange={(event) => setWords(event.target.value)} />
         <button className="mark-save" type="button" disabled={!grade} onClick={() => (sent ? again() : setSent(true))}>{sent ? 'Start over' : 'Save grade'}</button>
       </div>
       <div className="mark-seen" role="status">
@@ -134,7 +134,7 @@ export function Servings() {
             return (
               <li key={name}>
                 <button type="button" aria-pressed={on} onClick={() => setHave(on ? have.filter((other) => other !== name) : [...have, name])}>
-                  <i aria-hidden="true">{on && <Tick size={14} />}</i><span><b>{amount((of24 * people) / 4)}{unit && ` ${unit}`}</b> {name}</span>
+                  <i aria-hidden="true">{on && <Tick size={14} />}</i><span><b>{amount((of24 * people) / 4)}{unit && ` ${unit}`}</b><span>{name}</span></span>
                 </button>
               </li>
             );

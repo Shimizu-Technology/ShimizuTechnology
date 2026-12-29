@@ -56,7 +56,7 @@
 
 /* The next project, on its own ground */
 .px-next { background: var(--ground); }
-.px-next a { display: grid; grid-template-columns: 1fr 132px; align-items: center; gap: 22px; padding-block: 40px; color: var(--ink); text-decoration: none; }
+.px-next a { display: grid; grid-template-columns: minmax(0, 1fr) 132px; align-items: center; gap: 22px; padding-block: 40px; color: var(--ink); text-decoration: none; }
 .px-next-say { display: grid; justify-items: start; }
 .px-next b { margin-top: 4px; font-size: clamp(30px, 8vw, 60px); font-weight: 550; line-height: 1.08; letter-spacing: -.035em; }
 .px-next-line { margin-top: 10px; font-size: 17px; line-height: 1.4; }
@@ -65,7 +65,7 @@
 .px-next img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; }
 @media (hover: hover) and (pointer: fine) { .px-next a:hover svg { transform: translateX(8px); } }
 .px-page .ct.dark { min-height: 0; }
-@media (max-width: 359px) { .px-page .ct-ways a { font-size: 17px; } }
+@media (max-width: 359px) { .px-page .ct-ways a { font-size: 17px; } .px-next a { grid-template-columns: minmax(0, 1fr) 104px; gap: 16px; } .px-next b { font-size: 25px; } }
 
 /* Marianas Open: the languages come first, so they're in the first view. */
 .px-star .mo { grid-template-rows: auto auto; }
@@ -109,13 +109,13 @@
 .four-bar { display: flex; align-items: center; justify-content: space-between; min-height: 52px; padding-inline: 18px; background: #1e3a8a; color: #fff; }
 .four-bar span { font-size: 16px; }
 .px-star .four { box-shadow: inset 0 0 0 1px rgb(255 255 255 / .3); }
-.four-in { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 14px 12px 16px; }
+.four-in { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding: 14px 12px 16px; }
 .four-in > div { padding: 10px; border-radius: 12px; background: #fff; box-shadow: 0 0 0 1px #d9dde5; transition: box-shadow .25s ease; }
 .four[data-full] .four-hole { box-shadow: 0 0 0 2px #15803d; }
 .four-title { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 6px; min-height: 28px; font-size: 16px; font-weight: 600; }
 .four-title span { display: inline-flex; align-items: center; gap: 4px; font-size: 15px; font-weight: 500; color: #4b566b; }
 .four[data-full] .four-hole .four-title span { color: #146c34; font-weight: 600; }
-.four ul { display: grid; gap: 8px; margin-top: 8px; }
+.four ul { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin-top: 8px; }
 .four li > * { display: flex; align-items: center; justify-content: space-between; gap: 6px; width: 100%; height: 58px; padding-inline: 11px; border-radius: 9px; font-size: 16px; line-height: 1.2; text-align: left; }
 .four button { background: #fff; box-shadow: inset 0 0 0 1px #c3cad6; font-weight: 550; animation: settle .3s cubic-bezier(.23, 1, .32, 1); }
 .four-hole button { background: #e8f0fe; box-shadow: inset 0 0 0 1px #a9c3f5; }
@@ -141,19 +141,19 @@
 .mark input:disabled { opacity: 1; -webkit-text-fill-color: #555c68; background: #f3f3f1; }
 .mark-save { width: 100%; min-height: 50px; margin-top: 12px; border-radius: 9px; background: #9f1d2b; color: #fff; font-weight: 600; }
 .mark-save:disabled { background: #ece6e2; color: #6a5f5c; cursor: default; }
-.mark-card { display: flex; align-items: flex-start; gap: 12px; min-height: 104px; margin-top: 8px; padding: 14px; border-radius: 12px; background: #fff; box-shadow: 0 0 0 1px #e1d6bf; line-height: 1.35; }
+.mark-card { display: flex; align-items: flex-start; gap: 12px; min-height: 126px; margin-top: 8px; padding: 14px; border-radius: 12px; background: #fff; box-shadow: 0 0 0 1px #e1d6bf; line-height: 1.35; }
 .mark-card i { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 9px; background: #eee9df; font-size: 20px; font-weight: 600; font-style: normal; }
 .mark-card[data-sent] i { background: #dff3e4; color: #146c34; }
 .mark-card[data-sent='Redo'] i { background: #fdecc8; color: #7a4a05; }
 .mark-card b { display: block; }
 .mark-card span span { font-size: 16px; color: #555c68; }
-.mark-card q { display: block; margin-top: 2px; color: #1b1f27; overflow-wrap: anywhere; }
+.mark-card q { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; margin-top: 2px; color: #1b1f27; overflow-wrap: anywhere; }
 
 /* HåfaGPT: tap a word */
 .tap { background: #fffdf9; color: #2c1410; }
 .tap-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; padding-inline: 20px; border-bottom: 1px solid #eee1cf; }
 .tap-bar span { font-size: 16px; color: #6d5146; }
-.tap-line { min-height: 132px; padding: 18px 20px 10px; font-size: clamp(27px, 7.4vw, 40px); font-weight: 500; line-height: 48px; letter-spacing: -.02em; }
+.tap-line { min-height: 132px; padding: 18px 20px 10px; font-size: clamp(27px, 7.4vw, 34px); font-weight: 500; line-height: 48px; letter-spacing: -.02em; }
 .tap-line > span { white-space: nowrap; }
 .tap-line button { min-height: 44px; line-height: 1.2; border-bottom: 2px dotted #b88b46; border-radius: 4px 4px 0 0; font-weight: inherit; letter-spacing: inherit; white-space: nowrap; }
 .tap-line button[aria-pressed='true'] { background: #fbe39c; border-bottom: 2px solid #a8322a; }
@@ -181,7 +181,8 @@
 .serve ul { margin-top: 8px; }
 .serve li button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 46px; text-align: left; font-size: 17px; line-height: 1.3; }
 .serve li i { flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px #6d7a74; color: #fff; }
-.serve li b { display: inline-block; min-width: 72px; font-variant-numeric: tabular-nums; }
+.serve li button > span { display: grid; grid-template-columns: 76px minmax(0, 1fr); }
+.serve li b { font-variant-numeric: tabular-nums; }
 .serve li [aria-pressed='true'] { color: #55625c; }
 .serve li [aria-pressed='true'] i { background: #17614f; box-shadow: none; }
 
@@ -195,7 +196,7 @@
 .fill-tools > div button { display: grid; place-items: center; width: 46px; height: 48px; }
 .fill-tools i { width: 32px; height: 32px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgb(26 31 54 / .35); }
 .fill-tools [aria-pressed='true'] i { box-shadow: 0 0 0 3px #fff, 0 0 0 6px #1a1f36; }
-.fill-clear { min-height: 44px; padding-inline: 8px; font-size: 16px; font-weight: 550; text-decoration: underline; text-underline-offset: .3em; }
+.fill-clear { min-height: 44px; padding-inline: 4px; font-size: 16px; font-weight: 550; text-decoration: underline; text-underline-offset: .3em; }
 .fill-clear:disabled { visibility: hidden; }
 
 /* Hafa Code: a page that changes as you type */
@@ -277,4 +278,18 @@
   .web { grid-template-columns: 1fr 1fr; }
   .web textarea, .web iframe { height: 380px; }
   .web-page { border-left: 1px solid #3a332a; }
+}
+/* The narrowest phones: room for the longest line, so nothing grows while it's used */
+@media (max-width: 359px) {
+  .px-star .mo-langs button { font-size: 15px; white-space: nowrap; }
+  .four-title { min-height: 52px; align-content: start; }
+  .four-in > div { padding-inline: 8px; }
+  .four li > * { gap: 2px; padding-inline: 7px; font-size: 15px; }
+  .four i { font-size: 18px; }
+  .mark-card { min-height: 148px; }
+  .tap-line { min-height: 174px; }
+  .tap-word strong { min-height: 2.8em; line-height: 1.4; }
+  .serve li button > span { grid-template-columns: 68px minmax(0, 1fr); }
+  .fill-tools { padding-inline: 8px; }
+  .fill-tools > div button { width: 44px; }
 }
