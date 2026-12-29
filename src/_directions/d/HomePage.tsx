@@ -23,7 +23,7 @@ const stops: Stop[] = [
     id: 'hafagolf', name: 'HafaGolf', size: 'wide', link: page('hafagolf'), note: madeUp,
     text: 'Our own tool for golf committees: sign-ups, waivers and check-in on tournament morning.',
     hint: 'Get the last three golfers signed and checked in.',
-    result: ['Nearly 140', 'golfers played in the airport authority’s tournament on January 9, 2026. We built its tools too.'],
+    result: ['Nearly 140', 'golfers played in the airport authority’s tournament on January 9, 2026. We built its tools too.'], also: [page('giaa-golf-tournament'), 'See the airport’s tournament'],
   },
   {
     id: 'hafaloha-orders', name: 'Hafaloha', size: 'wide', link: page('hafaloha-orders'), note: 'Names in this demo are made up, and the price is from the 2025 menu.',
@@ -65,7 +65,7 @@ export default function HomePage() {
             <h2 id="prices-title">What it costs</h2>
             <ul>
               <li><h3>Websites</h3><p className="price"><b>From $5,000</b></p><p>Up to five pages that work on a phone, and that your staff can update.</p><a className="more-link" href="/services/">What’s included</a></li>
-              <li><h3>Software</h3><p className="price"><b>Quoted</b> after a free call</p><p>Orders, schedules, time clocks, payroll and check-in, built for the way you work.</p></li>
+              <li><h3>Software</h3><p className="price price-words"><b>Quoted after a free call</b></p><p>Orders, schedules, time clocks, payroll and check-in, built for the way you work.</p></li>
               <li><h3>Monthly care</h3><p className="price"><b>From $250</b> a month</p><p>Hosting, backups, security updates, monitoring, and one hour of changes a month. It starts with a 3-month term.</p><a className="more-link" href="/services/care/">Compare care plans</a></li>
             </ul>
             <p className="ways"><a className="more-link" href="/payroll/">Payroll for Guam employers</a><a className="more-link" href="/events/">Running an event</a></p>

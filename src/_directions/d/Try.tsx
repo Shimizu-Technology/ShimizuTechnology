@@ -13,6 +13,8 @@ export interface Stop {
   /** What in the demo isn't current or real. */
   note?: string;
   link: string;
+  /** Another project the result belongs to. */
+  also?: [href: string, label: string];
 }
 
 /**
@@ -37,7 +39,7 @@ export default function Try({ stops, children }: { stops: Stop[]; children: Reac
         </div>
         <div className="try-in">
           {/* All five lie in one grid cell, so the panel is as tall as the tallest and switching moves nothing. */}
-          {stops.map(({ id, name, size, text, hint, link, result, note }) => (
+          {stops.map(({ id, name, size, text, hint, link, result, note, also }) => (
             <article key={id} className="try-one" data-size={size} data-show={id} data-off={on !== id || undefined} aria-label={name}>
               <div className="try-words"><h3>{name}</h3><p>{text}</p><p className="try-hint">{hint}</p></div>
               <div className="try-show">
@@ -46,7 +48,10 @@ export default function Try({ stops, children }: { stops: Stop[]; children: Reac
               </div>
               <div className="try-more">
                 {result && <p className="result"><b>{result[0]}</b> <span>{result[1]}</span></p>}
-                <a className="more-link" href={link}>See the project<span className="sr"> for {name}</span></a>
+                <p className="row">
+                  <a className="more-link" href={link}>See the project<span className="sr"> for {name}</span></a>
+                  {also && <a className="more-link" href={also[0]}>{also[1]}</a>}
+                </p>
               </div>
             </article>
           ))}

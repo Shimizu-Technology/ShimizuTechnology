@@ -1,5 +1,5 @@
-import { useRef, useState, type MouseEvent } from 'react';
-import { goToForm } from '../shared/Header';
+import { useState } from 'react';
+import askFor from './ask';
 
 const kinds = [
   { id: 'site', name: 'Website', ask: 'a website', trace: 'M50 15V22Q50 30 58 30H122Q130 30 130 38V48' },
@@ -15,18 +15,10 @@ const Rows = ({ rows }: { rows: string[][] }) => <ul>{rows.map(([name, when, sta
 export default function Yours() {
   const [name, setName] = useState('');
   const [on, setOn] = useState(0);
-  const filled = useRef('');
   const business = name.trim() || 'Your business';
 
-  // What they tried goes with them to the form, unless they already wrote something there.
-  const ask = (event: MouseEvent) => {
-    const box = document.querySelector<HTMLTextAreaElement>('#contact [name="message"]');
-    if (box && (!box.value.trim() || box.value === filled.current)) {
-      filled.current = `We’d like to talk about a demo of ${kinds[on].ask}${name.trim() && ` for ${name.trim()}`}.`;
-      box.value = filled.current;
-    }
-    goToForm(event);
-  };
+  // What they tried goes with them to the form.
+  const wish = `We’d like to talk about a demo of ${kinds[on].ask}${name.trim() && ` for ${name.trim()}`}.`;
 
   return (
     <section id="yours" className="yours" aria-labelledby="yours-title">
@@ -56,7 +48,7 @@ export default function Yours() {
             </div>
           </div>
         </div>
-        <p className="yours-ask"><a className="btn" href="#contact" onClick={ask}>Ask our team for a demo</a></p>
+        <p className="yours-ask"><a className="btn" href="#contact" onClick={(event) => askFor(event, wish)}>Ask our team for a demo</a></p>
       </div>
     </section>
   );

@@ -1,4 +1,5 @@
 import { Fragment, useEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { img } from '../shared/images';
 import turtle from '../img/p/turtle.svg?url';
 
@@ -12,17 +13,25 @@ const waiting = ['Sable Birchcombe', 'Hollis Alder', 'Ione Stonecrop', 'Beck Sil
 export function Foursome() {
   const [hole, setHole] = useState<string[]>([]);
   const full = hole.length === 4;
+  const board = useRef<HTMLDivElement>(null);
+  /** The pressed button goes away, so the keyboard moves to the next golfer in that column, or to the other column. */
+  const move = (next: string[], from: 0 | 1, at: number) => {
+    flushSync(() => setHole(next));
+    const [side, other] = [from, 1 - from].map((index) => [...board.current!.querySelectorAll('ul')[index].children]);
+    const button = (items: Element[]) => items.map((item) => item.querySelector('button')).find(Boolean);
+    (button([...side.slice(at), ...side.slice(0, at)]) ?? button(other))?.focus({ preventScroll: true });
+  };
   return (
     <div className="four" data-full={full || undefined}>
       <div className="four-bar"><b>Tournament Admin</b><span>Groups</span></div>
-      <div className="four-in">
+      <div className="four-in" ref={board}>
         <div>
           <p className="four-title">No group yet <span>{4 - hole.length}</span></p>
           <ul>
-            {waiting.map((name) => (
+            {waiting.map((name, index) => (
               <li key={name}>{hole.includes(name)
                 ? <span className="four-gap" aria-hidden="true" />
-                : <button type="button" onClick={() => setHole([...hole, name])} aria-label={`Put ${name} on hole 10`}>{name}<i aria-hidden="true">+</i></button>}
+                : <button type="button" onClick={() => move([...hole, name], 0, index)} aria-label={`Put ${name} on hole 10`}>{name}<i aria-hidden="true">+</i></button>}
               </li>
             ))}
           </ul>
@@ -32,7 +41,7 @@ export function Foursome() {
           <ul>
             {[0, 1, 2, 3].map((spot) => (
               <li key={spot}>{hole[spot]
-                ? <button type="button" onClick={() => setHole(hole.filter((name) => name !== hole[spot]))} aria-label={`Take ${hole[spot]} off hole 10`}>{hole[spot]}<i aria-hidden="true">−</i></button>
+                ? <button type="button" onClick={() => move(hole.filter((name) => name !== hole[spot]), 1, spot)} aria-label={`Take ${hole[spot]} off hole 10`}>{hole[spot]}<i aria-hidden="true">−</i></button>
                 : <span className="four-gap">Open spot</span>}
               </li>
             ))}
@@ -50,14 +59,16 @@ export function Grading() {
   const [grade, setGrade] = useState('');
   const [words, setWords] = useState('');
   const [sent, setSent] = useState(false);
-  const again = () => { setGrade(''); setWords(''); setSent(false); };
+  const first = useRef<HTMLButtonElement>(null);
+  // The button is off until a grade is picked again, so the keyboard goes back to the first one.
+  const again = () => { flushSync(() => { setGrade(''); setWords(''); setSent(false); }); first.current?.focus({ preventScroll: true }); };
   return (
     <div className="mark">
       <div className="mark-work">
         <p className="mark-side">The instructor</p>
         <p className="mark-name"><b>Building a REST Endpoint</b><span>Maya Santos</span></p>
         <div className="mark-grades" role="group" aria-label="Grade">
-          {grades.map((name) => <button key={name} type="button" aria-pressed={grade === name} disabled={sent} onClick={() => setGrade(name)}>{name}</button>)}
+          {grades.map((name, index) => <button key={name} ref={index ? undefined : first} type="button" aria-pressed={grade === name} disabled={sent} onClick={() => setGrade(name)}>{name}</button>)}
         </div>
         <label htmlFor="mark-words">Feedback for Maya</label>
         <input id="mark-words" value={words} maxLength={40} disabled={sent} autoComplete="off" placeholder="Type a few words" onChange={(event) => setWords(event.target.value)} />
@@ -253,14 +264,26 @@ export function FillIn() {
   );
 }
 
-const page = `<h1>Hafa adai!</h1>
-<p>I made this page.</p>
-<button>Click me</button>
-
-<style>
+const page = `<style>
   body { background: navy }
-</style>`;
-const base = '<style>body{margin:0;padding:22px 24px;background:#20262e;color:#fff;font:18px/1.5 system-ui,sans-serif}h1{margin:0 0 8px;font-size:30px;line-height:1.15}p{margin:0 0 16px}button{min-height:44px;padding:0 20px;border:0;border-radius:22px;background:#d8302c;color:#fff;font:600 17px system-ui,sans-serif}</style>';
+</style>
+<h1>Hafa adai!</h1>
+<p>I made this page.</p>
+<details>
+  <summary>Click me</summary>
+  It works!
+</details>`;
+const base = '<style>body{margin:0;padding:22px 24px;background:#20262e;font:18px/1.5 system-ui,sans-serif}h1{margin:0 0 8px;font-size:30px;line-height:1.15}p{margin:0 0 16px}summary,button{display:inline-flex;align-items:center;min-height:44px;margin-bottom:10px;padding:0 20px;border:0;border-radius:22px;background:#d8302c;color:#fff;font:600 17px system-ui,sans-serif;cursor:pointer;list-style:none;touch-action:manipulation}summary::-webkit-details-marker{display:none}:focus-visible{outline:3px solid;outline-offset:3px}</style>';
+
+/** Black or white, whichever reads better on the page's own background. */
+function inkOn(body: HTMLElement) {
+  const pen = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+  if (!pen) return '#fff';
+  // What shows through a see-through background is the frame's own dark color.
+  for (const color of ['#20262e', getComputedStyle(body).backgroundColor]) { pen.fillStyle = color; pen.fillRect(0, 0, 1, 1); }
+  const [red, green, blue] = [...pen.getImageData(0, 0, 1, 1).data].map((part) => ((part / 255 + 0.055) / 1.055) ** 2.4);
+  return 0.2126 * red + 0.7152 * green + 0.0722 * blue > 0.18 ? '#10181f' : '#fff';
+}
 
 /** Hafa Code's web page project. The browser draws whatever is typed, in a frame where scripts can't run. */
 export function WebPage() {
@@ -268,7 +291,9 @@ export function WebPage() {
   const frame = useRef<HTMLIFrameElement>(null);
   const draw = () => {
     const inside = frame.current?.contentDocument;
-    if (inside?.body) inside.body.innerHTML = base + code;
+    if (!inside?.body) return;
+    inside.body.innerHTML = base + code;
+    inside.documentElement.style.color = inkOn(inside.body);
   };
   useEffect(draw, [code]);
   return (
@@ -280,7 +305,7 @@ export function WebPage() {
       <div className="web-page">
         <p className="web-bar">Preview</p>
         {/* It can be read from here but can't run a script, open a window or send a form. */}
-        <iframe ref={frame} title="Preview of the page" sandbox="allow-same-origin" tabIndex={-1} onLoad={draw} />
+        <iframe ref={frame} title="Preview of the page" sandbox="allow-same-origin" onLoad={draw} />
       </div>
     </div>
   );

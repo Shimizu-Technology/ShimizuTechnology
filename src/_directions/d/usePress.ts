@@ -1,23 +1,19 @@
-import { useRef, type MouseEvent, type PointerEvent } from 'react';
-
-/** Longest pause between the two taps of a double tap, from the first lift to the second touch. */
-const DOUBLE_TAP = 150;
+import { useRef, type MouseEvent } from 'react';
 
 /**
- * For a button whose next press means something else. A double tap counts once.
- * A quick tap on the next step always counts, and so does a tap on another button (`key`).
+ * For a button whose next press means something else. `doing` names what a press does now, the same as its label.
+ * As soon as a new label shows, a tap on it counts, however quick. A touch that began on the old label, and lifted
+ * after the label changed under it, does nothing.
  */
 export default function usePress() {
-  const last = useRef({ at: -1000, key: '' });
-  const down = useRef(0);
-  return (act: () => void, key = '') => ({
-    onPointerDown: ({ timeStamp }: PointerEvent) => { down.current = timeStamp; },
-    onClick: ({ timeStamp, detail }: MouseEvent) => {
+  const began = useRef<string>();
+  return (act: () => void, doing: string) => ({
+    onPointerDown: () => { began.current = doing; },
+    onClick: ({ detail }: MouseEvent) => {
+      const from = began.current;
+      began.current = undefined;
       // A keyboard press has no touch, only the click.
-      const began = detail ? down.current : timeStamp;
-      const again = last.current.key === key && began - last.current.at < DOUBLE_TAP;
-      last.current = { at: timeStamp, key };
-      if (!again) act();
+      if (!detail || from === undefined || from === doing) act();
     },
   });
 }

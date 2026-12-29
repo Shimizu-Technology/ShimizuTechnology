@@ -11,7 +11,7 @@
 }
 /* Headlines and prices: the same family, a little narrower and bold. */
 h1, h2, .price b, .result b, .try-words h3, .px-big strong, .px-next b, .px-page .px-names li { font-weight: 700; font-stretch: 92%; }
-h1 { font-size: clamp(38px, 10.6vw, 72px); line-height: 1.04; letter-spacing: -.035em; }
+h1 { font-size: clamp(38px, 12.8vw, 72px); line-height: 1.02; letter-spacing: -.035em; }
 h2 { font-size: clamp(30px, 7.8vw, 48px); line-height: 1.1; letter-spacing: -.03em; }
 h3 { font-size: 20px; line-height: 1.3; }
 
@@ -103,7 +103,7 @@ h3 { font-size: 20px; line-height: 1.3; }
 .golf li button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; width: 126px; min-height: 48px; background: #fff; box-shadow: inset 0 0 0 1px #b9b39f; font-size: 15px; font-weight: 600; }
 .golf li button[data-done] { background: #0b3b2e; box-shadow: none; color: #fff; cursor: default; }
 .golf-waiver { display: none; }
-@container (max-width: 320px) { .golf li { gap: 8px; } .golf li b { font-size: 15px; } .golf li button { width: 108px; } }
+@container (max-width: 320px) { .golf li { gap: 8px; } .golf li b { font-size: 15px; } .golf li button { width: 114px; gap: 5px; font-size: 14.5px; } }
 @container (min-width: 560px) {
   .golf li { grid-template-columns: 1fr 150px 134px; }
   .golf li button { width: 134px; }
@@ -269,6 +269,7 @@ body:has(.wall) main { background: var(--ground); }
 .prices h3 { font-size: 17px; letter-spacing: -.01em; color: var(--accent); }
 .price { margin-block: 4px 6px; font-size: 19px; }
 .price b { display: block; font-size: 46px; line-height: 1.08; letter-spacing: -.04em; }
+.price-words b { font-size: 27px; line-height: 1.2; letter-spacing: -.03em; }
 .prices li p:not(.price) { color: var(--soft); }
 .who { display: grid; gap: 44px; padding-block: 48px 0; }
 /* Four steps on one line, with the rings from the logo. */
@@ -295,6 +296,10 @@ body:has(.wall) main { background: var(--ground); }
 /* It overlaps the section above by a pixel, so no light line shows between two dark ones. */
 .ct.dark { position: relative; margin-top: -1px; scroll-margin-top: -50px; }
 #work { scroll-margin-top: -80px; }
+#projects { scroll-margin-top: -14px; }
+/* Beside the phone number, a quiet line to the prices. */
+.ct-prices { margin-top: 18px; line-height: 1.4; }
+.ct-prices a { display: inline-block; padding-block: 10px; text-decoration-color: var(--link-line); text-decoration-thickness: 1px; text-underline-offset: .25em; }
 .ct:not(.dark) { border-top: 1px solid var(--line); }
 
 @media (max-width: 339px) { .hd-brand { font-size: 16px; } .hd-call { justify-content: center; min-width: 44px; padding-inline: 2px; } }
@@ -363,6 +368,7 @@ body:has(.wall) main { background: var(--ground); }
   .prices li, .prices li + li { padding: 24px 0 0; border-top: 1px solid var(--ink); }
   .price { margin-block: 12px 14px; font-size: 20px; }
   .price b { font-size: clamp(40px, 4.5vw, 60px); }
+  .price-words b { font-size: clamp(24px, 2.4vw, 31px); }
   .ct-in { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 96px; }
   .about-pic { max-width: 360px; }
   .ways { margin-top: 44px; padding-top: 20px; }

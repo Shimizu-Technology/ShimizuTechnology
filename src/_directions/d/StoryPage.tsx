@@ -1,9 +1,10 @@
 import type { CSSProperties } from 'react';
 import Contact from '../shared/Contact';
-import { DEMO } from '../shared/facts';
 import Header, { Footer } from '../shared/Header';
 import { img } from '../shared/images';
-import { after, altFor, type Project } from '../shared/projects';
+import sizes from '../img/p/sizes.json';
+import { after, type Project } from '../shared/projects';
+import askFor from './ask';
 import { colors, stories, type Part, type Screen, type Story } from './stories';
 import './d.css';
 import './project.css';
@@ -12,15 +13,22 @@ const Arrow = () => (
   <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M4 12h16M14 6l6 6-6 6" /></svg>
 );
 
-/** The frame holds the space, so nothing moves when its picture comes, or if it never does. */
-function Frame({ screen, tall, demo }: { screen: Screen; tall: boolean; demo?: boolean }) {
+const size = (src: string) => (sizes as unknown as Record<string, [number, number]>)[src];
+
+/**
+ * Each picture has its own shape, cut where the screen itself has a break. The frame holds that space, so nothing moves
+ * when the picture comes, or if it never does.
+ */
+function Frame({ screen, close }: { screen: Screen; /** Shows the phone's part at every width. */ close: boolean }) {
   const { src, alt, under } = screen;
+  const small = `${src}-m`;
+  const [phone, wide] = [size(small), size(close ? small : src)];
   return (
-    <div className="px-frame" data-tall={tall || undefined} style={{ '--under': under } as CSSProperties}>
+    <div className="px-frame" style={{ '--under': under, '--phone': phone.join('/'), '--wide': wide.join('/') } as CSSProperties} data-slim={phone[1] > phone[0] * 1.9 || undefined}>
       {/* Few and small, so every picture is fetched at once and is there before the reader is. */}
       <picture>
-        <source media="(max-width: 699px)" srcSet={img(`${src}-m`)} width="1200" height="1281" />
-        <img src={img(src)} width={tall ? 1120 : 2000} height={tall ? 2074 : 1250} alt={altFor({ alt, demo })} decoding="async" />
+        {!close && <source media="(max-width: 699px)" srcSet={img(small)} width={phone[0]} height={phone[1]} />}
+        <img src={img(close ? small : src)} width={wide[0]} height={wide[1]} alt={alt} decoding="async" />
       </picture>
     </div>
   );
@@ -29,6 +37,8 @@ function Frame({ screen, tall, demo }: { screen: Screen; tall: boolean; demo?: b
 function Section({ part, id, project, story }: { part: Part; id: string; project: Project; story: Story }) {
   if (part.kind === 'why') {
     const [label, name] = story.who ?? ['For', project.who];
+    // A row that says how it stands today says more than the one word, so only one of them shows.
+    const said = part.rows.some(([term]) => term === 'Now');
     return (
       <section className={`px-sec ${part.ground === 'dark' ? 'dark' : 'px-light'}`} aria-labelledby={id}>
         <div className="wrap">
@@ -39,7 +49,7 @@ function Section({ part, id, project, story }: { part: Part; id: string; project
           <dl className="px-facts" aria-label="Project facts">
             {name !== project.name && <div><dt>{label}</dt><dd>{name}</dd></div>}
             <div><dt>What it is</dt><dd>{project.kind}</dd></div>
-            <div><dt>Status</dt><dd>{project.status}</dd></div>
+            {!said && <div><dt>Status</dt><dd>{project.status}</dd></div>}
           </dl>
         </div>
       </section>
@@ -60,15 +70,15 @@ function Section({ part, id, project, story }: { part: Part; id: string; project
       </section>
     );
   }
-  const { kind, ground, title, text, screens, demo } = part;
+  const { kind, ground, title, text, screens, flip } = part;
   return (
     <section className={`px-sec ${ground === 'light' ? 'px-light' : 'dark'}`} data-ground={ground === 'color' ? 'color' : undefined} aria-labelledby={id}>
-      <div className="wrap px-scene" data-kind={kind}>
-        <div className="px-words"><h2 id={id}>{title}</h2><div><p>{text}</p>{demo && <p className="note">{DEMO}</p>}</div></div>
+      <div className="wrap px-scene" data-kind={kind} data-flip={flip}>
+        <div className="px-words"><h2 id={id}>{title}</h2><p>{text}</p></div>
         <div className="px-screens">
-          {screens.map((screen, index) => (
+          {screens.map((screen) => (
             <figure key={screen.src}>
-              <Frame screen={screen} tall={kind === 'pair' || (kind === 'duo' && index === 0)} demo={demo} />
+              <Frame screen={screen} close={kind === 'close'} />
               {screen.says && <figcaption>{screen.says}</figcaption>}
             </figure>
           ))}
@@ -101,18 +111,22 @@ export default function StoryPage({ project }: { project: Project }) {
       <main id="main" tabIndex={-1}>
         <section className="px-top dark" data-ground="top" aria-labelledby="px-name">
           <div className="wrap">
-            <p className="px-back"><a className="more-link" href="/_directions/d">Our work</a></p>
+            <p className="px-back"><a className="more-link" href="/_directions/d#projects">Our work</a></p>
             <div className="px-open">
               <div className="px-say">
                 <h1 id="px-name">{project.name}</h1>
                 {story.big
-                  ? <p className="px-big" data-long={story.big.length > 4 || undefined}><strong>{story.big}</strong> <span>{story.say}</span></p>
+                  ? <p className="px-big" data-long={story.big.length > 4 || undefined}><strong>{story.about && <small>{story.about} </small>}{story.big}</strong> <span>{story.say}</span></p>
                   : <p className="px-line">{story.say}</p>}
               </div>
-              <div className="px-star">{story.star}</div>
+              <div className="px-try">
+                <p className="px-hint">{story.hint}</p>
+                <div className="px-star">{story.star}</div>
+                {story.note && <p className="note">{story.note}</p>}
+              </div>
               <div className="px-act">
-                <p className="note">{story.hint}</p>
                 {project.link && <a className="btn" href={project.link.href}>{project.link.label}</a>}
+                <a className={project.link ? 'more-link' : 'btn'} href="#contact" onClick={(event) => askFor(event, `We’d like something like ${project.name}.`)}>Ask about a similar project</a>
               </div>
             </div>
           </div>
@@ -128,10 +142,10 @@ export default function StoryPage({ project }: { project: Project }) {
               <span className="px-next-line">{next.line}</span>
               <Arrow />
             </span>
-            <span className="px-next-pic"><img src={img(colors[next.slug].tile ?? `tile/${next.slug}`)} width="780" height="1520" alt={altFor({ alt: next.tileAlt, demo: next.demo })} decoding="async" /></span>
+            <span className="px-next-pic"><img src={img(colors[next.slug].tile ?? `tile/${next.slug}`)} width="780" height="1520" alt={next.tileAlt} decoding="async" /></span>
           </a>
         </nav>
-        <Contact title="Need something like this?" dark short />
+        <Contact title="Need something like this?" dark short prices="/_directions/d#prices" />
       </main>
       <Footer dark short />
     </>

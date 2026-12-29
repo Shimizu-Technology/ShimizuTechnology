@@ -118,7 +118,7 @@ export const projects: Project[] = [
       'Staff arrange foursomes and starting holes by dragging players into place.',
     ],
     link: { href: 'https://www.guamairport.com/docs/pages/corporate/media-center/monthly-newsletter/giaa-monthly-newsletter-volume-fy26-issue-no-4-2026020907.pdf#page=12', label: 'Read the tournament recap' },
-    tileAlt: 'A starting hole with its four golfers', demo: true,
+    tileAlt: 'The airport tournament’s registration dashboard on a phone', demo: true,
     shots: [{ src: 'giaa-hole', width: 780, height: 916, alt: 'Hole 1A marked complete, with four golfers', caption: 'Each hole shows who’s in the group.', demo: true }],
   },
   {

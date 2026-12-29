@@ -68,6 +68,7 @@ function TimeClock() {
 
   const seconds = start === null ? 0 : Math.max(0, Math.floor((now - start) / 1000));
   const time = `${Math.floor(seconds / 3600)}:${two(Math.floor(seconds / 60) % 60)}:${two(seconds % 60)}`;
+  const does = done ? 'Start over' : on ? 'Clock out' : 'Clock in';
   const press = () => {
     const at = Date.now();
     setNow(at);
@@ -91,7 +92,7 @@ function TimeClock() {
           <p data-on><b>Ellis</b> <span>On the clock, Maintenance</span></p>
         </div>
       </div>
-      <div className="aire-foot"><button type="button" {...once(press)}>{done ? 'Start over' : on ? 'Clock out' : 'Clock in'}</button></div>
+      <div className="aire-foot"><button type="button" {...once(press, does)}>{does}</button></div>
     </div>
   );
 }
@@ -128,7 +129,7 @@ function GolfCheckIn() {
               <p><b>{name}</b><span>{spot}</span></p>
               <span className="golf-waiver" data-ok={ok || undefined}>{ok ? <><Check size={16} />Waiver signed</> : 'No waiver yet'}</span>
               <button type="button" data-done={inside || undefined} aria-disabled={inside} aria-label={`${inside ? 'Checked in' : ok ? 'Check in' : 'Sign waiver'}, ${name}`}
-                {...once(() => { if (inside) return; if (ok) setHere([...here, id]); else setSigned([...signed, id]); }, id)}>
+                {...once(() => { if (inside) return; if (ok) setHere([...here, id]); else setSigned([...signed, id]); }, `${id} ${ok} ${inside}`)}>
                 {inside ? <><Check size={16} />Checked in</> : ok ? 'Check in' : 'Sign waiver'}
               </button>
             </li>
@@ -177,7 +178,7 @@ function DoorScanner() {
         </div>
       </div>
       <p className="pass-count" role="status"><span>What the organizer sees</span> <b><i key={inside}>{inside}</i> checked in</b></p>
-      <div className="pass-foot"><button type="button" {...once(press)}>{scan === 'in' ? 'Scan it again' : scan === 'twice' ? 'Start over' : 'Scan the ticket'}</button></div>
+      <div className="pass-foot"><button type="button" {...once(press, scan)}>{scan === 'in' ? 'Scan it again' : scan === 'twice' ? 'Start over' : 'Scan the ticket'}</button></div>
     </div>
   );
 }
@@ -195,7 +196,7 @@ export function OrderGuest({ order, setOrder, load = true }: Side & Partial<Load
       <div className="food-pic">{load && <img src={img('musubi-spam')} width="865" height="590" alt="Hafaloha musubi, Spam on rice wrapped in seaweed" />}</div>
       <div className="food-item">
         <p><b>Musubi Spam</b><span>$5.00</span></p>
-        <button type="button" aria-disabled={sent} {...once(() => { if (!sent) setOrder(order === 'browse' ? 'cart' : 'sent'); })}>
+        <button type="button" aria-disabled={sent} {...once(() => { if (!sent) setOrder(order === 'browse' ? 'cart' : 'sent'); }, order)}>
           {order === 'browse' ? 'Add to cart' : order === 'cart' ? 'Place the order' : order === 'sent' ? 'Order sent' : 'Ready for pickup'}
         </button>
       </div>
@@ -213,7 +214,7 @@ export function OrderCrew({ order, setOrder }: Side) {
       <div className="food-line" role="status">
         {sent ? <p className="food-new"><b>Rowan</b><span>1 Musubi Spam</span></p> : <p className="food-none">No orders yet.</p>}
       </div>
-      <button type="button" data-done={order === 'ready' || undefined} aria-disabled={!sent} {...once(() => { if (sent) setOrder(order === 'ready' ? 'browse' : 'ready'); })}>
+      <button type="button" data-done={order === 'ready' || undefined} aria-disabled={!sent} {...once(() => { if (sent) setOrder(order === 'ready' ? 'browse' : 'ready'); }, order)}>
         {order === 'ready' ? 'Start over' : 'Mark it ready'}
       </button>
       <p className="food-tell">{order === 'ready' ? 'Rowan’s phone says it’s ready.' : 'The crew works from one list.'}</p>
