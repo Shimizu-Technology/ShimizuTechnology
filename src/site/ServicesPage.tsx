@@ -1,0 +1,124 @@
+import { useState, type CSSProperties } from 'react';
+import { contactLink } from '../lib/contactTopic';
+import { colors } from './colors';
+import Contact, { Ask } from './shared/Contact';
+import { goToForm } from './shared/form';
+import { planningNote, steps } from './shared/facts';
+import Header, { Footer } from './shared/Header';
+import { img } from './shared/images';
+import { bySlug, pagePath } from './shared/projects';
+import './site.css';
+import './inner.css';
+
+/** What people ask for, and one of each that we've already built. */
+const jobs = [
+  { id: 'website', name: 'A website', slug: 'aire-services', pic: 'tile/aire-services-wall', alt: 'AIRE’s website on a phone: Fly Guam with AIRE', says: 'A flight school’s site, with its training, tours and starting prices.', price: 'Websites start at $5,000.' },
+  { id: 'orders', name: 'Orders', slug: 'hafaloha-orders', pic: 'p/hafaloha-tile', alt: 'Hafaloha’s ordering page on a phone, with an Order Now button', says: 'It took 850+ VIP orders at one concert on March 29, 2025.', price: '' },
+  { id: 'hours', name: 'Staff hours', slug: 'aire-services', pic: 'tile/aire-clock', alt: 'AIRE’s time clock on a phone, with someone on the clock', says: 'Staff clock in on a phone or a shared kiosk, and managers check the hours before payroll.', price: '' },
+  { id: 'payroll', name: 'Payroll', slug: 'cornerstone-payroll', pic: 'tile/cornerstone-payroll-wall', alt: 'Cornerstone Payroll’s homepage on a phone', says: 'Cornerstone Accounting runs Guam payroll on it.', price: '' },
+  { id: 'tickets', name: 'Tickets', slug: 'hafapass', pic: 'tile/hafapass-admitted', alt: 'The green screen a door crew sees: Admitted, General Admission, Rowan Fairgrove', says: 'Tickets online, and a phone that scans them at the door.', price: '' },
+  { id: 'app', name: 'An iPhone app', slug: 'hafa-recipes', pic: 'tile/hafa-recipes-wall', alt: 'The recipe library in the Håfa Recipes app', says: 'Our own recipe app. It plans the week and shares one grocery list.', price: '' },
+] as const;
+
+function Jobs() {
+  const [on, setOn] = useState(0);
+  // The others are fetched once somebody picks one.
+  const [all, setAll] = useState(false);
+  const pick = (index: number) => { setOn(index); setAll(true); };
+  return (
+    <div className="jobs">
+      <div className="jobs-names" role="group" aria-label="What do you need?" onPointerEnter={() => setAll(true)} onFocus={() => setAll(true)}>
+        {jobs.map(({ id, name }, index) => <button key={id} type="button" aria-pressed={on === index} onClick={() => pick(index)}>{name}</button>)}
+      </div>
+      {/* All six lie in one place, as tall as the tallest, so a new pick moves nothing. */}
+      <div className="jobs-shown">
+        {jobs.map(({ id, slug, pic, alt, says, price }, index) => (
+          <article key={id} data-off={on !== index || undefined} style={{ '--tile': colors[slug].top, '--tile-ink': colors[slug].topInk } as CSSProperties}>
+            <div>
+              <h2>{bySlug(slug).name}</h2>
+              <p>{says}</p>
+              <p className="jobs-price">{price || 'Quoted after a free call.'}</p>
+              <a className="more-link" href={pagePath(slug)}>See the project<span className="sr"> for {bySlug(slug).name}, {id}</span></a>
+            </div>
+            <span className="jobs-pic">{(index === 0 || all) && <img src={img(pic)} width="780" height="1400" alt={alt} decoding="async" />}</span>
+          </article>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+const included = [
+  'Up to five mobile-friendly pages and a contact or quote form',
+  'A staff dashboard for common changes like hours, announcements, and listings',
+  'Domain setup or transfer, a secure connection, and basic local search setup',
+  'A preview site for review, staff training, and 30 days of bug fixes after launch',
+];
+
+export default function ServicesPage() {
+  return (
+    <>
+      <Header at="/services/" start="" />
+      <main id="main" tabIndex={-1}>
+        <section className="open dark" aria-labelledby="top-title">
+          <div className="wrap jobs-in">
+            <div className="jobs-say">
+              <h1 id="top-title">What do you need built?</h1>
+              <p className="lede">Pick one, and we’ll show you one we’ve done.</p>
+            </div>
+            <Jobs />
+          </div>
+        </section>
+
+        <section id="prices" className="costs" aria-labelledby="prices-title">
+          <div className="wrap">
+            <h2 id="prices-title">What it costs</h2>
+            <article id="websites" aria-labelledby="websites-title">
+              <div>
+                <h3 id="websites-title">Websites</h3>
+                <p className="price"><b>From $5,000</b></p>
+              </div>
+              <div>
+                <ul className="ticks">{included.map((item) => <li key={item}>{item}</li>)}</ul>
+                <p><b>What raises the quote?</b> More staff roles, form submissions saved in a dashboard, online payments, or large data imports add work.</p>
+                <Ask topic="website" className="more-link">Talk about a website</Ask>
+              </div>
+            </article>
+            <article id="software" aria-labelledby="software-title">
+              <div>
+                <h3 id="software-title">Software</h3>
+                <p className="price price-words"><b>Quoted after a free call</b></p>
+              </div>
+              <div>
+                <p className="costs-first">Custom web apps start at $12,000 for a focused first phase, with staff training and 30 days of bug fixes after launch. Your proposal lists which tasks that phase covers.</p>
+                <p>iPhone apps and multi-team platforms are quoted after planning.</p>
+                <Ask topic="software" className="more-link">Talk about custom software</Ask>
+              </div>
+            </article>
+            <article aria-labelledby="care-title">
+              <div>
+                <h3 id="care-title">Monthly care</h3>
+                <p className="price"><b>From $250</b> a month</p>
+              </div>
+              <div>
+                <p className="costs-first">Hosting, backups, security updates and monitoring, with time set aside each month for changes.</p>
+                <a className="more-link" href="/services/care/">Compare care plans</a>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <section className="after dark" data-ground="teal" aria-labelledby="after-title">
+          <div className="wrap">
+            <h2 id="after-title">What happens after you call</h2>
+            <ol className="line">{steps.map(([name, text]) => <li key={name}><b>{name}</b><p>{text}</p></li>)}</ol>
+            <p className="after-more">{planningNote} Your domain, content and data are yours.</p>
+            <p><a className="btn" href={contactLink()} onClick={goToForm}>Talk to our team</a></p>
+          </div>
+        </section>
+        <Contact />
+      </main>
+      <Footer short />
+    </>
+  );
+}

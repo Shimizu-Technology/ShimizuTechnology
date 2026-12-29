@@ -2,12 +2,11 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { fileURLToPath, URL } from 'node:url';
 import netlifyRedirects from './scripts/netlify-redirects';
-import previewPages from './scripts/preview-pages';
-import { projectSlugs } from './src/data/projectPages';
+import { projects } from './src/site/shared/projects';
 
 // https://vitejs.dev/config/
 export default defineConfig({
-  plugins: [react(), previewPages(), netlifyRedirects()],
+  plugins: [react(), netlifyRedirects()],
   build: {
     rollupOptions: {
       input: {
@@ -19,7 +18,7 @@ export default defineConfig({
         payroll: fileURLToPath(new URL('./payroll/index.html', import.meta.url)),
         events: fileURLToPath(new URL('./events/index.html', import.meta.url)),
         contact: fileURLToPath(new URL('./contact/index.html', import.meta.url)),
-        ...Object.fromEntries(projectSlugs.map((slug) => [
+        ...Object.fromEntries(projects.map(({ slug }) => [
           `project-${slug}`, fileURLToPath(new URL(`./work/${slug}/index.html`, import.meta.url)),
         ])),
         hafaWorkouts: fileURLToPath(new URL('./hafa-workouts-app.html', import.meta.url)),

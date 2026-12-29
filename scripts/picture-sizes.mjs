@@ -1,7 +1,7 @@
-// Writes the size of every picture on the project pages to src/_directions/img/p/sizes.json. Run it after changing one.
+// Writes the size of every picture on the project pages to src/site/img/p/sizes.json. Run it after changing one.
 import { readFile, readdir, writeFile } from 'node:fs/promises';
 
-const folder = 'src/_directions/img/p';
+const folder = 'src/site/img/p';
 /** Width and height from a lossy webp's own header. */
 const size = (file) => {
   if (file.toString('latin1', 12, 16) !== 'VP8 ') throw new Error('Not a lossy webp');

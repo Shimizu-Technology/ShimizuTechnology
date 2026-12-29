@@ -1,0 +1,57 @@
+import type { CSSProperties } from 'react';
+import { colors } from './colors';
+import { img } from './shared/images';
+import { bySlug, pagePath } from './shared/projects';
+
+interface Tile {
+  slug: string;
+  kind: string;
+  /** The phone screen. */
+  pic?: string;
+  /** Its desktop screen, on a tile that's two wide. */
+  wide?: string;
+  /** Which part of the wide one shows. */
+  from?: string;
+}
+
+/** Every project's screen on its own color. The order keeps like colors apart, two to a row and three to a row. */
+const tiles: Tile[] = [
+  { slug: 'aire-services', kind: 'Website and time clock', wide: 'p/aire-site' },
+  { slug: 'marianas-open', kind: 'Tournament site', pic: 'tile/marianas-open' },
+  { slug: 'hafaloha-orders', kind: 'Event orders, 2025', pic: 'p/hafaloha-tile' },
+  { slug: 'cornerstone-payroll', kind: 'Guam payroll', pic: 'tile/cornerstone-payroll-wall' },
+  { slug: 'hafapass', kind: 'Tickets and check-in' },
+  { slug: 'giaa-golf-tournament', kind: 'Golf event, 2026', pic: 'p/giaa-tile' },
+  { slug: 'hafagolf', kind: 'Golf tournaments', wide: 'golf-wide', from: '0 0' },
+  { slug: 'hafagpt', kind: 'Chamorro learning' },
+  { slug: 'hafa-recipes', kind: 'iPhone app' },
+  { slug: 'tracebuddy', kind: 'Drawing app' },
+  { slug: 'hafa-code', kind: 'Coding in a browser' },
+  { slug: 'code-school-of-guam', kind: 'School and lessons', wide: 'p/csg-home' },
+];
+
+/** Projects as colored tiles. All twelve make a pattern with three wide ones, and any fewer still fill their rows. */
+export default function Tiles({ slugs, eager = 0 }: { slugs?: string[]; /** How many are in the first view. */ eager?: number }) {
+  const shown = slugs ? tiles.filter(({ slug }) => slugs.includes(slug)) : tiles;
+  return (
+    <ul className="tiles" data-all={!slugs || undefined}>
+      {shown.map(({ slug, kind, pic = `tile/${slug}`, wide, from }, index) => {
+        const { name, line } = bySlug(slug);
+        const { top, topInk } = colors[slug];
+        const big = !slugs && wide;
+        return (
+          <li key={slug} id={slug} data-wide={big ? true : undefined} style={{ '--tile': top, '--tile-ink': topInk, '--from': from } as CSSProperties}>
+            <a href={pagePath(slug)} data-tile={slug} aria-label={`${name}, ${kind}. ${line}`}>
+              <b aria-hidden="true">{name}</b>
+              <span aria-hidden="true">{kind}</span>
+              <picture>
+                {big && <source media="(min-width: 900px)" srcSet={img(wide)} />}
+                <img src={img(pic)} width="780" height="1400" alt="" loading={index < eager ? 'eager' : 'lazy'} />
+              </picture>
+            </a>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}

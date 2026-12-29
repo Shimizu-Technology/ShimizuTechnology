@@ -1,0 +1,118 @@
+import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
+import { trackInquirySent } from '../../lib/analytics';
+import { CONTACT_TOPICS, resolveContactTopic, type ContactTopicSlug } from '../../lib/contactTopic';
+import { EMAIL, PHONE, TEL } from './facts';
+
+/** Could be an email address, or has enough digits for a Guam phone number. */
+const canReach = (contact: string) => /^\S+@\S+\.\S{2,}$/.test(contact) || (/^[\d\s()+.x-]+$/i.test(contact) && contact.replace(/\D/g, '').length >= 7);
+
+type Field = HTMLInputElement | HTMLTextAreaElement;
+type Status = 'idle' | 'missing' | 'sending' | 'sent' | 'failed';
+const missing: Record<string, string> = { name: 'Please add your name.', contact: 'Please add an email or phone number.', message: 'Please tell us a little about it.' };
+
+/**
+ * The site's one inquiry form. `public/__forms.html` registers it with Netlify, under the same names.
+ * The fields keep their own values, so anything typed before the script arrives survives it.
+ */
+export default function Inquiry({ topic, short = false }: { topic?: ContactTopicSlug; /** Leaves the topic out of view. */ short?: boolean }) {
+  const id = useId();
+  const box = useRef<HTMLFormElement>(null);
+  const done = useRef<HTMLDivElement>(null);
+  const [wrong, setWrong] = useState<Record<string, string>>({});
+  const [status, setStatus] = useState<Status>('idle');
+  // Until the script is here, the browser checks the fields itself.
+  const [ready, setReady] = useState(false);
+  const preset = resolveContactTopic(topic);
+
+  useEffect(() => {
+    setReady(true);
+    const linked = resolveContactTopic(new URLSearchParams(window.location.search).get('topic'));
+    const field = box.current?.elements.namedItem('topic') as HTMLSelectElement | HTMLInputElement | null;
+    if (field && linked && (field.type === 'hidden' || !field.value)) field.value = linked;
+  }, []);
+  useEffect(() => { if (status === 'sent') done.current?.focus(); }, [status]);
+
+  const problem = ({ name, value }: Field) => {
+    const text = value.trim();
+    if (!text) return missing[name];
+    return name === 'contact' && !canReach(text) ? 'Check this email or phone number.' : '';
+  };
+  const mark = (field: Field) => setWrong((now) => ({ ...now, [field.name]: problem(field) }));
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (status === 'sending') return;
+    const form = event.currentTarget;
+    const fields = [...form.querySelectorAll<Field>('[data-field]')];
+    fields.forEach(mark);
+    const first = fields.find(problem);
+    if (first) { setStatus('missing'); first.focus(); return; }
+
+    setStatus('sending');
+    const body = new URLSearchParams();
+    new FormData(form).forEach((value, key) => body.append(key, String(value)));
+    try {
+      const response = await fetch('/__forms.html', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: body.toString() });
+      if (!response.ok) throw new Error(`The form answered ${response.status}`);
+      trackInquirySent(resolveContactTopic(body.get('topic')));
+      form.reset();
+      setStatus('sent');
+    } catch {
+      setStatus('failed');
+    }
+  }
+  /** Leaving a filled box checks it, and typing clears a warning once it's fixed. An empty box is only marked on send. */
+  const watch = (name: string) => ({
+    'aria-invalid': !!wrong[name] || undefined,
+    'aria-describedby': [wrong[name] && `${id}${name}`, name === 'message' && `${id}h`].filter(Boolean).join(' ') || undefined,
+    onBlur: ({ target }: { target: Field }) => { if (target.value.trim()) mark(target); },
+    onChange: ({ target }: { target: Field }) => { if (wrong[name] && !problem(target)) mark(target); },
+  });
+  /** Its line is always there, so a warning never moves the page. */
+  const warning = (name: string) => <small id={`${id}${name}`} className="iq-bad">{wrong[name]}</small>;
+
+  // The thank-you lies over the form's own space, so the page keeps its height.
+  return (
+    <div className="iq-box">
+      <form ref={box} className="iq" name="business-inquiry" aria-label="Send a project note" method="POST" noValidate={ready} data-off={status === 'sent' || undefined} onSubmit={submit}>
+        <input type="hidden" name="form-name" value="business-inquiry" />
+        <p hidden><label>Do not fill this out: <input name="bot-field" tabIndex={-1} autoComplete="off" /></label></p>
+        <div className="iq-f">
+          <label htmlFor={`${id}n`}>Your name</label>
+          <input id={`${id}n`} data-field name="name" autoComplete="name" required {...watch('name')} />
+          {warning('name')}
+        </div>
+        <div className="iq-f">
+          <label htmlFor={`${id}c`}>Email or phone</label>
+          <input id={`${id}c`} data-field name="contact" autoComplete="email" required {...watch('contact')} />
+          {warning('contact')}
+        </div>
+        <div className="iq-f iq-wide">
+          <label htmlFor={`${id}m`}>What would you like to improve?</label>
+          <small id={`${id}h`}>A sentence or two is plenty. Please leave out account or customer data.</small>
+          <textarea id={`${id}m`} data-field name="message" rows={short ? 3 : 4} required {...watch('message')} />
+          {warning('message')}
+        </div>
+        {short ? <input type="hidden" name="topic" defaultValue={preset} /> : <div className="iq-f iq-wide">
+          <label htmlFor={`${id}t`}>Topic <span>(optional)</span></label>
+          <select id={`${id}t`} name="topic" defaultValue={preset}>
+            <option value="">Pick one if it helps</option>
+            {CONTACT_TOPICS.map((option) => <option key={option}>{option}</option>)}
+          </select>
+        </div>}
+        <button className="btn" type="submit" aria-disabled={status === 'sending' || undefined}>{status === 'sending' ? 'Sending' : 'Send your note'}</button>
+        <p className="iq-status" role="status">
+          {status === 'missing' && 'Not sent yet. Check the marked boxes.'}
+          {status === 'failed' && <>That didn’t send, and your note is still here. Try again, email <a href={`mailto:${EMAIL}`}>{EMAIL}</a> or call <a href={TEL}>{PHONE}</a>.</>}
+        </p>
+      </form>
+      {status === 'sent' && (
+        <div className="iq-done" ref={done} tabIndex={-1} role="status">
+          <h3>Note received.</h3>
+          <p>Thank you. We reply within 2 Guam business days.</p>
+          <button type="button" className="more-link" onClick={() => setStatus('idle')}>Send another note</button>
+        </div>
+      )}
+    </div>
+  );
+}
