@@ -1,11 +1,10 @@
 import Contact from '../shared/Contact';
 import Header, { Footer, goToForm } from '../shared/Header';
-import { planningNote, steps } from '../shared/facts';
-import { img } from '../shared/images';
+import { planningNote } from '../shared/facts';
 import mount from '../shared/mount';
-import Picture from '../shared/Picture';
-import { altFor, bySlug } from '../shared/projects';
 import Scene, { type Stop } from './Scene';
+import Wall from './Wall';
+import { listenForFlight } from './fly';
 import './d.css';
 
 const page = (slug: string) => `/_directions/d-project?p=${slug}`;
@@ -43,8 +42,14 @@ const stops: Stop[] = [
   },
 ];
 
-const rest = ['code-school-of-guam', 'hafa-recipes', 'hafagpt', 'tracebuddy', 'hafa-code', 'giaa-golf-tournament'].map(bySlug);
-const payroll = bySlug('cornerstone-payroll');
+const steps = [
+  ['Call', 'Twenty free minutes on what you need.'],
+  ['Try', 'A free working demo, if there’s a clear starting point.'],
+  ['Build', 'You approve a line-by-line proposal and test each phase.'],
+  ['Keep going', 'We train your staff and fix bugs for 30 days.'],
+] as const;
+
+listenForFlight();
 
 mount(
   <>
@@ -56,58 +61,32 @@ mount(
         <p className="row"><a className="btn" href="#contact" onClick={goToForm}>Talk to our team</a><a className="more-link" href="#prices">See prices</a></p>
       </Scene>
 
-      <section className="payroll" aria-labelledby="payroll-title">
-        <div className="wrap">
-          <div className="payroll-say">
-            <div>
-              <p className="step-name">{payroll.name}</p>
-              <h2 id="payroll-title">Guam payroll runs on it.</h2>
-            </div>
-            <div>
-              <p>Cornerstone Accounting runs payroll for Guam businesses on software we built. It prepares W-2GU, Form 500, 941 and 1099 forms.</p>
-              <a className="more-link" href={page(payroll.slug)}>See the project<span className="sr"> for {payroll.name}</span></a>
-            </div>
-          </div>
-          <Picture shot={payroll.shots[0]} />
-        </div>
-      </section>
-
-      <section className="shelf" aria-labelledby="shelf-title">
-        <div className="wrap shelf-head">
-          <h2 id="shelf-title">More of our work</h2>
-          <a className="more-link" href="/work/">All 17 projects</a>
-        </div>
-        <ul className="shelf-row">
-          {rest.map((project) => (
-            <li key={project.slug}>
-              <a href={page(project.slug)}>
-                <img src={img(`tile/${project.slug}`)} width="780" height="1520" loading="lazy" alt={altFor({ alt: project.tileAlt, demo: project.demo })} />
-                <b>{project.name}</b>
-                <span>{project.line}</span>
-              </a>
-            </li>
-          ))}
-        </ul>
-      </section>
+      <Wall page={page}>
+        <h2 id="work-title">From one website to a whole payroll.</h2>
+        <p>AIRE’s website puts flight training, tours and prices in one place. Cornerstone Accounting runs Guam payroll on software we built.</p>
+      </Wall>
 
       <section id="prices" className="prices" aria-labelledby="prices-title">
         <div className="wrap">
           <h2 id="prices-title">What it costs</h2>
           <ul>
-            <li><h3>Websites</h3><p className="price">From $5,000</p><p>Up to five pages that work on a phone, and that your staff can update.</p><a className="more-link" href="/services/#websites">What’s included<span className="sr"> in a website</span></a></li>
-            <li><h3>Software</h3><p className="price">Quoted after a free call</p><p>Orders, schedules, time clocks, payroll and check-in, built for the way you work.</p><a className="more-link" href="/services/#software">What we build</a></li>
-            <li><h3>Monthly care</h3><p className="price">From $250 a month</p><p>Hosting, backups, security updates, monitoring, and time for changes.</p><a className="more-link" href="/services/care/">Compare plans</a></li>
+            <li><h3>Websites</h3><p className="price">From $5,000</p><p>Up to five pages that work on a phone, and that your staff can update.</p></li>
+            <li><h3>Software</h3><p className="price">Quoted after a free call</p><p>Orders, schedules, time clocks, payroll and check-in, built for the way you work.</p></li>
+            <li><h3>Monthly care</h3><p className="price">From $250 a month</p><p>Hosting, backups, security updates, monitoring, and time for changes.</p></li>
           </ul>
+          <p className="row"><a className="more-link" href="/services/">What’s included</a><a className="more-link" href="/services/care/">Compare care plans</a></p>
         </div>
       </section>
 
       <section className="how" aria-labelledby="how-title">
         <div className="wrap how-in">
           <div>
-            <h2 id="how-title">Try a free demo of yours before you decide.</h2>
-            <p className="soft">{planningNote}</p>
+            <h2 id="how-title">You can try it before you decide.</h2>
           </div>
-          <ol>{steps.map(([name, text]) => <li key={name}><b>{name}</b><p>{text}</p></li>)}</ol>
+          <div>
+            <ol>{steps.map(([name, text]) => <li key={name}><b>{name}</b><p>{text}</p></li>)}</ol>
+            <p className="how-note">{planningNote}</p>
+          </div>
         </div>
       </section>
 
@@ -117,13 +96,12 @@ mount(
           <div>
             <h2 id="about-title">Leon Shimizu started this on Guam.</h2>
             <p>He also founded <a href="https://codeschoolofguam.com">Code School of Guam</a>, where he teaches people here to build and use software.</p>
-            <p className="about-with soft">We’ve built with Marianas Open, AIRE Services, Cornerstone Accounting, Hafaloha, Make-A-Wish Guam &amp; CNMI and the Guam International Airport Authority.</p>
           </div>
         </div>
       </section>
 
-      <Contact />
+      <Contact dark short />
     </main>
-    <Footer />
+    <Footer dark short />
   </>,
 );

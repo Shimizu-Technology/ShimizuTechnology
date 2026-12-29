@@ -21,6 +21,26 @@ export default function Header({ home }: { home: string }) {
   const panel = useRef<HTMLElement>(null);
   const all = [...links, [`${home}#about`, 'About']] as const;
 
+  // The header takes the ground of the section under its middle line.
+  const [dark, setDark] = useState(false);
+  useEffect(() => {
+    const sections = document.querySelectorAll('.dark:not(.hd)');
+    if (!sections.length) return;
+    let watcher: IntersectionObserver;
+    const watch = () => {
+      watcher?.disconnect();
+      const under = new Set<Element>();
+      watcher = new IntersectionObserver((entries) => {
+        entries.forEach(({ target, isIntersecting }) => { if (isIntersecting) under.add(target); else under.delete(target); });
+        setDark(under.size > 0);
+      }, { rootMargin: `-34px 0px -${window.innerHeight - 36}px 0px` });
+      sections.forEach((section) => watcher.observe(section));
+    };
+    watch();
+    window.addEventListener('resize', watch);
+    return () => { watcher.disconnect(); window.removeEventListener('resize', watch); };
+  }, []);
+
   useEffect(() => {
     if (!open) return;
     const before = document.body.style.overflow;
@@ -48,7 +68,7 @@ export default function Header({ home }: { home: string }) {
   }, [open]);
 
   return (
-    <header className="hd">
+    <header className={dark ? 'hd dark' : 'hd'}>
       <div className="hd-in wrap">
         <a className="hd-brand" href={home}>
           <img src="/images/shimizu-logo.png" width="34" height="34" alt="" />
@@ -77,13 +97,13 @@ export default function Header({ home }: { home: string }) {
   );
 }
 
-export function Footer() {
+export function Footer({ dark = false, short = false }: { dark?: boolean; /** The phone number and email are right above it. */ short?: boolean }) {
   return (
-    <footer className="ft">
+    <footer className={dark ? 'ft dark' : 'ft'}>
       <div className="wrap">
         <div className="ft-in">
           <p><b>Shimizu Technology</b> Built and supported in Guam.</p>
-          <p><a href={TEL}>{PHONE}</a> <a href={`mailto:${EMAIL}`}>{EMAIL}</a></p>
+          {!short && <p><a href={TEL}>{PHONE}</a> <a href={`mailto:${EMAIL}`}>{EMAIL}</a></p>}
           <nav aria-label="Footer">
             {links.map(([href, label]) => <a key={href} href={href}>{label}</a>)}
             <a href="/services/care/">Care</a>
