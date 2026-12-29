@@ -22,7 +22,8 @@ export default function Yours() {
 
   return (
     <section id="yours" className="yours" aria-labelledby="yours-title">
-      <div className="wrap yours-in">
+      {/* An older link's name for it. */}
+      <div id="free-concept" className="wrap yours-in">
         <div className="yours-say">
           <h2 id="yours-title">You can try yours first, too.</h2>
           <p>When there’s a clear starting point, we build you a free working demo of the main part. Bigger or unclear projects start with paid planning, and you keep a written plan of what we’d build.</p>

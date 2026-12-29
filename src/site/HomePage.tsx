@@ -61,7 +61,8 @@ export default function HomePage() {
         <Yours />
 
         <section id="prices" className="prices" aria-labelledby="prices-title">
-          <div className="wrap">
+          {/* Older links use these names. */}
+          <div id="services" className="wrap">
             <h2 id="prices-title">What it costs</h2>
             <ul>
               <li><h3>Websites</h3><p className="price"><b>From $5,000</b></p><p>Up to five pages that work on a phone, and that your staff can update.</p><a className="more-link" href="/services/">What’s included</a></li>
@@ -74,7 +75,7 @@ export default function HomePage() {
 
         <div className="dark">
           <div className="wrap who">
-            <section aria-labelledby="how-title">
+            <section id="process" aria-labelledby="how-title">
               <h2 id="how-title">How a project goes.</h2>
               <ol className="how">{steps.map(([name, text]) => <li key={name}><b>{name}</b><p>{text}</p></li>)}</ol>
             </section>

@@ -23,6 +23,8 @@ try {
       })();
     </script>`;
 
+  const flight = `<script>\n${await readFile('src/site/flight.js', 'utf8')}</script>\n  </head>`;
+
   for (const page of pagePaths) {
     const path = `dist${page.endsWith('/') ? `${page}index.html` : page}`;
     const isProject = /^\/work\/./.test(page);
@@ -35,6 +37,7 @@ try {
     const style = pageStyle(page);
     await writeFile(path, html
       .replace('<html ', () => (style ? `<html style="${style}" ` : '<html '))
+      .replace('</head>', () => (page === '/' || page === '/work/' ? flight : '</head>'))
       .replace(contentPlaceholder, () => content)
       .replace(breadcrumbPlaceholder, () => restoreBreadcrumb));
   }

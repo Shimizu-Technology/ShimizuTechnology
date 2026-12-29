@@ -69,8 +69,8 @@ export default function WorkPage() {
           </div>
         </section>
 
-        <section className="also" aria-labelledby="also-title">
-          <div className="wrap">
+        <section id="more-projects" className="also" aria-labelledby="also-title">
+          <div id="work-tools" className="wrap">
             <h2 id="also-title">Also built</h2>
             <ul>
               {alsoBuilt.map(([id, name, text, href]) => (
