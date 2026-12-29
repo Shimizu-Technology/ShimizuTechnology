@@ -5,7 +5,7 @@ import { CONTACT_TOPICS, type ContactTopic } from '../../lib/contactTopic';
  * The site's inquiry form with its real form name, field names and spam trap.
  * In a direction preview nothing is ever posted: submit only checks the fields.
  */
-export default function Inquiry({ topic = '', button = 'Send note' }: { topic?: ContactTopic | ''; button?: string }) {
+export default function Inquiry({ topic = '', button = 'Send your note' }: { topic?: ContactTopic | ''; button?: string }) {
   const id = useId();
   const [status, setStatus] = useState<'idle' | 'missing' | 'ok'>('idle');
 
@@ -35,13 +35,13 @@ export default function Inquiry({ topic = '', button = 'Send note' }: { topic?: 
         <small id={`${id}h`}>A sentence or two is plenty. Please leave out account or customer data.</small>
       </div>
       <div className="iq-f iq-wide">
-        <label htmlFor={`${id}t`}>What’s it about? <span>Optional</span></label>
+        <label htmlFor={`${id}t`}>Topic <span>(optional)</span></label>
         <select id={`${id}t`} name="topic" defaultValue={topic}>
           <option value="">Pick one if it helps</option>
           {CONTACT_TOPICS.map((option) => <option key={option}>{option}</option>)}
         </select>
       </div>
-      <button className="iq-send" type="submit">{button}</button>
+      <button className="btn" type="submit">{button}</button>
       <p className="iq-status" role="status">
         {status === 'missing' && 'We need your name, a way to reach you, and a short note.'}
         {status === 'ok' && 'This is a design preview, so nothing was sent.'}

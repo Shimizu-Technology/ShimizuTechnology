@@ -22,6 +22,11 @@ function follow(roots: string[]) {
       path = address;
     }
     if (roots.some((root) => isFile(join(root, path)))) return next();
+    // Netlify answers /page with page.html.
+    if (roots.some((root) => isFile(join(root, `${path}.html`)))) {
+      request.url = `${address}.html${query ? `?${query}` : ''}`;
+      return next();
+    }
     if (roots.some((root) => isFile(join(root, path, 'index.html')))) {
       // Netlify also answers a folder's address without its last slash.
       if (!path.endsWith('/')) request.url = `${address}/${query ? `?${query}` : ''}`;

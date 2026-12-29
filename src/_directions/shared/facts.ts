@@ -1,20 +1,20 @@
-/** Facts all three directions share. Every line comes from the current site or PLAN.md. */
-export const PHONE = '(671) 483-0219';
-export const TEL = 'tel:+16714830219';
-export const EMAIL = 'hello@shimizu-technology.com';
+/** Facts both directions share. Every line comes from the current site or PLAN.md. */
+export { EMAIL, PHONE, TEL } from '../../data/contact';
 export const DEMO = 'Demo data. All names fictional.';
 
-export const clients = [
-  'Marianas Open', 'AIRE Services', 'Cornerstone Accounting', 'Make-A-Wish Guam & CNMI',
-  'Guam International Airport Authority', 'Hafaloha', 'Code School of Guam',
-];
+export const steps = [
+  ['Call', 'Twenty free minutes on what you need and what slows you down.'],
+  ['Try', 'If there’s a clear starting point, we build a free working demo of the main part. You use it, then decide.'],
+  ['Build', 'You approve a line-by-line proposal and test each phase as it’s finished.'],
+  ['Keep going', 'We train your staff, fix bugs for 30 days, and offer monthly care.'],
+] as const;
 
-/** The fictional golfers in the check-in preview on golf.shimizu-technology.com. */
+export const planningNote = 'Bigger or unclear projects start with paid planning instead, and you keep the written scope.';
+
+/** The made-up golfers in the check-in preview on golf.shimizu-technology.com. */
 export const golfers = [
-  { id: 'abara', name: 'Fenwick Abara', spot: 'Team 4, hole 7', signed: true },
-  { id: 'halvorsen', name: 'Greer Halvorsen', spot: 'Team 9, hole 12', signed: true },
-  { id: 'lindqvist', name: 'Avery Lindqvist', spot: 'Team 4, hole 7', signed: false },
-  { id: 'tarrant', name: 'Milo Tarrant', spot: 'Team 15, hole 2', signed: false },
+  { id: 'abara', name: 'Fenwick Abara', spot: 'Team 4 · Hole 7', signed: true },
+  { id: 'halvorsen', name: 'Greer Halvorsen', spot: 'Team 9 · Hole 12', signed: true },
+  { id: 'lindqvist', name: 'Avery Lindqvist', spot: 'Team 4 · Hole 7', signed: false },
+  { id: 'tarrant', name: 'Milo Tarrant', spot: 'Team 15 · Hole 2', signed: false },
 ];
-
-export const AIRE_URL = 'https://aire-services-guam.netlify.app/';
