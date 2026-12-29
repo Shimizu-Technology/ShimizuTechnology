@@ -1,7 +1,5 @@
 import type { ProjectPageData, ProjectScreen } from './projectPages';
-
-export const GIAA_TOURNAMENT_RECAP_URL =
-  'https://www.guamairport.com/docs/pages/corporate/media-center/monthly-newsletter/giaa-monthly-newsletter-volume-fy26-issue-no-4-2026020907.pdf#page=12';
+import { GIAA_TOURNAMENT_RECAP_URL } from './links';
 
 function capture(
   id: string,
@@ -147,10 +145,10 @@ export const roundFourProjects = {
       'Made it possible to save recipes from videos, websites, text, or photos.',
       'Built a cooking view with serving adjustments and timers.',
       'Connected the weekly meal plan to a shared grocery list grouped by recipe.',
-      'Published a website that previews the iPhone app and links to the App Store.',
+      'Published a website that shows how saving, cooking, and planning work.',
     ],
     screens: [
-      capture('hafa-recipes-recipe-page-desktop', 'Sample recipe screen', 'A made-up Chicken Kelaguen recipe shows ingredients and cooking steps.', { height: 794, demo: true, layout: 'wide' }),
+      capture('hafa-recipes-recipe-page-desktop', 'Sample recipe', 'A sample Chicken Kelaguen recipe shows ingredients and cooking steps.', { height: 794, demo: true, layout: 'wide' }),
       [
         capture('hafa-recipes-ios-library-phone', 'Recipe library', 'Cooks can search saved recipes or browse their collections.', { height: 2434, demo: true, layout: 'phone' }),
         capture('hafa-recipes-ios-recipe-phone', 'Cooking view', 'The recipe shows servings, timing, and an ingredient checklist.', { height: 2434, demo: true, layout: 'phone' }),

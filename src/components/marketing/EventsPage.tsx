@@ -1,6 +1,6 @@
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import { contactLink } from '../../lib/contactTopic';
-import { GIAA_TOURNAMENT_RECAP_URL } from '../../data/roundFourProjects';
+import { GIAA_TOURNAMENT_RECAP_URL } from '../../data/links';
 import SiteFrame from './SiteFrame';
 import PageIntro from './PageIntro';
 import ResponsiveScreenshot from '../ResponsiveScreenshot';
