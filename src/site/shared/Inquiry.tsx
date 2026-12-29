@@ -2,7 +2,6 @@ import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { trackInquirySent } from '../../lib/analytics';
 import { CONTACT_TOPICS, resolveContactTopic, topicNames, type ContactTopicSlug } from '../../lib/contactTopic';
 import { EMAIL, PHONE, TEL } from './facts';
-import { dropNote, takeNote } from './form';
 
 /** Could be an email address, or has enough digits for a Guam phone number, with or without an extension. */
 const canReach = (contact: string) => {
@@ -38,6 +37,8 @@ export default function Inquiry({ topic, short = false, start, hint = 'A sentenc
   const [status, setStatus] = useState<Status>('idle');
   // Its message keeps its room while another try is on the way, so the page stays put.
   const [failed, setFailed] = useState<'no' | 'unsure' | false>(false);
+  // An earlier try of this note got no answer, so it may have arrived whatever a later try says.
+  const [unsure, setUnsure] = useState(false);
   // Until the script is here, the browser checks the fields itself.
   const [ready, setReady] = useState(false);
   const preset = resolveContactTopic(topic);
@@ -47,8 +48,6 @@ export default function Inquiry({ topic, short = false, start, hint = 'A sentenc
     const linked = resolveContactTopic(new URLSearchParams(window.location.search).get('topic'));
     const field = box.current?.elements.namedItem('topic') as HTMLSelectElement | HTMLInputElement | null;
     if (field && linked && (short || !field.value)) field.value = linked;
-    // A note begun on the page they came from.
-    if (box.current && takeNote(box.current)) document.getElementById('contact')?.scrollIntoView();
     // Not a defaultValue: React would put that back over a note typed before the script arrived.
     const note = box.current?.elements.namedItem('message') as HTMLTextAreaElement | null;
     if (start && note && !note.value) note.value = start;
@@ -76,19 +75,21 @@ export default function Inquiry({ topic, short = false, start, hint = 'A sentenc
     setStatus('sending');
     const stop = new AbortController();
     const wait = window.setTimeout(() => stop.abort(), patience);
-    try {
-      const response = await fetch('/__forms.html', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: body.toString(), signal: stop.signal });
-      if (!response.ok) throw new Error(`The form answered ${response.status}`);
-      trackInquirySent(resolveContactTopic(body.get('topic')));
+    const offline = !navigator.onLine;
+    const answer = await fetch('/__forms.html', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: body.toString(), signal: stop.signal }).catch(() => null);
+    window.clearTimeout(wait);
+    if (answer?.ok) {
       form.reset();
-      dropNote();
+      setUnsure(false);
       setStatus('sent');
-    } catch {
-      setFailed(stop.signal.aborted ? 'unsure' : 'no');
-      setStatus('failed');
-    } finally {
-      window.clearTimeout(wait);
+      trackInquirySent(resolveContactTopic(body.get('topic')));
+      return;
     }
+    // Only an answer that says no, or no connection to begin with, means it didn't send.
+    const unknown = unsure || (!answer && !offline);
+    setUnsure(unknown);
+    setFailed(unknown ? 'unsure' : 'no');
+    setStatus('failed');
   }
   const sending = status === 'sending';
   /** Leaving a filled box checks it, and typing clears a warning once it's fixed. An empty box is only marked on send. */
@@ -97,7 +98,11 @@ export default function Inquiry({ topic, short = false, start, hint = 'A sentenc
     'aria-invalid': !!wrong[name] || undefined,
     'aria-describedby': [wrong[name] && `${id}${name}`, name === 'message' && `${id}h`].filter(Boolean).join(' ') || undefined,
     onBlur: ({ target }: { target: Field }) => { if (target.value.trim()) mark(target); },
-    onChange: ({ target }: { target: Field }) => { if (wrong[name] && !problem(target)) mark(target); },
+    onChange: ({ target }: { target: Field }) => {
+      if (wrong[name] && !problem(target)) mark(target);
+      // Emptying the note starts a new one.
+      if (name === 'message' && !target.value.trim()) setUnsure(false);
+    },
   });
   /** Its line is always there, so a warning never moves the page. */
   const warning = (name: string) => <small id={`${id}${name}`} className="iq-bad">{wrong[name]}</small>;
@@ -134,7 +139,7 @@ export default function Inquiry({ topic, short = false, start, hint = 'A sentenc
         </div>}
         <button className="btn" type="submit" aria-disabled={sending || undefined}>{sending ? 'Sending' : 'Send your note'}</button>
         <p className="iq-status" role="status">
-          {status === 'missing' && 'Not sent yet. Check the marked boxes.'}
+          {status === 'missing' && `${unsure ? '' : 'Not sent yet. '}Check the marked boxes.`}
           {failed === 'unsure' && <span data-off={status !== 'failed' || undefined}>We couldn’t confirm that went through, and your note is still here. Call or text us at <a href={TEL}>{PHONE}</a> to check, or send it again.</span>}
           {failed === 'no' && <span data-off={status !== 'failed' || undefined}>That didn’t send, and your note is still here. Try again, email <a href={`mailto:${EMAIL}`}>{EMAIL}</a> or call <a href={TEL}>{PHONE}</a>.</span>}
         </p>

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { EMAIL, PHONE, TEL } from './facts';
-import { carryNote, dropStrayNote } from './form';
+import { openContact } from './form';
 
 const links = [
   ['/work/', 'Work'], ['/services/', 'Services'], ['/payroll/', 'Payroll'], ['/events/', 'Events'],
@@ -19,7 +20,7 @@ export default function Header({ at, start = null }: HeaderProps) {
   const button = useRef<HTMLAnchorElement>(null);
   // Until the script is here, Menu is a plain link to the same pages in the footer.
   const [ready, setReady] = useState(false);
-  useEffect(() => { setReady(true); dropStrayNote(); }, []);
+  useEffect(() => setReady(true), []);
   const panel = useRef<HTMLElement>(null);
   const bar = useRef<HTMLElement>(null);
 
@@ -89,7 +90,7 @@ export default function Header({ at, start = null }: HeaderProps) {
         </a>
         <nav ref={bar} className="hd-nav" aria-label="Main">
           {all.map(([href, label]) => <a key={label} href={href} aria-current={href === at ? 'page' : undefined}>{label}</a>)}
-          <a href="/contact/" aria-current={at === '/contact/' ? 'page' : undefined} onClick={carryNote}>Contact</a>
+          <a href="/contact/" aria-current={at === '/contact/' ? 'page' : undefined} onClick={openContact}>Contact</a>
         </nav>
         <a className="hd-call" href={TEL}><span>Call</span><b className="hd-num">{PHONE}</b></a>
         <a ref={button} className="hd-menu" href="#ft-links" aria-label="Menu" draggable={false}
@@ -104,7 +105,11 @@ export default function Header({ at, start = null }: HeaderProps) {
       <nav id="hd-panel" className="hd-panel" aria-label="Menu" hidden={!open} ref={panel}>
         <div className="wrap">
           {all.map(([href, label]) => <a key={label} href={href} aria-current={href === at ? 'page' : undefined} onClick={() => setOpen(false)}>{label}</a>)}
-          <a href="/contact/" aria-current={at === '/contact/' ? 'page' : undefined} onClick={(event) => { carryNote(event); setOpen(false); }}>Contact</a>
+          <a href="/contact/" aria-current={at === '/contact/' ? 'page' : undefined} onClick={(event) => {
+            // The page behind can't scroll or take focus until the menu has closed.
+            flushSync(() => setOpen(false));
+            openContact(event);
+          }}>Contact</a>
           <a href={`mailto:${EMAIL}`}>{EMAIL}</a>
           <a href={TEL}>Call {PHONE}</a>
         </div>
@@ -123,7 +128,7 @@ export function Footer({ short = false }: { /** The phone number and email are r
           <p><b>Shimizu Technology</b> Built and supported on Guam.</p>
           {!short && <p><a href={TEL}>{PHONE}</a> <a href={`mailto:${EMAIL}`}>{EMAIL}</a></p>}
           <nav id="ft-links" aria-label="Footer">
-            {footer.map(([href, label]) => <a key={href} href={href} onClick={href === '/contact/' ? carryNote : undefined}>{label}</a>)}
+            {footer.map(([href, label]) => <a key={href} href={href} onClick={href === '/contact/' ? openContact : undefined}>{label}</a>)}
             <a href="/shimizu-technology-overview.pdf" download>Company overview (PDF)</a>
             <a href="https://codeschoolofguam.com">Code School of Guam</a>
           </nav>

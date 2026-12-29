@@ -171,7 +171,8 @@ test('a note typed before the script arrives is still there afterwards', async (
   allowScript();
   await expect(page.getByLabel('Topic (optional)')).toHaveValue('Payroll');
   await page.locator('header').getByRole('link', { name: 'Contact', exact: true }).filter({ visible: true }).click();
-  await expect(page).toHaveURL(/\/contact\/$/);
+  await expect(page.locator('#ct-title')).toBeFocused();
+  await expect(page).toHaveURL(/\/contact\/\?topic=payroll$/);
   await expect(page.getByLabel('Your name')).toHaveValue('Avery Lindqvist');
 });
 

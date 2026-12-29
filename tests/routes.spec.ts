@@ -865,7 +865,7 @@ test('Little Island deployment entries, sitemap, and dedicated zero-analytics ro
   await expect(page).toHaveTitle('Page not found — Little Island: Family Games');
 });
 
-test('Contact in the header, menu and footer opens the contact page, and a note someone has started goes along', async ({ page }) => {
+test('Contact in the header, menu and footer opens the contact page', async ({ page }) => {
   await page.route('**/__forms.html', (route) => route.abort());
   const inHeader = async (width: number) => {
     if (width > 960) return page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Contact' });
@@ -884,25 +884,6 @@ test('Contact in the header, menu and footer opens the contact page, and a note 
         await expect(page.getByRole('heading', { level: 1 })).toBeInViewport();
         await expect(form.getByLabel('What do you need?')).toHaveValue('');
       }
-    }
-  }
-
-  for (const [path, topic] of [['/', ''], ['/work/hafagolf/', 'Events'], ['/contact/?topic=payroll', 'Payroll']]) {
-    for (const width of [390, 1440]) {
-      await page.setViewportSize({ width, height: 844 });
-      await page.goto(path);
-      await form.getByLabel('Your name').fill('Sample Person');
-      await form.getByLabel('What do you need?').fill('We track shifts on paper.');
-      await (await inHeader(width)).click();
-      await expect(page).toHaveURL(/\/contact\/$/);
-      await expect(form.getByLabel('Your name')).toHaveValue('Sample Person');
-      await expect(form.getByLabel('What do you need?')).toHaveValue('We track shifts on paper.');
-      if (topic) await expect(form.locator('[name="topic"]')).toHaveValue(topic);
-      await expect(form.getByLabel('What do you need?')).toBeInViewport();
-      // It's handed over once, and nothing of it stays behind.
-      expect(await page.evaluate(() => sessionStorage.length)).toBe(0);
-      await page.goto('/services/');
-      await expect(form.getByLabel('What do you need?')).toHaveValue('');
     }
   }
 
