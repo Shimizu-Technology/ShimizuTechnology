@@ -10,7 +10,7 @@ import './inner.css';
 const phones = [
   { src: 'p/pass-event-m', width: 1080, height: 1933, says: 'They buy a ticket', alt: 'A made-up event page for Night Tide Live, with its date, venue and a $30.40 ticket' },
   { src: 'tile/hafapass-admitted', width: 780, height: 1520, says: 'You scan it', alt: 'The green screen a door crew sees: Admitted, General Admission, Rowan Fairgrove' },
-  { src: 'p/golf-roster-m', width: 1080, height: 1637, says: 'You see who’s here', alt: 'A made-up golf tournament with 11 teams: nine paid, two pending, three checked in' },
+  { src: 'p/golf-roster-m', width: 1080, height: 1630, says: 'You see who’s here', alt: 'A made-up golf tournament’s roster: nine paid or sponsored, two pending, three checked in' },
 ];
 
 const numbers = [
@@ -48,7 +48,7 @@ export default function EventsPage() {
               <p>See what’s sold and who’s checked in, all in one place. It’s open to organizers, and its first events are still ahead.</p>
               <p className="row"><a className="btn" href="https://hafapass.shimizu-technology.com/">Visit HåfaPass</a><a className="more-link" href={pagePath('hafapass')}>Try the door scanner</a></p>
             </div>
-            <figure><img src={img('p/pass-host-m')} width="1080" height="1495" loading="lazy" alt="An organizer’s page for the made-up event, with 22 of 250 tickets sold and $716 in" /></figure>
+            <figure><img src={img('p/pass-host-m')} width="1080" height="1512" loading="lazy" alt="An organizer’s page for the made-up event, with 22 of 250 tickets sold, $716 in and four of the 22 checked in" /></figure>
           </div>
         </section>
 
@@ -60,7 +60,7 @@ export default function EventsPage() {
               <p>Players and teams, sponsors, payments and check-in stay in one place as your tournament gets closer.</p>
               <p className="row"><a className="btn" href="https://golf.shimizu-technology.com/">Explore HafaGolf</a><a className="more-link" href={pagePath('hafagolf')}>Try morning check-in</a></p>
             </div>
-            <figure><img src={img('p/golf-raffle-m')} width="1080" height="1440" loading="lazy" alt="Three raffle prizes, each with its own Draw button" /></figure>
+            <figure><img src={img('p/golf-raffle-m')} width="1080" height="1684" loading="lazy" alt="A raffle’s prize list, with Hold Winner on Projector switched on, and a prize with its Draw button" /></figure>
           </div>
         </section>
 

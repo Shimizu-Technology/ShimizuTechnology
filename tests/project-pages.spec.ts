@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 const projectRoutes = [
-  { slug: 'marianas-open', name: 'Marianas Open', topic: 'Websites & Online Presence', frames: 3 },
+  { slug: 'marianas-open', name: 'Marianas Open', topic: 'Websites & Online Presence', frames: 4 },
   { slug: 'aire-services', name: 'AIRE Services', topic: 'Business Software', frames: 3, madeUp: true },
   { slug: 'cornerstone-payroll', name: 'Cornerstone Payroll', topic: 'Payroll', frames: 1, madeUp: true },
   { slug: 'hafaloha-orders', name: 'Hafaloha Orders', topic: 'Events', frames: 2, madeUp: true, past: true },
@@ -12,7 +12,7 @@ const projectRoutes = [
   { slug: 'hafagpt', name: 'HåfaGPT', topic: 'Practical AI', frames: 2, ownProduct: true },
   { slug: 'hafa-recipes', name: 'Håfa Recipes', topic: 'Mobile Applications', frames: 2, ownProduct: true },
   { slug: 'tracebuddy', name: 'TraceBuddy', topic: 'Mobile Applications', frames: 2, ownProduct: true },
-  { slug: 'hafa-code', name: 'Hafa Code', topic: 'Business Software', frames: 1, ownProduct: true },
+  { slug: 'hafa-code', name: 'Hafa Code', topic: 'Business Software', frames: 2, ownProduct: true },
 ] satisfies {
   slug: string;
   name: string;

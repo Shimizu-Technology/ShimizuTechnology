@@ -147,7 +147,7 @@ function DoorScanner() {
   const [scan, setScan] = useState<Scan>('ready');
   const timer = useRef<number>();
   const once = usePress();
-  const inside = scan === 'in' || scan === 'twice' ? 213 : 212;
+  const inside = scan === 'in' || scan === 'twice' ? 5 : 4;
   useEffect(() => () => window.clearTimeout(timer.current), []);
   // A press during the scan does nothing; any other press answers at once.
   const press = () => {

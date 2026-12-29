@@ -7,7 +7,7 @@ import { FillIn, Foursome, Grading, Servings, TapAWord, WebPage } from './tries'
 type Ground = 'dark' | 'light' | 'color';
 
 export interface Screen {
-  /** Under src/site/img. A phone gets `${src}-m`, one readable part of it, and so does a `close` everywhere. */
+  /** Under src/site/img. A phone gets `${src}-m`, one readable part of it, and so does every width for a `close` or a picture with no wide one. */
   src: string;
   alt: string;
   /** The picture's own color, so there's never an empty box. */
@@ -19,7 +19,7 @@ export interface Screen {
 export type Part =
   | { kind: 'why'; ground: 'dark' | 'light'; title: string; rows: [string, string][] }
   /**
-   * `wide` is one desktop screen under its words. The others stand beside them on a wide screen: `close` is one readable
+   * `wide` is one desktop screen under its words, or two close-ups side by side. The others stand beside them on a wide screen: `close` is one readable
    * part of a screen, `pair` is two phones, and `duo` is two close-ups. `flip` puts the pictures first.
    */
   | { kind: 'wide' | 'close' | 'pair' | 'duo'; ground: Ground; title: string; text: ReactNode; screens: Screen[]; flip?: boolean }
@@ -54,8 +54,11 @@ export const stories: Record<string, Story> = {
     note: 'Every screen is from the live site.',
     parts: [
       {
-        kind: 'close', ground: 'light', flip: true, title: 'Results from the whole event.', text: 'All 305 divisions of the October 2026 tournament, with medals by academy.',
-        screens: [{ src: 'p/mo-results', under: '#0a0a0b', alt: 'Guam Marianas Open 2026 results: 769 competitors, 305 divisions, 16 countries and 61 academies' }],
+        kind: 'duo', ground: 'light', title: 'Results from the whole event.', text: 'The October 2026 tournament, from the full count to the medals by academy.',
+        screens: [
+          { src: 'p/mo-results', under: '#0a0a0b', says: 'The whole event, in four numbers.', alt: 'Guam Marianas Open 2026 official results: 769 competitors, 305 divisions, 16 countries and 61 academies' },
+          { src: 'p/mo-medals', under: '#111217', says: 'Gold, silver and bronze for the top ten academies.', alt: 'The Top Academies table: ten academies, each with its gold, silver and bronze medals' },
+        ],
       },
       {
         kind: 'why', ground: 'dark', title: 'The next stops aren’t only on Guam.',
@@ -66,10 +69,10 @@ export const stories: Record<string, Story> = {
         ],
       },
       {
-        kind: 'pair', ground: 'color', title: 'Where to fight next, and where they stand.', text: 'The calendar and the rankings, as athletes see them on a phone.',
+        kind: 'pair', ground: 'color', title: 'Find the next stop, and the right ranking.', text: 'The calendar and the rankings page, as athletes see them on a phone.',
         screens: [
           { src: 'p/mo-dates', under: '#111217', says: 'Each stop has its date, its venue and the right registration links.', alt: 'The 2027 calendar on a phone, starting with the Guam Copa de Marianas on January 30' },
-          { src: 'p/mo-rankings', under: '#0a0a0b', says: 'Official ASJJF Marianas Pro rankings, by season, age group and belt.', alt: 'Official ASJJF Marianas Pro Ranking 2026 on a phone, with filters' },
+          { src: 'p/mo-rankings', under: '#0a0a0b', says: 'Athletes pick a season, an age group and a belt to find a ranking.', alt: 'Official ASJJF Marianas Pro Ranking 2026 on a phone, with filters' },
         ],
       },
     ],
@@ -172,11 +175,11 @@ export const stories: Record<string, Story> = {
       },
       {
         kind: 'wide', ground: 'dark', title: 'Who’s paid, who’s waiting, who’s here.', text: 'Sign-ups, payments and the waitlist share one roster.',
-        screens: [{ src: 'p/golf-roster', under: '#eef3f9', alt: 'A tournament roster with nine teams paid, two payments pending, one on the waitlist and three checked in' }],
+        screens: [{ src: 'p/golf-roster', under: '#eef3f9', alt: 'A made-up tournament’s roster: nine paid or sponsored, two pending, one on the waitlist and three checked in' }],
       },
       {
-        kind: 'close', ground: 'color', flip: true, title: 'Then draw the prizes.', text: 'The committee draws each prize from here. The winner can stay up on the projector until the next one.',
-        screens: [{ src: 'p/golf-raffle', under: '#eef3f9', alt: 'Three raffle prizes, each with its own Draw button' }],
+        kind: 'close', ground: 'color', flip: true, title: 'Then draw the prizes.', text: 'The committee draws each prize from here. With one switch, the winner stays up on the projector until the next draw.',
+        screens: [{ src: 'p/golf-raffle', under: '#eef3f9', alt: 'The raffle’s prize list, with Hold Winner on Projector switched on, and a prize with its Draw button' }],
       },
     ],
   },
@@ -193,8 +196,8 @@ export const stories: Record<string, Story> = {
         items: [['1. Contact', 'Name, email and phone number'], ['2. Details', 'The player, and an employee number for the airport staff discount'], ['3. Waiver', 'Before anyone pays'], ['4. Payment', 'The last step']],
       },
       {
-        kind: 'close', ground: 'dark', title: 'Staff worked from one roster.', text: 'It shows each golfer’s payment, status and check-in, and exports the list.',
-        screens: [{ src: 'p/giaa-roster', under: '#f3f4f6', alt: 'The staff roster, with 24 golfers confirmed, 20 paid and seven checked in' }],
+        kind: 'wide', ground: 'dark', title: 'Staff worked from one roster.', text: 'It shows who’s paid and who’s checked in. The export button at the top saves the list.',
+        screens: [{ src: 'p/giaa-roster', under: '#f3f4f6', alt: 'The staff roster, with an export button at the top and counts of 24 golfers, 20 paid and seven checked in' }],
       },
       {
         kind: 'why', ground: 'light', title: 'Every golfer needs a group and a starting hole.',
@@ -226,8 +229,8 @@ export const stories: Record<string, Story> = {
         ],
       },
       {
-        kind: 'wide', ground: 'color', title: 'Sales and the door in one place.', text: 'Organizers see tickets sold, money in and who’s checked in.',
-        screens: [{ src: 'p/pass-host', under: '#f6f9fb', alt: 'An organizer’s page for the made-up event, with 22 of 250 tickets sold, $716 in and nobody checked in yet' }],
+        kind: 'wide', ground: 'color', title: 'Sales and the door in one place.', text: 'Organizers see tickets sold, money in and how many people have checked in.',
+        screens: [{ src: 'p/pass-host', under: '#f6f9fb', alt: 'An organizer’s page for the made-up event, with 22 of 250 tickets sold, $716 in and four of the 22 checked in' }],
       },
     ],
   },
@@ -277,8 +280,8 @@ export const stories: Record<string, Story> = {
         ],
       },
       {
-        kind: 'close', ground: 'color', flip: true, title: 'Look it up by topic.', text: 'This is Greetings & Basics. Words can be searched too.',
-        screens: [{ src: 'p/gpt-words', under: '#fffdf9', alt: 'Chamorro greetings and their meanings, from adiós to buenas dihas' }],
+        kind: 'close', ground: 'color', flip: true, title: 'Look it up by topic.', text: 'This topic is Greetings & Basics. Its words can be searched too.',
+        screens: [{ src: 'p/gpt-words', under: '#fffdf9', alt: 'The Greetings & Basics topic in HåfaGPT’s dictionary, with a search box and its first words, from adiós to buenas dihas' }],
       },
     ],
   },
@@ -345,8 +348,11 @@ export const stories: Record<string, Story> = {
     who: ours,
     parts: [
       {
-        kind: 'close', ground: 'color', title: 'Press Run and read the answer.', text: 'Here, a sample Python program prints the temperature and the surf at four beaches.',
-        screens: [{ src: 'p/code-run', under: '#17130f', alt: 'Hafa Code with a short Python program, and its output under it' }],
+        kind: 'wide', ground: 'color', title: 'The code, and what it printed.', text: <>A sample Python program lists four beaches, with a temperature and the surf for each. <a href="https://code.shimizu-technology.com/">Try the real editor</a>.</>,
+        screens: [
+          { src: 'p/code-in', under: '#17130f', says: 'The program', alt: 'Hafa Code’s editor, with a short Python program that lists four beaches and prints each one' },
+          { src: 'p/code-out', under: '#17130f', says: 'What it printed', alt: 'The output: Tumon Bay 84 Calm, Ypao Beach 83 Light breeze, Ritidian Point 82 Moderate surf, Inarajan Pool 85 Calm' },
+        ],
       },
       { kind: 'names', title: 'Eight ways to write it.', items: ['Ruby', 'Python', 'JavaScript', 'TypeScript', 'Java', 'Go', 'SQL', 'Web pages'] },
       {

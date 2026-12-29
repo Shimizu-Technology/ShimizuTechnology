@@ -55,7 +55,7 @@
 @media (min-width: 700px) {
   .px-frame { aspect-ratio: var(--wide); }
   .px-scene[data-kind='pair'] .px-frame, .px-scene[data-kind='duo'] .px-frame { border-radius: 28px; }
-  .px-scene[data-kind='pair'] .px-screens, .px-scene[data-kind='duo'] .px-screens { grid-template-columns: 1fr 1fr; gap: 24px; }
+  .px-scene[data-kind='pair'] .px-screens, .px-scene[data-kind='duo'] .px-screens, .px-scene[data-kind='wide'] .px-screens:has(figure + figure) { grid-template-columns: 1fr 1fr; gap: 24px; }
 }
 
 /* The next project, on its own ground */

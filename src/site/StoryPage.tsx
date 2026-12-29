@@ -79,7 +79,7 @@ function Section({ part, id, project, story }: { part: Part; id: string; project
         <div className="px-screens">
           {screens.map((screen) => (
             <figure key={screen.src}>
-              <Frame screen={screen} close={kind === 'close'} />
+              <Frame screen={screen} close={kind === 'close' || !size(screen.src)} />
               {screen.says && <figcaption>{screen.says}</figcaption>}
             </figure>
           ))}
