@@ -2,8 +2,8 @@ import { useState } from 'react';
 import { img } from './shared/images';
 
 const sides = [
-  { id: 'employer', name: 'The employer', when: 'Next payroll: Nov 27', src: 'p/pay-employer', alt: 'The employer’s portal: a pay period ready for review, to be paid November 27, with nine employees and the totals hidden' },
-  { id: 'employee', name: 'The employee', when: 'Last paycheck: Nov 13', src: 'p/pay-employee', alt: 'The employee’s app: paid November 13, with the amount hidden until they tap Show amounts' },
+  { id: 'employer', name: 'The employer', when: 'A payroll to review', src: 'p/pay-employer', alt: 'The employer’s portal: a sample payroll for nine employees, ready for review, with the totals hidden' },
+  { id: 'employee', name: 'The employee', when: 'Their latest pay', src: 'p/pay-employee', alt: 'The employee’s app: a sample paycheck, with the amount hidden until they tap Show amounts' },
 ] as const;
 
 /** Cornerstone Payroll from both sides of a payday. A phone switches between them; a wide screen shows both. */
@@ -18,7 +18,7 @@ export default function Payday() {
         {sides.map(({ id, name, when, src, alt }) => (
           <div key={id} data-on={at === id || undefined}>
             <p><b aria-hidden="true">{name}</b><span>{when}</span></p>
-            <span className="two-pic"><img src={img(src)} width="1170" height="1395" alt={alt} /></span>
+            <span className="two-pic"><img src={img(src)} width="1170" height="712" alt={alt} /></span>
           </div>
         ))}
       </div>

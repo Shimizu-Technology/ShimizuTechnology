@@ -15,12 +15,16 @@ export function goToForm(event: MouseEvent) {
   const fields = [...form.querySelectorAll<Field>('[data-field]')];
 
   // The link says what it's about, unless they've started a note and picked a topic themselves.
-  const { href } = event.currentTarget as HTMLAnchorElement;
-  const about = resolveContactTopic(new URL(href, window.location.href).searchParams.get('topic'));
+  const about = resolveContactTopic((event.currentTarget as HTMLElement).dataset.topic);
   const topic = form.elements.namedItem('topic') as HTMLSelectElement | HTMLInputElement | null;
   if (about && topic && !(topic.value && topic instanceof HTMLSelectElement && fields.some((field) => field.value.trim()))) topic.value = about;
 
   document.getElementById('contact')?.scrollIntoView();
   if (window.matchMedia('(pointer: coarse)').matches) document.getElementById('ct-title')?.focus({ preventScroll: true });
-  else (fields.find((field) => !field.value.trim()) ?? fields[fields.length - 1])?.focus({ preventScroll: true });
+  else {
+    const next = fields.find((field) => !field.value.trim()) ?? fields[fields.length - 1];
+    next.focus({ preventScroll: true });
+    // Only moves when that field is still out of view.
+    next.scrollIntoView({ block: 'nearest' });
+  }
 }

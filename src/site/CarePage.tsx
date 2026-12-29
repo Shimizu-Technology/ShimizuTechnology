@@ -5,29 +5,23 @@ import './site.css';
 import './inner.css';
 
 const asks = [
-  { id: 'hours', text: 'We’re closed Monday.' },
-  { id: 'photo', text: 'Here’s a new photo.' },
-  { id: 'flyer', text: 'Can you post Friday’s flyer?' },
+  { id: 'hours', text: 'We’re closed Monday.', now: 'The sample site now says Closed Monday.', undone: 'The sample site says Monday to Saturday again.' },
+  { id: 'photo', text: 'Here’s a new photo.', now: 'The sample site has the new photo.', undone: 'The sample site has its first photo again.' },
+  { id: 'flyer', text: 'Can you post Friday’s flyer?', now: 'Friday’s flyer is on the sample site.', undone: 'The flyer is off the sample site.' },
 ] as const;
 
-/** Three everyday requests, and the sample site that changes with them. Every change has its place from the start. */
+/** The sample site, and three everyday requests that change it. Every change has its place from the start, and on a phone both fit on one screen. */
 function Upkeep() {
   const [done, setDone] = useState<string[]>([]);
+  /** The last change, for a screen reader. */
+  const [said, setSaid] = useState('');
   const has = (id: string) => done.includes(id) || undefined;
-  const press = (id: string) => setDone((now) => (now.includes(id) ? now.filter((one) => one !== id) : [...now, id]));
+  const press = ({ id, now, undone }: (typeof asks)[number]) => {
+    setDone(has(id) ? done.filter((one) => one !== id) : [...done, id]);
+    setSaid(has(id) ? undone : now);
+  };
   return (
     <div className="keep">
-      <div className="keep-asks">
-        <p id="keep-hint">Send one, and watch the site.</p>
-        <div role="group" aria-labelledby="keep-hint">
-          {asks.map(({ id, text }) => (
-            <button key={id} type="button" aria-pressed={!!has(id)} onClick={() => press(id)}>
-              <span>{text}</span>
-              <i aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></i>
-            </button>
-          ))}
-        </div>
-      </div>
       <div className="keep-site" role="img" aria-label={`Sample site. ${has('hours') ? 'Closed Monday' : 'Open Monday to Saturday'}. ${has('photo') ? 'New front photo' : 'Front photo'}. ${has('flyer') ? 'Friday’s flyer is up' : 'No flyer yet'}.`}>
         <p className="keep-tag">Sample site</p>
         <p className="keep-bar"><b>Your business</b><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M4 8.5h16M4 15.5h16" /></svg></p>
@@ -39,6 +33,18 @@ function Upkeep() {
           <p className="keep-hours" data-on={has('hours')}><b>This week</b><span><i>Monday to Saturday, 9 to 6</i><i>Closed Monday. Tuesday to Saturday, 9 to 6</i></span></p>
           <p className="keep-flyer" data-on={has('flyer')}><b>Coming up</b><span><i>Nothing posted yet</i><i>Friday night, 6 to 9. Food and live music.</i></span></p>
         </div>
+      </div>
+      <div className="keep-asks">
+        <p id="keep-hint">Send one, and watch the site.</p>
+        <div role="group" aria-labelledby="keep-hint">
+          {asks.map((ask) => (
+            <button key={ask.id} type="button" aria-pressed={!!has(ask.id)} onClick={() => press(ask)}>
+              <span>{ask.text}</span>
+              <i aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></i>
+            </button>
+          ))}
+        </div>
+        <p className="sr" role="status">{said}</p>
       </div>
     </div>
   );

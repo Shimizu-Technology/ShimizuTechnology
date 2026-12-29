@@ -230,7 +230,7 @@ export const stories: Record<string, Story> = {
       },
       {
         kind: 'wide', ground: 'color', title: 'Sales and the door in one place.', text: 'Organizers see tickets sold, money in and how many people have checked in.',
-        screens: [{ src: 'p/pass-host', under: '#f6f9fb', alt: 'An organizer’s page for the made-up event, with 22 of 250 tickets sold, $716 in and four of the 22 checked in' }],
+        screens: [{ src: 'p/pass-host', under: '#f6f9fb', alt: 'An organizer’s sales for the made-up event: 22 of 250 tickets sold, $716 in and four of the 22 checked in' }],
       },
     ],
   },

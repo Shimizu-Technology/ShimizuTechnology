@@ -5,7 +5,7 @@ const deploymentTest = process.env.DEPLOY_ROUTE_TEST === '1';
 
 const pages = [
   { path: '/', title: /^Websites and software, built on Guam\.$/, share: 'home' },
-  { path: '/work/', title: /^Twelve projects, and you can try every one\.$/, share: 'work' },
+  { path: '/work/', title: /^Twelve projects, each with something to try\.$/, share: 'work' },
   { path: '/services/', title: /^What do you need built\?$/, share: 'services' },
   { path: '/services/care/', title: /^Someone to call after launch\.$/, share: 'care' },
   { path: '/payroll/', title: /Guam payroll with Cornerstone Accounting/, share: 'payroll' },
@@ -89,17 +89,16 @@ for (const width of [390, 1440]) {
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
     }
 
-    // Every ask moves to the form on its own page, with its topic. Without a script it opens the contact page.
+    // Every ask moves to the form on its own page, with its topic.
     for (const [path, label, slug, topic] of [
       ['/services/#websites', 'Talk about a website', 'website', 'Websites & Online Presence'],
       ['/services/#software', 'Talk about custom software', 'software', 'Business Software'],
       ['/services/care/', 'Ask about monthly care', 'care', 'Ongoing Support'],
-      ['/payroll/', 'Request a payroll demo', 'payroll', 'Payroll'],
       ['/events/', 'Ask about your event', 'events', 'Events'],
     ]) {
       await page.goto(path);
       const ask = page.getByRole('main').getByRole('link', { name: label, exact: true }).first();
-      await expect(ask).toHaveAttribute('href', `/contact/?topic=${slug}`);
+      await expect(ask).toHaveAttribute('href', '#contact');
       await ask.press('Enter');
       await expect(page.locator('#ct-title')).toBeInViewport();
       await expect(page.getByLabel('What do you need?')).toBeFocused();
@@ -122,6 +121,9 @@ for (const width of [390, 1440]) {
     await expect(screens).toHaveCount(2);
     for (const image of await screens.all()) await expect.poll(() => image.evaluate((el: HTMLImageElement) => el.naturalWidth)).toBeGreaterThan(0);
     await expect(page.locator('.pay-show')).toContainText('Demo data. All names fictional.');
+    // Payroll ends with a phone, an email and one button, and the button opens the contact page with its topic picked.
+    await expect(page.locator('#contact form')).toHaveCount(0);
+    for (const button of await page.getByRole('link', { name: 'Request a payroll demo' }).all()) await expect(button).toHaveAttribute('href', '/contact/?topic=payroll');
     if (width === 390) {
       await expect(screens.nth(1)).toBeHidden();
       await page.getByRole('button', { name: 'The employee' }).click();
@@ -201,13 +203,25 @@ test('events show both tools and link to historical proof', async ({ page }) => 
   await page.goto('/events/');
   await expect(page.getByRole('heading', { name: 'HåfaPass', exact: true })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'HafaGolf', exact: true })).toBeVisible();
-  // No prices of the tools themselves. The one price is the website link by the form.
+  // No prices of the tools themselves.
   for (const section of ['.open', '.tool', '.nums']) for (const text of await page.locator(section).allInnerTexts()) expect(text).not.toMatch(/\$\d/);
-  await expect(page.getByRole('link', { name: 'Read the GIAA tournament recap' })).toHaveAttribute(
+  await expect(page.getByRole('link', { name: 'Read the airport’s recap' })).toHaveAttribute(
     'href', /^https:\/\/www\.guamairport\.com\/.+\.pdf#page=12$/,
   );
   await expect(page.locator('a[href*="giaa-tournament.com"]')).toHaveCount(0);
-  await expect(page.locator('.tool img')).toHaveCount(2);
+  await expect(page.locator('.tool img')).toHaveCount(3);
+  await expect(page.locator('.tool figcaption')).toHaveText(['Sample data', 'Sample data', 'Sample data']);
+  // The recap is about the airport's tournament, so its link stays with that number.
+  await expect(page.locator('.nums li', { hasText: 'Edward A.P. Muna II' }).getByRole('link', { name: 'Read the airport’s recap' })).toHaveCount(1);
+  await expect(page.getByLabel('What do you need?')).toHaveAccessibleDescription(/your date, expected attendance and how you’ll take payment/);
+  // The scanner is the one from HåfaPass's own page, and it counts a ticket once.
+  const door = page.locator('.pass');
+  await expect(door).toContainText('4 checked in');
+  await door.getByRole('button', { name: 'Scan the ticket' }).click();
+  await expect(door).toContainText('Admitted');
+  await door.getByRole('button', { name: 'Scan it again' }).click();
+  await expect(door).toContainText('Already admitted');
+  await expect(door).toContainText('5 checked in');
   await expect(page.locator('.open')).toContainText('Demo data. All names fictional.');
   await expect(page.getByRole('link', { name: 'Visit HåfaPass' })).toHaveAttribute('href', 'https://hafapass.shimizu-technology.com/');
   await expect(page.getByRole('link', { name: 'Explore HafaGolf' })).toHaveAttribute('href', 'https://golf.shimizu-technology.com/');
@@ -309,9 +323,38 @@ test('Services shows a real screen for each job, and Care shows each change', as
     expect((await page.locator('.jobs-shown').boundingBox())!.height).toBe(height);
   }
 
+  // The pick is still there on the way back from a project, and its picture was never waiting on a tap.
+  await jobs.filter({ hasText: 'Tickets' }).click();
+  await page.locator('.jobs-shown article').filter({ visible: true }).getByRole('link').click();
+  await expect(page).toHaveURL(/\/work\/hafapass\/$/);
+  await page.goBack();
+  await expect(jobs.filter({ hasText: 'Tickets' })).toHaveAttribute('aria-pressed', 'true');
+  await page.goto('/services/');
+  await expect(jobs.first()).toHaveAttribute('aria-pressed', 'true');
+  await expect.poll(() => page.locator('.jobs-pic img').evaluateAll((images: HTMLImageElement[]) => images.filter((image) => image.naturalWidth).length)).toBe(6);
+
   await page.goto('/services/care/');
   const site = page.getByRole('img', { name: /^Sample site/ });
   await expect(site).toHaveAccessibleName('Sample site. Open Monday to Saturday. Front photo. No flyer yet.');
   for (const name of ['We’re closed Monday.', 'Here’s a new photo.', 'Can you post Friday’s flyer?']) await page.getByRole('button', { name }).press('Space');
   await expect(site).toHaveAccessibleName('Sample site. Closed Monday. New front photo. Friday’s flyer is up.');
 });
+
+for (const width of [320, 390, 440, 767]) {
+  test(`Care’s messages and the site they change fit on one screen at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 664 });
+    await page.goto('/services/care/');
+    const buttons = page.locator('.keep-asks button');
+    const places = () => page.locator('.keep-asks button, .keep-site').evaluateAll((boxes) => boxes.map((box) => { const { top, bottom } = box.getBoundingClientRect(); return [top + scrollY, bottom + scrollY]; }));
+    const before = await places();
+    expect(before[before.length - 1][1] - before[0][0]).toBeLessThan(620);
+    const said = page.locator('.keep-asks [role="status"]');
+    for (const [index, words] of ['The sample site now says Closed Monday.', 'The sample site has the new photo.', 'Friday’s flyer is on the sample site.'].entries()) {
+      await buttons.nth(index).click();
+      await expect(said).toHaveText(words);
+      expect(await places()).toEqual(before);
+    }
+    await buttons.first().click();
+    await expect(said).toHaveText('The sample site says Monday to Saturday again.');
+  });
+}

@@ -1,5 +1,6 @@
+import { contactLink } from '../lib/contactTopic';
 import Payday from './Payday';
-import Contact, { Ask } from './shared/Contact';
+import Contact from './shared/Contact';
 import { DEMO } from './shared/facts';
 import Header, { Footer } from './shared/Header';
 import { pagePath } from './shared/projects';
@@ -12,6 +13,13 @@ const sides = [
   ['Your staff', ['See their pay stubs, as access rolls out.', 'Get posted year-end forms in the same place.']],
 ] as const;
 
+const forms = [
+  ['W-2GU', 'Yearly pay and tax for staff'],
+  ['Form 500', 'Deposits of Guam tax withheld'],
+  ['Form 941', 'Social Security and Medicare'],
+  ['1099-NEC', 'Yearly pay for contractors'],
+] as const;
+
 export default function PayrollPage() {
   return (
     <>
@@ -22,7 +30,7 @@ export default function PayrollPage() {
             <div className="pay-say">
               <h1 id="top-title">Guam payroll with Cornerstone Accounting</h1>
               <p className="lede">Cornerstone runs payroll for Guam businesses on software we built.</p>
-              <p className="row"><Ask topic="payroll">Request a payroll demo</Ask><a className="more-link" href="https://payroll.shimizu-technology.com/login">Existing client sign-in</a></p>
+              <p className="row"><a className="btn" href={contactLink('payroll')}>Request a payroll demo</a><a className="more-link" href="https://payroll.shimizu-technology.com/login">Existing client sign-in</a></p>
             </div>
             <div className="pay-show">
               <div className="pay-screens"><Payday /></div>
@@ -43,7 +51,7 @@ export default function PayrollPage() {
         <section className="forms dark" data-ground="amber" aria-labelledby="forms-title">
           <div className="wrap">
             <h2 id="forms-title">Forms it prepares</h2>
-            <ul><li>W-2GU</li><li>Form 500</li><li>Form 941</li><li>1099-NEC</li></ul>
+            <dl>{forms.map(([name, what]) => <div key={name}><dt>{name}</dt><dd>{what}</dd></div>)}</dl>
             <a className="more-link" href={pagePath('cornerstone-payroll')}>See how we built it<span className="sr">: Cornerstone Payroll</span></a>
           </div>
         </section>
@@ -54,7 +62,7 @@ export default function PayrollPage() {
             <p>Use the employee link from your employer. Ask your manager for help getting access.</p>
           </div>
         </section>
-        <Contact title="See how the payroll review works." topic="payroll" short />
+        <Contact title="See how the payroll review works." topic="payroll" button="Request a payroll demo" />
       </main>
       <Footer short />
     </>

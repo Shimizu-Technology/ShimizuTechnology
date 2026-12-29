@@ -9,7 +9,7 @@ export const steps = [
   ['Keep going', 'We train your staff, fix bugs for 30 days, and offer monthly care.'],
 ] as const;
 
-export const planningNote = 'Bigger or unclear projects start with paid planning instead, and you keep the written scope.';
+export const planningNote = 'For larger or unclear projects, we start with paid planning and you keep the written scope.';
 
 /** The made-up golfers in the check-in preview on golf.shimizu-technology.com. */
 export const golfers = [

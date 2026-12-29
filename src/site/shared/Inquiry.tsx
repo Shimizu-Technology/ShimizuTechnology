@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { trackInquirySent } from '../../lib/analytics';
-import { CONTACT_TOPICS, resolveContactTopic, type ContactTopicSlug } from '../../lib/contactTopic';
+import { CONTACT_TOPICS, resolveContactTopic, topicNames, type ContactTopicSlug } from '../../lib/contactTopic';
 import { EMAIL, PHONE, TEL } from './facts';
 
 /** Could be an email address, or has enough digits for a Guam phone number. */
@@ -16,13 +16,15 @@ interface InquiryProps {
   short?: boolean;
   /** A first line for the note, when the page knows what it’s likely about. */
   start?: string;
+  /** What helps us answer, by the note. */
+  hint?: string;
 }
 
 /**
  * The site's one inquiry form. `public/__forms.html` registers it with Netlify, under the same names.
  * The fields keep their own values, so anything typed before the script arrives survives it.
  */
-export default function Inquiry({ topic, short = false, start }: InquiryProps) {
+export default function Inquiry({ topic, short = false, start, hint = 'A sentence or two is plenty.' }: InquiryProps) {
   const id = useId();
   const box = useRef<HTMLFormElement>(null);
   const done = useRef<HTMLDivElement>(null);
@@ -93,7 +95,7 @@ export default function Inquiry({ topic, short = false, start }: InquiryProps) {
         <p hidden><label>Do not fill this out: <input name="bot-field" tabIndex={-1} autoComplete="off" /></label></p>
         <div className="iq-f iq-wide">
           <label htmlFor={`${id}m`}>What do you need?</label>
-          <small id={`${id}h`}>A sentence or two is plenty. Please leave out account or customer data.</small>
+          <small id={`${id}h`}>{hint} Please leave out account or customer data.</small>
           <textarea id={`${id}m`} data-field name="message" rows={short ? 3 : 4} required {...watch('message')} />
           {warning('message')}
         </div>
@@ -112,7 +114,7 @@ export default function Inquiry({ topic, short = false, start }: InquiryProps) {
           <label htmlFor={`${id}t`}>Topic <span>(optional)</span></label>
           <select id={`${id}t`} name="topic" defaultValue={preset}>
             <option value="">Pick one if it helps</option>
-            {CONTACT_TOPICS.map((option) => <option key={option}>{option}</option>)}
+            {CONTACT_TOPICS.map((option) => <option key={option} value={option}>{topicNames[option]}</option>)}
           </select>
         </div>}
         <button className="btn" type="submit" aria-disabled={status === 'sending' || undefined}>{status === 'sending' ? 'Sending' : 'Send your note'}</button>

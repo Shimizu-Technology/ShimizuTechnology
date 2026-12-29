@@ -273,7 +273,7 @@ body:has(.wall, .open) main { background: var(--ground); }
 .two-screens p { padding: 10px 18px; border-bottom: 1px solid #d9dfe8; background: #fff; font-size: 16px; font-weight: 550; }
 .two-screens p b { display: none; }
 /* Holds the height even if a picture never comes. */
-.two-pic { display: block; aspect-ratio: 1170 / 1395; }
+.two-pic { display: block; aspect-ratio: 1170 / 712; }
 .two-pic img { width: 100%; height: 100%; }
 @media (min-width: 700px) {
   .two-tabs { display: none; }
@@ -314,6 +314,7 @@ body:has(.wall, .open) main { background: var(--ground); }
 .ct .soft { margin-top: 14px; }
 .ct-ways i { flex: none; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: var(--accent); color: var(--on-accent); }
 .ct-ways { display: grid; justify-items: start; margin-top: 18px; }
+.ct[data-brief] .row { margin-top: 18px; }
 .ct-ways a { display: inline-flex; align-items: center; gap: 12px; min-height: 52px; font-size: 20px; font-weight: 550; text-decoration-color: var(--link-line); text-decoration-thickness: 1px; text-underline-offset: .32em; }
 /* A jump to a dark section tucks its top edge under the header, so the header turns dark with it. */
 /* It overlaps the section above by a pixel, so no light line shows between two dark ones. */
@@ -385,7 +386,8 @@ body:has(.wall, .open) main { background: var(--ground); }
   .how b { font-size: 22px; }
   .about { grid-template-columns: 1fr; gap: 26px; }
   .ct-in { padding-block: 104px 72px; }
-  .ct.dark { min-height: 620px; }
+  .ct.dark:not([data-brief]) { min-height: 620px; }
+  .ct[data-brief] .ct-ways { margin-top: 0; }
   .prices ul { grid-template-columns: repeat(3, 1fr); gap: 56px; margin-top: 40px; }
   .prices li, .prices li + li { padding: 24px 0 0; border-top: 1px solid var(--ink); }
   .price { margin-block: 12px 14px; font-size: 20px; }

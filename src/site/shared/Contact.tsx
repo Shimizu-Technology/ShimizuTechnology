@@ -15,31 +15,38 @@ interface ContactProps {
   start?: string;
   /** Where the prices are, on a page that doesn't show them. */
   prices?: string;
+  /** What helps us answer, by the note. */
+  hint?: string;
   /** The contact page itself. */
   alone?: boolean;
+  /** A button to the contact page, in place of the form. */
+  button?: string;
 }
 
-export default function Contact({ title, topic, short = false, start, prices, alone = false }: ContactProps) {
+export default function Contact({ title, topic, short = false, start, prices, hint, alone = false, button }: ContactProps) {
   const Title = alone ? 'h1' : 'h2';
+  const ways = (
+    <p className="ct-ways">
+      <a href={TEL}><Mark d="M6.6 3.5h3l1.5 4-2 1.6a12 12 0 005.8 5.8l1.6-2 4 1.5v3a2 2 0 01-2.2 2A16.6 16.6 0 014.6 5.7a2 2 0 012-2.2z" />{PHONE}</a>
+      <a href={`mailto:${EMAIL}`}><Mark d="M3.5 6.5h17v11h-17zM4 7l8 6 8-6" />{EMAIL}</a>
+    </p>
+  );
   return (
-    <section id="contact" className="ct dark" data-alone={alone || undefined} aria-labelledby="ct-title">
+    <section id="contact" className="ct dark" data-alone={alone || undefined} data-brief={!!button || undefined} aria-labelledby="ct-title">
       <div className="wrap ct-in">
         <div>
           <Title id="ct-title" tabIndex={-1}>{title ?? 'Tell us what slows you down.'}</Title>
           <p className="soft">{!title && !prices && 'Or the website you need. '}The first 20-minute call is free, and we reply within 2 Guam business days.</p>
           {prices && <p className="ct-prices"><a href={prices}>Websites from $5,000. Software is quoted after a free call.</a></p>}
-          <p className="ct-ways">
-            <a href={TEL}><Mark d="M6.6 3.5h3l1.5 4-2 1.6a12 12 0 005.8 5.8l1.6-2 4 1.5v3a2 2 0 01-2.2 2A16.6 16.6 0 014.6 5.7a2 2 0 012-2.2z" />{PHONE}</a>
-            <a href={`mailto:${EMAIL}`}><Mark d="M3.5 6.5h17v11h-17zM4 7l8 6 8-6" />{EMAIL}</a>
-          </p>
+          {!button && ways}
         </div>
-        <Inquiry topic={topic} short={short} start={start} />
+        {button ? <div>{ways}<p className="row"><a className="btn" href={contactLink(topic)}>{button}</a></p></div> : <Inquiry topic={topic} short={short} start={start} hint={hint} />}
       </div>
     </section>
   );
 }
 
-/** A link to the form, on this page or the contact page, that already knows its topic. */
+/** A link to the form on this page, with its topic. */
 export const Ask = ({ topic = 'general', className = 'btn', children }: { topic?: ContactTopicSlug; className?: string; children: string }) => (
-  <a className={className} href={contactLink(topic)} onClick={goToForm}>{children}</a>
+  <a className={className} href="#contact" data-topic={topic} onClick={goToForm}>{children}</a>
 );

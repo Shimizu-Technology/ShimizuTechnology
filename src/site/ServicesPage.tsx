@@ -1,8 +1,6 @@
-import { useState, type CSSProperties } from 'react';
-import { contactLink } from '../lib/contactTopic';
+import { useEffect, useState, type CSSProperties } from 'react';
 import { colors } from './colors';
 import Contact, { Ask } from './shared/Contact';
-import { goToForm } from './shared/form';
 import { planningNote, steps } from './shared/facts';
 import Header, { Footer } from './shared/Header';
 import { img } from './shared/images';
@@ -17,14 +15,30 @@ const jobs = [
   { id: 'hours', name: 'Staff hours', slug: 'aire-services', pic: 'tile/aire-clock', alt: 'AIRE’s time clock on a phone, with someone on the clock', says: 'Staff clock in on a phone or a shared kiosk, and managers check the hours before payroll.', price: '' },
   { id: 'payroll', name: 'Payroll', slug: 'cornerstone-payroll', pic: 'tile/cornerstone-payroll-wall', alt: 'Cornerstone Payroll’s homepage on a phone', says: 'Cornerstone Accounting runs Guam payroll on it.', price: '' },
   { id: 'tickets', name: 'Tickets', slug: 'hafapass', pic: 'tile/hafapass-admitted', alt: 'The green screen a door crew sees: Admitted, General Admission, Rowan Fairgrove', says: 'Tickets online, and a phone that scans them at the door.', price: '' },
-  { id: 'app', name: 'An iPhone app', slug: 'hafa-recipes', pic: 'tile/hafa-recipes-wall', alt: 'The recipe library in the Håfa Recipes app', says: 'Our own recipe app. It plans the week and shares one grocery list.', price: '' },
+  { id: 'app', name: 'An iPhone app', slug: 'hafa-recipes', pic: 'tile/hafa-recipes-wall', alt: 'The recipe library in the Håfa Recipes app', says: 'Our own recipe app. It plans the week and shares one grocery list.', price: 'The first call is free. We quote after planning.' },
 ] as const;
 
 function Jobs() {
   const [on, setOn] = useState(0);
-  // The others are fetched once somebody picks one.
+  // The others are fetched right after the page, so they're there before the first pick.
   const [all, setAll] = useState(false);
-  const pick = (index: number) => { setOn(index); setAll(true); };
+  useEffect(() => {
+    // The pick is in the address, so it's still there on the way back from a project.
+    const picked = jobs.findIndex(({ id }) => id === new URLSearchParams(window.location.search).get('job'));
+    if (picked > 0) setOn(picked);
+    const load = () => setAll(true);
+    if (picked > 0 || document.readyState === 'complete') { load(); return; }
+    window.addEventListener('load', load);
+    return () => window.removeEventListener('load', load);
+  }, []);
+  const pick = (index: number) => {
+    setOn(index);
+    setAll(true);
+    const url = new URL(window.location.href);
+    if (index) url.searchParams.set('job', jobs[index].id);
+    else url.searchParams.delete('job');
+    window.history.replaceState(window.history.state, '', url);
+  };
   return (
     <div className="jobs">
       <div className="jobs-names" role="group" aria-label="What do you need built?" onPointerEnter={() => setAll(true)} onFocus={() => setAll(true)}>
@@ -91,6 +105,7 @@ export default function ServicesPage() {
               </div>
               <div>
                 <p className="costs-first">Custom web apps start at $12,000 for a focused first phase, with staff training and 30 days of bug fixes after launch. Your proposal lists which tasks that phase covers.</p>
+                <p>We can also connect the software you already use.</p>
                 <p>iPhone apps and multi-team platforms are quoted after planning.</p>
                 <Ask topic="software" className="more-link">Talk about custom software</Ask>
               </div>
@@ -113,7 +128,7 @@ export default function ServicesPage() {
             <h2 id="after-title">What happens after you call</h2>
             <ol className="line">{steps.map(([name, text]) => <li key={name}><b>{name}</b><p>{text}</p></li>)}</ol>
             <p className="after-more">{planningNote} Your domain, content and data are yours.</p>
-            <p><a className="btn" href={contactLink()} onClick={goToForm}>Talk to our team</a></p>
+            <p><Ask>Talk to our team</Ask></p>
           </div>
         </section>
         <Contact />

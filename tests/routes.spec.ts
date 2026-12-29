@@ -92,7 +92,7 @@ test('portfolio has its own route and links to every project', async ({ page }) 
 
   expect(response?.ok()).toBeTruthy();
   await expect(page).toHaveTitle('Our Work | Shimizu Technology');
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Twelve projects, and you can try every one.');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Twelve projects, each with something to try.');
   for (const [name, slug] of [
     ['AIRE Services', 'aire-services'], ['Marianas Open', 'marianas-open'], ['Hafaloha Orders', 'hafaloha-orders'], ['Cornerstone Payroll', 'cornerstone-payroll'],
     ['HåfaPass', 'hafapass'], ['GIAA Golf Tournament', 'giaa-golf-tournament'], ['HafaGolf', 'hafagolf'], ['HåfaGPT', 'hafagpt'],
