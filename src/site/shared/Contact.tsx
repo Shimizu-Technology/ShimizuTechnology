@@ -1,5 +1,5 @@
 import { contactLink, type ContactTopicSlug } from '../../lib/contactTopic';
-import { EMAIL, PHONE, TEL } from './facts';
+import { EMAIL, PHONE, quoted, TEL } from './facts';
 import { goToForm } from './form';
 import Inquiry from './Inquiry';
 
@@ -30,7 +30,7 @@ export const Ways = () => (
     <a href={`mailto:${EMAIL}`}><Mark d="M3.5 6.5h17v11h-17zM4 7l8 6 8-6" />{EMAIL}</a>
   </p>
 );
-export const Prices = ({ href }: { href: string }) => <p className="ct-prices"><a href={href}>Websites from $5,000. Software is quoted after a free call.</a></p>;
+export const Prices = ({ href }: { href: string }) => <p className="ct-prices"><a href={href}>Websites from $5,000. Software is {quoted.toLowerCase()}.</a></p>;
 
 export default function Contact({ title, topic, short = false, start, prices, hint, say, button }: ContactProps) {
   return (

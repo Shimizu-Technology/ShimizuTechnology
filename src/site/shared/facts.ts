@@ -9,6 +9,8 @@ export const steps = [
   ['Keep going', 'We train your staff, fix bugs for 30 days, and offer monthly care.'],
 ] as const;
 
+/** When software gets its price. Every page says it with these words. */
+export const quoted = 'Quoted after planning';
 export const planningNote = 'For larger or unclear projects, we start with paid planning and you keep the written scope.';
 
 /** The made-up golfers in the check-in preview on golf.shimizu-technology.com. */

@@ -4,6 +4,7 @@ import Header, { Footer } from './shared/Header';
 import Try, { type Stop } from './Try';
 import Wall from './Wall';
 import Yours from './Yours';
+import { quoted } from './shared/facts';
 import { pagePath as page } from './shared/projects';
 import './site.css';
 
@@ -66,7 +67,7 @@ export default function HomePage() {
             <h2 id="prices-title">What it costs</h2>
             <ul>
               <li><h3>Websites</h3><p className="price"><b>From $5,000</b></p><p>Up to five pages that work on a phone, and that your staff can update.</p><a className="more-link" href="/services/">What’s included</a></li>
-              <li><h3>Software</h3><p className="price price-words"><b>Quoted after a free call</b></p><p>Orders, schedules, time clocks, payroll and check-in, built for the way you work.</p></li>
+              <li><h3>Software</h3><p className="price price-words"><b>{quoted}</b></p><p>Orders, schedules, time clocks, payroll and check-in, built for the way you work.</p></li>
               <li><h3>Monthly care</h3><p className="price"><b>From $250</b> a month</p><p>Hosting, backups, security updates, monitoring, and one hour of changes a month. It starts with a 3-month term.</p><a className="more-link" href="/services/care/">Compare care plans</a></li>
             </ul>
             <p className="ways"><a className="more-link" href="/payroll/">Payroll for Guam employers</a><a className="more-link" href="/events/">Running an event</a></p>

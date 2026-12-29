@@ -344,7 +344,7 @@ test('Services shows a real screen for each job, and Care shows each change', as
 
   // The contact page starts with the call, one piece of work and what happens next, and the form comes last.
   await page.goto('/contact/');
-  await expect(page.getByRole('main').getByRole('link', { name: 'Websites from $5,000. Software is quoted after a free call.' })).toHaveAttribute('href', '/services/#prices');
+  await expect(page.getByRole('main').getByRole('link', { name: 'Websites from $5,000. Software is quoted after planning.' })).toHaveAttribute('href', '/services/#prices');
   await expect(page.getByRole('img', { name: /^Hafaloha’s ordering page/ })).toBeVisible();
   await expect(page.locator('main > section').last()).toHaveAttribute('id', 'contact');
 

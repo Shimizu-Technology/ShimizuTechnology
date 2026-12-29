@@ -1,7 +1,7 @@
 import { useEffect, useState, type CSSProperties } from 'react';
 import { colors } from './colors';
 import Contact, { Ask } from './shared/Contact';
-import { planningNote, steps } from './shared/facts';
+import { planningNote, quoted, steps } from './shared/facts';
 import Header, { Footer } from './shared/Header';
 import { img } from './shared/images';
 import { bySlug, pagePath } from './shared/projects';
@@ -16,7 +16,7 @@ const jobs: Job[] = [
   { id: 'hours', name: 'Staff hours', slug: 'aire-services', pic: 'tile/aire-clock', alt: 'AIRE’s time clock on a phone, with someone on the clock', says: 'Staff clock in on a phone or a shared kiosk, and managers check the hours before payroll.', price: '', sample: true },
   { id: 'payroll', name: 'Payroll', slug: 'cornerstone-payroll', pic: 'tile/cornerstone-payroll-wall', alt: 'Cornerstone Payroll’s homepage on a phone', says: 'Cornerstone Accounting runs Guam payroll on it.', price: 'Cornerstone quotes it after a demo.' },
   { id: 'tickets', name: 'Tickets', slug: 'hafapass', pic: 'tile/hafapass-admitted', alt: 'The green screen a door crew sees: Admitted, General Admission, Rowan Fairgrove', says: 'Tickets online, and a phone that scans them at the door.', price: '', sample: true },
-  { id: 'app', name: 'An iPhone app', slug: 'hafa-recipes', pic: 'tile/hafa-recipes-wall', alt: 'The recipe library in the Håfa Recipes app', says: 'Our own recipe app. It plans the week and shares one grocery list.', price: 'The first call is free. We quote after planning.' },
+  { id: 'app', name: 'An iPhone app', slug: 'hafa-recipes', pic: 'tile/hafa-recipes-wall', alt: 'The recipe library in the Håfa Recipes app', says: 'Our own recipe app. It plans the week and shares one grocery list.', price: '' },
 ];
 
 function Jobs() {
@@ -52,7 +52,7 @@ function Jobs() {
             <div>
               <h2>{bySlug(slug).name}</h2>
               <p>{says}</p>
-              <p className="jobs-price">{price || 'Quoted after a free call.'}</p>
+              <p className="jobs-price">{price || `The first call is free. ${quoted}.`}</p>
               <a className="more-link" href={pagePath(slug)}>See the project<span className="sr"> for {bySlug(slug).name}, {id}</span></a>
             </div>
             <span className="jobs-pic">{sample && <small>Sample data</small>}{(index === 0 || all) && <img src={img(pic)} width="780" height="1400" alt={alt} decoding="async" />}</span>
@@ -102,12 +102,12 @@ export default function ServicesPage() {
             <article id="software" aria-labelledby="software-title">
               <div>
                 <h3 id="software-title">Software</h3>
-                <p className="price price-words"><b>Quoted after a free call</b></p>
+                <p className="price price-words"><b>{quoted}</b></p>
               </div>
               <div>
                 <p className="costs-first">Custom web apps start at $12,000 for a focused first phase, with staff training and 30 days of bug fixes after launch. Your proposal lists which tasks that phase covers.</p>
                 <p>We can also connect the software you already use.</p>
-                <p>iPhone apps and multi-team platforms are quoted after planning.</p>
+                <p>The first call is free.</p>
                 <Ask topic="software" className="more-link">Talk about custom software</Ask>
               </div>
             </article>

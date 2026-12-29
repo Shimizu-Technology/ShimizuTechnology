@@ -19,7 +19,7 @@ const wall = (slug) => own[slug] ?? `tile/${slug}-wall`;
 const cards = [
   { file: 'share/home', ...dark, title: 'Websites and software, built on Guam.', line: 'Try five of our projects, right on the page.', screens: [wall('aire-services'), wall('hafapass')] },
   { file: 'share/work', ...dark, title: 'Twelve projects you can try.', line: 'Websites, software, event tools and our own apps.', screens: [wall('marianas-open'), wall('tracebuddy')] },
-  { file: 'share/services', ...dark, title: 'What do you need built?', line: 'Websites from $5,000. Software is quoted after a free call.', screens: [wall('cornerstone-payroll'), wall('hafa-recipes')] },
+  { file: 'share/services', ...dark, title: 'What do you need built?', line: 'Websites from $5,000. Software is quoted after planning.', screens: [wall('cornerstone-payroll'), wall('hafa-recipes')] },
   { file: 'share/care', top: '#17717f', topInk: '#fff', title: 'Someone to call after launch.', line: 'Monthly care from $250.', screens: [wall('code-school-of-guam')] },
   { file: 'share/payroll', ...colors['cornerstone-payroll'], title: 'Guam payroll with Cornerstone Accounting', line: 'Run on software we built.', screens: [wall('cornerstone-payroll')] },
   { file: 'share/events', ...dark, title: 'Get people registered and through the door.', line: 'Tickets, golf sign-ups and check-in.', screens: [wall('hafapass'), wall('hafagolf')] },

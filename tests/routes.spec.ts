@@ -897,3 +897,12 @@ test('project pages show no open registration for a real charity event', async (
   await expect(page.getByText('Site offline')).toHaveCount(0);
   await expect(page.getByRole('link', { name: 'Read the tournament recap' })).toHaveAttribute('href', /guamairport\.com/);
 });
+
+test('every page gives software one price line: quoted after planning', async ({ request }) => {
+  test.skip(isDeploymentTest);
+  for (const path of companyPaths) {
+    const html = await (await request.get(path)).text();
+    expect(html, path).not.toMatch(/quoted? after a free call/i);
+    if (path === '/' || path === '/services/' || path === '/contact/' || path.startsWith('/work/')) expect(html, path).toMatch(/quoted after planning/i);
+  }
+});
