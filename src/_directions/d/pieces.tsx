@@ -184,7 +184,7 @@ function ConcertOrder() {
         </div>
       </div>
       <div className="food-crew">
-        <h3>Pickup queue</h3>
+        <p className="food-title">Pickup queue</p>
         <div className="food-line" role="status">
           {sent ? <p><b>Rowan</b><span>1 Musubi Spam</span></p> : <p className="food-none">No orders yet.</p>}
         </div>

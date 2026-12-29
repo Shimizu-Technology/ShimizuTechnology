@@ -62,8 +62,8 @@ export const projects: Project[] = [
     tileAlt: 'Fly Guam with AIRE, the flight school’s website on a phone',
     shots: [
       { src: 'aire-wide', width: 2000, height: 1139, alt: 'Fly Guam with AIRE, the flight school’s homepage', caption: 'The public site, with training, tours and starting prices.' },
-      { src: 'aire-approvals', width: 1120, height: 700, alt: 'AIRE’s approvals screen, with two shifts that need a look', caption: 'Managers see the shifts that need a look first.', demo: true },
-      { src: 'aire-kiosk', width: 1120, height: 700, alt: 'AIRE’s shared kiosk, with a number pad for staff PINs', caption: 'A shared kiosk for clocking in and out.', demo: true },
+      { src: 'aire-approvals', width: 884, height: 535, alt: 'AIRE’s approvals screen, with two shifts that need a look', caption: 'Managers see the shifts that need a look first.', demo: true },
+      { src: 'aire-kiosk', width: 860, height: 520, alt: 'AIRE’s shared kiosk, with a number pad for staff PINs', caption: 'A shared kiosk for clocking in and out.', demo: true },
     ],
   },
   {
