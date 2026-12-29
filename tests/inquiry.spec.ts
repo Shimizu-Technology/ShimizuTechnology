@@ -1,12 +1,12 @@
-import { expect, test, type Page, type Route } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 
 const formOn = (page: Page) => page.getByRole('form', { name: 'Send a project note' });
 
 /** No note here ever reaches the real form. Each send waits until it's answered. */
 async function holdSends(page: Page) {
-  const sends: { body: URLSearchParams; answer: (status: number) => Promise<void>; lose: () => Promise<void> }[] = [];
+  const sends: { body: URLSearchParams; answer: (status: number) => Promise<void> }[] = [];
   await page.route('**/__forms.html', (route) => {
-    sends.push({ body: new URLSearchParams(route.request().postData() ?? ''), answer: (status) => route.fulfill({ status, contentType: 'text/html', body: '' }), lose: () => route.abort('connectionreset') });
+    sends.push({ body: new URLSearchParams(route.request().postData() ?? ''), answer: (status) => route.fulfill({ status, contentType: 'text/html', body: '' }) });
   });
   return sends;
 }
@@ -53,104 +53,72 @@ test('a note can’t change while it’s being sent, and all of it is back when 
   await expect(page.getByRole('heading', { name: 'Note received.' })).toBeVisible();
 });
 
-test.describe('what it says when a note isn’t confirmed', () => {
-  const unsure = 'We couldn’t confirm that went through, and your note is still here. Call or text us at (671) 483-0219 to check, or send it again.';
-  const no = /^That didn’t send, and your note is still here\./;
+test.describe('anything but a confirmed send gets one message, and the note stays', () => {
   async function start(page: Page) {
     await page.clock.install();
     const sends = await holdSends(page);
-    await page.goto('/contact/');
+    await page.goto('/contact/?topic=payroll');
     const form = formOn(page);
     await expect(form).toHaveAttribute('novalidate', '');
-    const note = form.getByLabel('What do you need?');
-    await note.fill('We track shifts on paper.');
+    await form.getByLabel('What do you need?').fill('We track shifts on paper.');
     await form.getByLabel('Your name').fill('Sample Person');
     await form.getByLabel('Email or phone').fill('483-0219');
-    const send = async () => {
-      const before = sends.length;
-      await form.getByRole('button', { name: 'Send your note' }).click();
-      await expect.poll(() => sends.length).toBe(before + 1);
-      return sends[before];
+    const button = form.getByRole('button');
+    const expectUnconfirmed = async () => {
+      const says = form.getByRole('status');
+      await expect(says).toHaveText('We couldn’t confirm that went through, and your note is still here. Try again, or email us.');
+      await expect(says.getByRole('link', { name: 'email us' })).toHaveAttribute('href', 'mailto:hello@shimizu-technology.com');
+      await expect(form.getByLabel('What do you need?')).toHaveValue('We track shifts on paper.');
+      await expect(form.getByLabel('What do you need?')).toBeEditable();
+      await expect(form.getByLabel('Your name')).toHaveValue('Sample Person');
+      await expect(form.getByLabel('Email or phone')).toHaveValue('483-0219');
+      await expect(form.getByLabel('Topic (optional)')).toHaveValue('Payroll');
+      await expect(button).toHaveText('Send your note');
     };
-    /** Sends, and hears nothing for 30 seconds. */
-    const timeOut = async () => {
-      await send();
-      await page.clock.runFor(29_000);
-      await expect(form.getByRole('button')).toHaveText('Sending');
-      await page.clock.runFor(1_500);
-      await expect(says).toHaveText(unsure);
-    };
-    const says = form.getByRole('status');
-    return { form, note, says, send, timeOut };
+    return { form, sends, button, expectUnconfirmed };
   }
 
-  test('a refusal: it didn’t send', async ({ page }) => {
-    const { says, send } = await start(page);
-    await (await send()).answer(500);
-    await expect(says).toHaveText(no);
+  for (const status of [500, 504]) {
+    test(`a ${status}, then a send that works`, async ({ page }) => {
+      const { sends, button, expectUnconfirmed } = await start(page);
+      await button.click();
+      await expect.poll(() => sends.length).toBe(1);
+      await sends[0].answer(status);
+      await expectUnconfirmed();
+      await button.click();
+      await expect.poll(() => sends.length).toBe(2);
+      await sends[1].answer(200);
+      await expect(page.getByRole('heading', { name: 'Note received.' })).toBeVisible();
+    });
+  }
+
+  test('offline', async ({ page, context }) => {
+    const { button, expectUnconfirmed } = await start(page);
+    await page.route('**/__forms.html', (route) => route.abort('internetdisconnected'));
+    await context.setOffline(true);
+    await button.click();
+    await expectUnconfirmed();
   });
 
-  test('a lost answer: we can’t tell, and a refusal after it changes nothing', async ({ page }) => {
-    const { note, says, send } = await start(page);
-    await (await send()).lose();
-    await expect(says).toHaveText(unsure);
-    await expect(says.getByRole('link', { name: '(671) 483-0219' })).toHaveAttribute('href', 'tel:+16714830219');
-    await expect(note).toHaveValue('We track shifts on paper.');
-    await expect(note).toBeEditable();
-    await (await send()).answer(500);
-    await expect(says).toHaveText(unsure);
-  });
-
-  test('offline from the start: it didn’t send', async ({ page, context }) => {
-    const { form, says, timeOut } = await start(page);
-    const sendOffline = async () => {
-      const gone = (route: Route) => route.abort('internetdisconnected');
-      await page.route('**/__forms.html', gone);
-      await context.setOffline(true);
-      await form.getByRole('button', { name: 'Send your note' }).click();
-      await expect(form).not.toHaveAttribute('data-sending');
-      await context.setOffline(false);
-      await page.unroute('**/__forms.html', gone);
-    };
-    await sendOffline();
-    await expect(says).toHaveText(no);
-    // Unless an earlier try of the same note may have arrived.
-    await timeOut();
-    await sendOffline();
-    await expect(says).toHaveText(unsure);
-  });
-
-  test('30 seconds with no answer, then a refusal: we still can’t tell, until they start a new note', async ({ page }) => {
-    const { form, note, says, send, timeOut } = await start(page);
-    await timeOut();
-    await expect(note).toHaveValue('We track shifts on paper.');
-    await expect(note).toBeEditable();
-    // A box left empty doesn't make the first try unsent.
-    await form.getByLabel('Your name').fill('');
-    await form.getByRole('button', { name: 'Send your note' }).click();
-    await expect(says).toHaveText('Check the marked boxes.');
-    await form.getByLabel('Your name').fill('Sample Person');
-    await note.fill('We track shifts on paper. Nine people.');
-    await (await send()).answer(500);
-    await expect(says).toHaveText(unsure);
-    await note.fill('');
-    await note.fill('We need a website.');
-    await (await send()).answer(500);
-    await expect(says).toHaveText(no);
-  });
-
-  test('30 seconds with no answer, then an answer: received, and the next note starts fresh', async ({ page }) => {
-    const { form, note, says, send, timeOut } = await start(page);
-    await timeOut();
-    await (await send()).answer(200);
-    await expect(page.getByRole('heading', { name: 'Note received.' })).toBeVisible();
-    await page.getByRole('button', { name: 'Send another note' }).click();
-    await note.fill('We need a website.');
-    await form.getByLabel('Your name').fill('Sample Person');
-    await form.getByLabel('Email or phone').fill('483-0219');
-    await (await send()).answer(500);
-    await expect(says).toHaveText(no);
-  });
+  for (const late of [200, 500]) {
+    test(`no answer in 30 seconds. A second press sends nothing more, and a late ${late} changes nothing`, async ({ page }) => {
+      const { sends, button, expectUnconfirmed } = await start(page);
+      await button.dblclick();
+      await expect.poll(() => sends.length).toBe(1);
+      await button.click({ force: true });
+      await button.press('Enter');
+      await page.clock.runFor(29_000);
+      await expect(button).toHaveText('Sending');
+      await page.clock.runFor(1_500);
+      await expectUnconfirmed();
+      // The page has stopped listening, so the browser may refuse the answer outright.
+      await sends[0].answer(late).catch(() => undefined);
+      await page.clock.runFor(5_000);
+      await expectUnconfirmed();
+      await expect(page.getByRole('heading', { name: 'Note received.' })).toHaveCount(0);
+      expect(sends).toHaveLength(1);
+    });
+  }
 });
 
 test('the topic waits while its note is being sent', async ({ page }) => {
@@ -255,6 +223,25 @@ test.describe('the header, menu and footer Contact links', () => {
         if (where === 'menu' && await page.locator('#hd-panel').isVisible()) await page.keyboard.press('Escape');
       }
     });
+
+    for (const size of where === 'footer' ? [390, 1440] : [width]) {
+      test(`${where}: our first line with their own words after it is a note, at ${size}`, async ({ page }) => {
+        await page.setViewportSize({ width: size, height: 844 });
+        await page.goto('/work/hafagolf/');
+        const form = formOn(page);
+        const note = form.getByLabel('What do you need?');
+        await expect(note).not.toHaveValue('');
+        const words = `${await note.inputValue()} For 72 golfers in May.`;
+        await note.fill(words);
+        await page.evaluate(() => window.scrollTo(0, 0));
+        const address = page.url();
+        await (await find(page)).click();
+        await expect(note).toBeInViewport();
+        expect(page.url()).toBe(address);
+        await expect(note).toHaveValue(words);
+        await expect(form.locator('[name="topic"]')).toHaveValue('Events');
+      });
+    }
 
     test(`${where}: a first line of ours isn’t a note`, async ({ page }) => {
       await page.setViewportSize({ width, height: 844 });

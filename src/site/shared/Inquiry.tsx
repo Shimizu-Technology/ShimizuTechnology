@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { trackInquirySent } from '../../lib/analytics';
 import { CONTACT_TOPICS, resolveContactTopic, topicNames, type ContactTopicSlug } from '../../lib/contactTopic';
-import { EMAIL, PHONE, TEL } from './facts';
+import { EMAIL } from './facts';
 
 /** Could be an email address, or has enough digits for a Guam phone number, with or without an extension. */
 const canReach = (contact: string) => {
@@ -11,7 +11,7 @@ const canReach = (contact: string) => {
 
 type Field = HTMLInputElement | HTMLTextAreaElement;
 type Status = 'idle' | 'missing' | 'sending' | 'sent' | 'failed';
-/** With no answer by now, the note can be changed again. It may still have arrived, so we don't say it failed. */
+/** With no answer by now, we stop waiting and the note can be changed again. */
 const patience = 30_000;
 const missing: Record<string, string> = { name: 'Please add your name.', contact: 'Please add an email or phone number.', message: 'Please tell us a little about it.' };
 
@@ -36,9 +36,7 @@ export default function Inquiry({ topic, short = false, start, hint = 'A sentenc
   const [wrong, setWrong] = useState<Record<string, string>>({});
   const [status, setStatus] = useState<Status>('idle');
   // Its message keeps its room while another try is on the way, so the page stays put.
-  const [failed, setFailed] = useState<'no' | 'unsure' | false>(false);
-  // An earlier try of this note got no answer, so it may have arrived whatever a later try says.
-  const [unsure, setUnsure] = useState(false);
+  const [failed, setFailed] = useState(false);
   // Until the script is here, the browser checks the fields itself.
   const [ready, setReady] = useState(false);
   const preset = resolveContactTopic(topic);
@@ -75,20 +73,16 @@ export default function Inquiry({ topic, short = false, start, hint = 'A sentenc
     setStatus('sending');
     const stop = new AbortController();
     const wait = window.setTimeout(() => stop.abort(), patience);
-    const offline = !navigator.onLine;
     const answer = await fetch('/__forms.html', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: body.toString(), signal: stop.signal }).catch(() => null);
     window.clearTimeout(wait);
     if (answer?.ok) {
       form.reset();
-      setUnsure(false);
       setStatus('sent');
       trackInquirySent(resolveContactTopic(body.get('topic')));
       return;
     }
-    // Only an answer that says no, or no connection to begin with, means it didn't send.
-    const unknown = unsure || (!answer && !offline);
-    setUnsure(unknown);
-    setFailed(unknown ? 'unsure' : 'no');
+    // Whatever went wrong, the note may still have arrived. So there's one message, and it never says it didn't.
+    setFailed(true);
     setStatus('failed');
   }
   const sending = status === 'sending';
@@ -98,11 +92,7 @@ export default function Inquiry({ topic, short = false, start, hint = 'A sentenc
     'aria-invalid': !!wrong[name] || undefined,
     'aria-describedby': [wrong[name] && `${id}${name}`, name === 'message' && `${id}h`].filter(Boolean).join(' ') || undefined,
     onBlur: ({ target }: { target: Field }) => { if (target.value.trim()) mark(target); },
-    onChange: ({ target }: { target: Field }) => {
-      if (wrong[name] && !problem(target)) mark(target);
-      // Emptying the note starts a new one.
-      if (name === 'message' && !target.value.trim()) setUnsure(false);
-    },
+    onChange: ({ target }: { target: Field }) => { if (wrong[name] && !problem(target)) mark(target); },
   });
   /** Its line is always there, so a warning never moves the page. */
   const warning = (name: string) => <small id={`${id}${name}`} className="iq-bad">{wrong[name]}</small>;
@@ -139,9 +129,8 @@ export default function Inquiry({ topic, short = false, start, hint = 'A sentenc
         </div>}
         <button className="btn" type="submit" aria-disabled={sending || undefined}>{sending ? 'Sending' : 'Send your note'}</button>
         <p className="iq-status" role="status">
-          {status === 'missing' && `${unsure ? '' : 'Not sent yet. '}Check the marked boxes.`}
-          {failed === 'unsure' && <span data-off={status !== 'failed' || undefined}>We couldn’t confirm that went through, and your note is still here. Call or text us at <a href={TEL}>{PHONE}</a> to check, or send it again.</span>}
-          {failed === 'no' && <span data-off={status !== 'failed' || undefined}>That didn’t send, and your note is still here. Try again, email <a href={`mailto:${EMAIL}`}>{EMAIL}</a> or call <a href={TEL}>{PHONE}</a>.</span>}
+          {status === 'missing' && 'Check the marked boxes.'}
+          {failed && <span data-off={status !== 'failed' || undefined}>We couldn’t confirm that went through, and your note is still here. Try again, or <a href={`mailto:${EMAIL}`}>email us</a>.</span>}
         </p>
       </form>
       {status === 'sent' && (

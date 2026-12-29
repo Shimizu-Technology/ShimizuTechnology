@@ -40,7 +40,7 @@ test('inline Netlify contact form validates, submits via mocked POST, and handle
 
   // Sending empty fields marks each one and says so, without posting.
   await form.getByRole('button', { name: 'Send your note' }).click();
-  await expect(form.getByRole('status')).toContainText('Not sent yet. Check the marked boxes.');
+  await expect(form.getByRole('status')).toHaveText('Check the marked boxes.');
   await expect(form.getByLabel('What do you need?')).toBeFocused();
   for (const [label, warning] of [
     ['Your name', 'Please add your name.'], ['Email or phone', 'Please add an email or phone number.'], ['What do you need?', 'Please tell us a little about it.'],
@@ -72,7 +72,7 @@ test('inline Netlify contact form validates, submits via mocked POST, and handle
 
   shouldFail = true;
   await form.getByRole('button', { name: 'Send your note' }).click();
-  await expect(form.getByRole('status')).toContainText('hello@shimizu-technology.com');
+  await expect(form.getByRole('status').getByRole('link', { name: 'email us' })).toHaveAttribute('href', 'mailto:hello@shimizu-technology.com');
   await expect(form.getByRole('status')).toContainText('your note is still here');
   const height = (await page.locator('#contact').boundingBox())!.height;
   await expect(form.getByLabel('Your name')).toHaveValue('Avery Lindqvist');
